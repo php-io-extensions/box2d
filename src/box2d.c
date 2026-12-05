@@ -1,6 +1,6 @@
 /*
- * box2d: 1:1 bindings of Box2D 3.1.1. The library is compiled into this
- * extension. Function, struct, and constant names stay the C names.
+ * box2d: 1:1 bindings of Box2D (nightly / upstream main). The library is compiled
+ * into this extension. Function, struct, and constant names stay the C names.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -99,7 +99,7 @@ PHP_MINIT_FUNCTION(box2d)
 	box2d_register_ids();
 	register_base_symbols(module_number);
 	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
-	b2SetAssertFcn(box2d_on_assert);
+	b2SetAssertCallback(box2d_on_assert);
 	box2d_atfork_install();
 
 	return SUCCESS;

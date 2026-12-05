@@ -4,414 +4,23 @@
 
 #include "php.h"
 
-#include "runtime.h"
+#include "bind.h"
 #include "classes.h"
-#include "convert.h"
-
-#include "zend_exceptions.h"
 
 #include <stdint.h>
 #include <string.h>
 
-static zend_result box2d_read(zval *zv, void *out, box2d_from_fn from)
-{
-	box2d_frame frame;
-
-	box2d_frame_init(&frame);
-	zend_result result = from(zv, out, &frame);
-	box2d_frame_free(&frame);
-	return result;
-}
-
-static zend_result box2d_finish(void)
-{
-	if (EG(exception)) {
-		return FAILURE;
-	}
-	box2d_assert_check();
-	if (EG(exception)) {
-		return FAILURE;
-	}
-	return SUCCESS;
-}
-
-static zend_result box2d_i32_arg(zend_long value, int *out, const char *where)
-{
-	if (value < INT32_MIN || value > INT32_MAX) {
-		zend_value_error("%s %lld is outside %lld..%lld", where, (long long) value, (long long) INT32_MIN, (long long) INT32_MAX);
-		return FAILURE;
-	}
-	*out = (int) value;
-	return SUCCESS;
-}
-
-static zend_result box2d_read_points(HashTable *list, zend_long count, const char *what, b2Vec2 **out)
-{
-	if (!zend_array_is_list(list)) {
-		zend_value_error("%s must be a list", what);
-		return FAILURE;
-	}
-
-	zend_long available = (zend_long) zend_hash_num_elements(list);
-	if (count < 0 || count > available || count > INT32_MAX) {
-		zend_value_error("%s count %lld is outside 0..%lld", what, (long long) count, (long long) available);
-		return FAILURE;
-	}
-
-	b2Vec2 *points = NULL;
-	if (count > 0) {
-		points = safe_emalloc((size_t) count, sizeof(b2Vec2), 0);
-		for (zend_long index = 0; index < count; index++) {
-			zval *item = zend_hash_index_find(list, (zend_ulong) index);
-			if (item == NULL || box2d_read(item, &points[index], box2d_from_slot_b2Vec2) == FAILURE) {
-				efree(points);
-				if (!EG(exception)) {
-					zend_value_error("%s is shorter than count", what);
-				}
-				return FAILURE;
-			}
-		}
-	}
-
-	*out = points;
-	return SUCCESS;
-}
-
-static zend_result box2d_read_planes(HashTable *list, zend_long count, b2CollisionPlane **out)
-{
-	if (!zend_array_is_list(list)) {
-		zend_value_error("b2CollisionPlane list must be a list");
-		return FAILURE;
-	}
-
-	zend_long available = (zend_long) zend_hash_num_elements(list);
-	if (count < 0 || count > available || count > INT32_MAX) {
-		zend_value_error("b2CollisionPlane count %lld is outside 0..%lld", (long long) count, (long long) available);
-		return FAILURE;
-	}
-
-	b2CollisionPlane *planes = NULL;
-	if (count > 0) {
-		planes = safe_emalloc((size_t) count, sizeof(b2CollisionPlane), 0);
-		for (zend_long index = 0; index < count; index++) {
-			zval *item = zend_hash_index_find(list, (zend_ulong) index);
-			if (item == NULL) {
-				efree(planes);
-				zend_value_error("b2CollisionPlane list is shorter than count");
-				return FAILURE;
-			}
-			ZVAL_DEREF(item);
-			if (box2d_read(item, &planes[index], box2d_from_slot_b2CollisionPlane) == FAILURE) {
-				efree(planes);
-				return FAILURE;
-			}
-		}
-	}
-
-	*out = planes;
-	return SUCCESS;
-}
-
-static void box2d_store_pushes(HashTable *list, const b2CollisionPlane *planes, zend_long count)
-{
-	for (zend_long index = 0; index < count; index++) {
-		zval *item = zend_hash_index_find(list, (zend_ulong) index);
-		ZVAL_DEREF(item);
-		box2d_put_f32(Z_OBJ_P(item), ZEND_STRL("push"), planes[index].push);
-	}
-}
-
-static void box2d_store_cache(zval *zv, const b2SimplexCache *cache)
-{
-	zend_object *object = Z_OBJ_P(zv);
-	box2d_put_i32(object, ZEND_STRL("count"), (int) cache->count);
-	box2d_put_u8_list(object, ZEND_STRL("indexA"), 3, cache->indexA);
-	box2d_put_u8_list(object, ZEND_STRL("indexB"), 3, cache->indexB);
-}
-
-static zend_result box2d_store_simplexes(zval *dest, const b2Simplex *simplexes, int count)
-{
-	zval list;
-
-	array_init_size(&list, count > 0 ? (uint32_t) count : 0);
-	for (int index = 0; index < count; index++) {
-		zval item;
-		if (box2d_b2Simplex_to_zval(&simplexes[index], &item) == FAILURE) {
-			zval_ptr_dtor(&list);
-			return FAILURE;
-		}
-		add_next_index_zval(&list, &item);
-	}
-
-	ZVAL_DEREF(dest);
-	zval_ptr_dtor(dest);
-	ZVAL_COPY_VALUE(dest, &list);
-	return SUCCESS;
-}
-
-static zend_result box2d_live_tree(zval *zv, b2DynamicTree **out)
-{
-	if (!box2d_tree_is_live(Z_OBJ_P(zv))) {
-		zend_value_error("b2DynamicTree is not live");
-		return FAILURE;
-	}
-	*out = box2d_tree_native(Z_OBJ_P(zv));
-	return SUCCESS;
-}
-
-typedef struct box2d_tree_call {
-	zend_fcall_info fci;
-	zend_fcall_info_cache fcc;
-	zval *context;
-	bool failed;
-} box2d_tree_call;
-
-static bool box2d_call_user(box2d_tree_call *call, zval *args, uint32_t argc, zval *retval)
-{
-	if (EG(exception) || call->failed) {
-		return false;
-	}
-
-	ZVAL_UNDEF(retval);
-	call->fci.retval = retval;
-	call->fci.params = args;
-	call->fci.param_count = argc;
-	call->fci.named_params = NULL;
-	if (zend_call_function(&call->fci, &call->fcc) == FAILURE) {
-		call->failed = true;
-		if (!EG(exception)) {
-			zend_throw_error(NULL, "dynamic tree callback failed");
-		}
-		return false;
-	}
-	if (EG(exception)) {
-		call->failed = true;
-		return false;
-	}
-	return true;
-}
-
-static zend_result box2d_callback_bool(zval *retval, bool *out)
-{
-	ZVAL_DEREF(retval);
-	switch (Z_TYPE_P(retval)) {
-		case IS_TRUE:
-		case IS_FALSE:
-		case IS_LONG:
-		case IS_DOUBLE:
-		case IS_NULL:
-		case IS_STRING:
-			*out = zend_is_true(retval);
-			return SUCCESS;
-		default:
-			zend_type_error("b2DynamicTree_Query callback must return bool");
-			return FAILURE;
-	}
-}
-
-static zend_result box2d_callback_float(zval *retval, float *out, const char *where)
-{
-	ZVAL_DEREF(retval);
-	switch (Z_TYPE_P(retval)) {
-		case IS_TRUE:
-		case IS_FALSE:
-		case IS_LONG:
-		case IS_DOUBLE:
-			*out = (float) zval_get_double(retval);
-			return SUCCESS;
-		case IS_NULL:
-			*out = 0.0f;
-			return SUCCESS;
-		case IS_STRING:
-			if (!is_numeric_string(Z_STRVAL_P(retval), Z_STRLEN_P(retval), NULL, NULL, 0)) {
-				zend_type_error("%s callback must return float", where);
-				return FAILURE;
-			}
-			*out = (float) zval_get_double(retval);
-			return SUCCESS;
-		default:
-			zend_type_error("%s callback must return float", where);
-			return FAILURE;
-	}
-}
-
-static void box2d_release_retval(zval *retval)
-{
-	if (Z_TYPE_P(retval) != IS_UNDEF) {
-		zval_ptr_dtor(retval);
-	}
-}
-
-static bool box2d_tree_query_cb(int proxy_id, uint64_t user_data, void *context)
-{
-	box2d_tree_call *call = context;
-	zval args[3];
-	zval retval;
-	bool keep = false;
-
-	if (EG(exception) || call->failed) {
-		return false;
-	}
-
-	ZVAL_LONG(&args[0], proxy_id);
-	ZVAL_LONG(&args[1], (zend_long) user_data);
-	ZVAL_COPY(&args[2], call->context);
-	ZVAL_UNDEF(&retval);
-	if (!box2d_call_user(call, args, 3, &retval)) {
-		box2d_release_retval(&retval);
-		zval_ptr_dtor(&args[2]);
-		return false;
-	}
-	if (box2d_callback_bool(&retval, &keep) == FAILURE) {
-		call->failed = true;
-		keep = false;
-	}
-	zval_ptr_dtor(&retval);
-	zval_ptr_dtor(&args[2]);
-	return keep;
-}
-
-static float box2d_tree_ray_cb(const b2RayCastInput *input, int proxy_id, uint64_t user_data, void *context)
-{
-	box2d_tree_call *call = context;
-	zval args[4];
-	zval retval;
-	float fraction = 0.0f;
-
-	if (EG(exception) || call->failed) {
-		return 0.0f;
-	}
-	if (box2d_b2RayCastInput_to_zval(input, &args[0]) == FAILURE) {
-		call->failed = true;
-		return 0.0f;
-	}
-
-	ZVAL_LONG(&args[1], proxy_id);
-	ZVAL_LONG(&args[2], (zend_long) user_data);
-	ZVAL_COPY(&args[3], call->context);
-	ZVAL_UNDEF(&retval);
-	if (box2d_call_user(call, args, 4, &retval)) {
-		if (box2d_callback_float(&retval, &fraction, "b2DynamicTree_RayCast") == FAILURE) {
-			call->failed = true;
-			fraction = 0.0f;
-		}
-		zval_ptr_dtor(&retval);
-	} else {
-		box2d_release_retval(&retval);
-	}
-	zval_ptr_dtor(&args[0]);
-	zval_ptr_dtor(&args[3]);
-	return fraction;
-}
-
-static float box2d_tree_shape_cb(const b2ShapeCastInput *input, int proxy_id, uint64_t user_data, void *context)
-{
-	box2d_tree_call *call = context;
-	zval args[4];
-	zval retval;
-	float fraction = 0.0f;
-
-	if (EG(exception) || call->failed) {
-		return 0.0f;
-	}
-	if (box2d_b2ShapeCastInput_to_zval(input, &args[0]) == FAILURE) {
-		call->failed = true;
-		return 0.0f;
-	}
-
-	ZVAL_LONG(&args[1], proxy_id);
-	ZVAL_LONG(&args[2], (zend_long) user_data);
-	ZVAL_COPY(&args[3], call->context);
-	ZVAL_UNDEF(&retval);
-	if (box2d_call_user(call, args, 4, &retval)) {
-		if (box2d_callback_float(&retval, &fraction, "b2DynamicTree_ShapeCast") == FAILURE) {
-			call->failed = true;
-			fraction = 0.0f;
-		}
-		zval_ptr_dtor(&retval);
-	} else {
-		box2d_release_retval(&retval);
-	}
-	zval_ptr_dtor(&args[0]);
-	zval_ptr_dtor(&args[3]);
-	return fraction;
-}
-
-static void box2d_prepare_tree_call(box2d_tree_call *call, zend_fcall_info *fci, zend_fcall_info_cache *fcc, zval *context)
-{
-	ZVAL_DEREF(context);
-	call->fci = *fci;
-	call->fcc = *fcc;
-	call->context = context;
-	call->failed = false;
-}
-
-#define BOX2D_READ(zv, dest, from) \
-	do { \
-		if (box2d_read((zv), &(dest), (from)) == FAILURE) { \
-			RETURN_THROWS(); \
-		} \
-	} while (0)
-
-#define BOX2D_I32(value, dest, where) \
-	do { \
-		if (box2d_i32_arg((value), &(dest), (where)) == FAILURE) { \
-			RETURN_THROWS(); \
-		} \
-	} while (0)
-
-#define BOX2D_RETURN_CALL(to_zval, value) \
-	do { \
-		if (box2d_finish() == FAILURE || (to_zval)(&(value), return_value) == FAILURE) { \
-			RETURN_THROWS(); \
-		} \
-	} while (0)
-
-#define BOX2D_RETURN_BOOL(value) \
-	do { \
-		if (box2d_finish() == FAILURE) { \
-			RETURN_THROWS(); \
-		} \
-		RETURN_BOOL(value); \
-	} while (0)
-
-#define BOX2D_RETURN_LONG(value) \
-	do { \
-		if (box2d_finish() == FAILURE) { \
-			RETURN_THROWS(); \
-		} \
-		RETURN_LONG(value); \
-	} while (0)
-
-#define BOX2D_RETURN_DOUBLE(value) \
-	do { \
-		if (box2d_finish() == FAILURE) { \
-			RETURN_THROWS(); \
-		} \
-		RETURN_DOUBLE(value); \
-	} while (0)
-
-#define BOX2D_RETURN_VOID() \
-	do { \
-		if (box2d_finish() == FAILURE) { \
-			RETURN_THROWS(); \
-		} \
-	} while (0)
-
-#define BOX2D_TREE(zv, dest) \
-	do { \
-		if (box2d_live_tree((zv), &(dest)) == FAILURE) { \
-			RETURN_THROWS(); \
-		} \
-	} while (0)
 
 ZEND_FUNCTION(b2_emptySimplexCache)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
 
-	b2SimplexCache cache = b2_emptySimplexCache;
-	BOX2D_RETURN_CALL(box2d_b2SimplexCache_to_zval, cache);
+	b2SimplexCache box2d_result = b2_emptySimplexCache;
+	if (box2d_b2SimplexCache_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2IsValidRay)
 {
@@ -421,26 +30,41 @@ ZEND_FUNCTION(b2IsValidRay)
 		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2RayCastInput input;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2RayCastInput);
-	BOX2D_RETURN_BOOL(b2IsValidRay(&input));
+	b2RayCastInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2RayCastInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	bool box2d_result = b2IsValidRay(&input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	RETURN_BOOL(box2d_result);
 }
+
 
 ZEND_FUNCTION(b2MakePolygon)
 {
 	zval *hull_zv;
-	double radius;
+	double radius_d;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_OBJECT_OF_CLASS(hull_zv, box2d_ce_b2Hull)
-		Z_PARAM_DOUBLE(radius)
+		Z_PARAM_DOUBLE(radius_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Hull hull;
-	BOX2D_READ(hull_zv, hull, box2d_from_slot_b2Hull);
-	b2Polygon shape = b2MakePolygon(&hull, (float) radius);
-	BOX2D_RETURN_CALL(box2d_b2Polygon_to_zval, shape);
+	b2Hull hull_c;
+	if (box2d_bind_read(hull_zv, &hull_c, box2d_from_slot_b2Hull) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Polygon box2d_result = b2MakePolygon(&hull_c, (float) radius_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Polygon_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2MakeOffsetPolygon)
 {
@@ -454,127 +78,189 @@ ZEND_FUNCTION(b2MakeOffsetPolygon)
 		Z_PARAM_OBJECT_OF_CLASS(rotation_zv, box2d_ce_b2Rot)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Hull hull;
-	b2Vec2 position;
-	b2Rot rotation;
-	BOX2D_READ(hull_zv, hull, box2d_from_slot_b2Hull);
-	BOX2D_READ(position_zv, position, box2d_from_slot_b2Vec2);
-	BOX2D_READ(rotation_zv, rotation, box2d_from_slot_b2Rot);
-	b2Polygon shape = b2MakeOffsetPolygon(&hull, position, rotation);
-	BOX2D_RETURN_CALL(box2d_b2Polygon_to_zval, shape);
+	b2Hull hull_c;
+	if (box2d_bind_read(hull_zv, &hull_c, box2d_from_slot_b2Hull) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Vec2 position_c;
+	if (box2d_bind_read(position_zv, &position_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Rot rotation_c;
+	if (box2d_bind_read(rotation_zv, &rotation_c, box2d_from_slot_b2Rot) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Polygon box2d_result = b2MakeOffsetPolygon(&hull_c, position_c, rotation_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Polygon_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2MakeOffsetRoundedPolygon)
 {
 	zval *hull_zv;
 	zval *position_zv;
 	zval *rotation_zv;
-	double radius;
+	double radius_d;
 
 	ZEND_PARSE_PARAMETERS_START(4, 4)
 		Z_PARAM_OBJECT_OF_CLASS(hull_zv, box2d_ce_b2Hull)
 		Z_PARAM_OBJECT_OF_CLASS(position_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(rotation_zv, box2d_ce_b2Rot)
-		Z_PARAM_DOUBLE(radius)
+		Z_PARAM_DOUBLE(radius_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Hull hull;
-	b2Vec2 position;
-	b2Rot rotation;
-	BOX2D_READ(hull_zv, hull, box2d_from_slot_b2Hull);
-	BOX2D_READ(position_zv, position, box2d_from_slot_b2Vec2);
-	BOX2D_READ(rotation_zv, rotation, box2d_from_slot_b2Rot);
-	b2Polygon shape = b2MakeOffsetRoundedPolygon(&hull, position, rotation, (float) radius);
-	BOX2D_RETURN_CALL(box2d_b2Polygon_to_zval, shape);
+	b2Hull hull_c;
+	if (box2d_bind_read(hull_zv, &hull_c, box2d_from_slot_b2Hull) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Vec2 position_c;
+	if (box2d_bind_read(position_zv, &position_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Rot rotation_c;
+	if (box2d_bind_read(rotation_zv, &rotation_c, box2d_from_slot_b2Rot) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Polygon box2d_result = b2MakeOffsetRoundedPolygon(&hull_c, position_c, rotation_c, (float) radius_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Polygon_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2MakeSquare)
 {
-	double half_width;
+	double halfWidth_d;
 
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_DOUBLE(half_width)
+		Z_PARAM_DOUBLE(halfWidth_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Polygon shape = b2MakeSquare((float) half_width);
-	BOX2D_RETURN_CALL(box2d_b2Polygon_to_zval, shape);
+	b2Polygon box2d_result = b2MakeSquare((float) halfWidth_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Polygon_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2MakeBox)
 {
-	double half_width;
-	double half_height;
+	double halfWidth_d;
+	double halfHeight_d;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_DOUBLE(half_width)
-		Z_PARAM_DOUBLE(half_height)
+		Z_PARAM_DOUBLE(halfWidth_d)
+		Z_PARAM_DOUBLE(halfHeight_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Polygon shape = b2MakeBox((float) half_width, (float) half_height);
-	BOX2D_RETURN_CALL(box2d_b2Polygon_to_zval, shape);
+	b2Polygon box2d_result = b2MakeBox((float) halfWidth_d, (float) halfHeight_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Polygon_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2MakeRoundedBox)
 {
-	double half_width;
-	double half_height;
-	double radius;
+	double halfWidth_d;
+	double halfHeight_d;
+	double radius_d;
 
 	ZEND_PARSE_PARAMETERS_START(3, 3)
-		Z_PARAM_DOUBLE(half_width)
-		Z_PARAM_DOUBLE(half_height)
-		Z_PARAM_DOUBLE(radius)
+		Z_PARAM_DOUBLE(halfWidth_d)
+		Z_PARAM_DOUBLE(halfHeight_d)
+		Z_PARAM_DOUBLE(radius_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Polygon shape = b2MakeRoundedBox((float) half_width, (float) half_height, (float) radius);
-	BOX2D_RETURN_CALL(box2d_b2Polygon_to_zval, shape);
+	b2Polygon box2d_result = b2MakeRoundedBox((float) halfWidth_d, (float) halfHeight_d, (float) radius_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Polygon_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2MakeOffsetBox)
 {
-	double half_width;
-	double half_height;
+	double halfWidth_d;
+	double halfHeight_d;
 	zval *center_zv;
 	zval *rotation_zv;
 
 	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_DOUBLE(half_width)
-		Z_PARAM_DOUBLE(half_height)
+		Z_PARAM_DOUBLE(halfWidth_d)
+		Z_PARAM_DOUBLE(halfHeight_d)
 		Z_PARAM_OBJECT_OF_CLASS(center_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(rotation_zv, box2d_ce_b2Rot)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Vec2 center;
-	b2Rot rotation;
-	BOX2D_READ(center_zv, center, box2d_from_slot_b2Vec2);
-	BOX2D_READ(rotation_zv, rotation, box2d_from_slot_b2Rot);
-	b2Polygon shape = b2MakeOffsetBox((float) half_width, (float) half_height, center, rotation);
-	BOX2D_RETURN_CALL(box2d_b2Polygon_to_zval, shape);
+	b2Vec2 center_c;
+	if (box2d_bind_read(center_zv, &center_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Rot rotation_c;
+	if (box2d_bind_read(rotation_zv, &rotation_c, box2d_from_slot_b2Rot) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Polygon box2d_result = b2MakeOffsetBox((float) halfWidth_d, (float) halfHeight_d, center_c, rotation_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Polygon_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2MakeOffsetRoundedBox)
 {
-	double half_width;
-	double half_height;
+	double halfWidth_d;
+	double halfHeight_d;
 	zval *center_zv;
 	zval *rotation_zv;
-	double radius;
+	double radius_d;
 
 	ZEND_PARSE_PARAMETERS_START(5, 5)
-		Z_PARAM_DOUBLE(half_width)
-		Z_PARAM_DOUBLE(half_height)
+		Z_PARAM_DOUBLE(halfWidth_d)
+		Z_PARAM_DOUBLE(halfHeight_d)
 		Z_PARAM_OBJECT_OF_CLASS(center_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(rotation_zv, box2d_ce_b2Rot)
-		Z_PARAM_DOUBLE(radius)
+		Z_PARAM_DOUBLE(radius_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Vec2 center;
-	b2Rot rotation;
-	BOX2D_READ(center_zv, center, box2d_from_slot_b2Vec2);
-	BOX2D_READ(rotation_zv, rotation, box2d_from_slot_b2Rot);
-	b2Polygon shape = b2MakeOffsetRoundedBox((float) half_width, (float) half_height, center, rotation, (float) radius);
-	BOX2D_RETURN_CALL(box2d_b2Polygon_to_zval, shape);
+	b2Vec2 center_c;
+	if (box2d_bind_read(center_zv, &center_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Rot rotation_c;
+	if (box2d_bind_read(rotation_zv, &rotation_c, box2d_from_slot_b2Rot) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Polygon box2d_result = b2MakeOffsetRoundedBox((float) halfWidth_d, (float) halfHeight_d, center_c, rotation_c, (float) radius_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Polygon_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2TransformPolygon)
 {
@@ -586,63 +272,97 @@ ZEND_FUNCTION(b2TransformPolygon)
 		Z_PARAM_OBJECT_OF_CLASS(polygon_zv, box2d_ce_b2Polygon)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Transform transform;
-	b2Polygon polygon;
-	BOX2D_READ(transform_zv, transform, box2d_from_slot_b2Transform);
-	BOX2D_READ(polygon_zv, polygon, box2d_from_slot_b2Polygon);
-	b2Polygon shape = b2TransformPolygon(transform, &polygon);
-	BOX2D_RETURN_CALL(box2d_b2Polygon_to_zval, shape);
+	b2Transform transform_c;
+	if (box2d_bind_read(transform_zv, &transform_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Polygon polygon_c;
+	if (box2d_bind_read(polygon_zv, &polygon_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Polygon box2d_result = b2TransformPolygon(transform_c, &polygon_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Polygon_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2ComputeCircleMass)
 {
 	zval *shape_zv;
-	double density;
+	double density_d;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Circle)
-		Z_PARAM_DOUBLE(density)
+		Z_PARAM_DOUBLE(density_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Circle shape;
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Circle);
-	b2MassData mass = b2ComputeCircleMass(&shape, (float) density);
-	BOX2D_RETURN_CALL(box2d_b2MassData_to_zval, mass);
+	b2Circle shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2MassData box2d_result = b2ComputeCircleMass(&shape_c, (float) density_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2MassData_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2ComputeCapsuleMass)
 {
 	zval *shape_zv;
-	double density;
+	double density_d;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Capsule)
-		Z_PARAM_DOUBLE(density)
+		Z_PARAM_DOUBLE(density_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Capsule shape;
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Capsule);
-	b2MassData mass = b2ComputeCapsuleMass(&shape, (float) density);
-	BOX2D_RETURN_CALL(box2d_b2MassData_to_zval, mass);
+	b2Capsule shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2MassData box2d_result = b2ComputeCapsuleMass(&shape_c, (float) density_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2MassData_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2ComputePolygonMass)
 {
 	zval *shape_zv;
-	double density;
+	double density_d;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Polygon)
-		Z_PARAM_DOUBLE(density)
+		Z_PARAM_DOUBLE(density_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Polygon shape;
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Polygon);
-	b2MassData mass = b2ComputePolygonMass(&shape, (float) density);
-	BOX2D_RETURN_CALL(box2d_b2MassData_to_zval, mass);
+	b2Polygon shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2MassData box2d_result = b2ComputePolygonMass(&shape_c, (float) density_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2MassData_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
 
-ZEND_FUNCTION(b2ComputeCircleAABB)
+
+ZEND_FUNCTION(b2ComputeCircleBounds)
 {
 	zval *shape_zv;
 	zval *transform_zv;
@@ -652,15 +372,25 @@ ZEND_FUNCTION(b2ComputeCircleAABB)
 		Z_PARAM_OBJECT_OF_CLASS(transform_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Circle shape;
-	b2Transform transform;
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Circle);
-	BOX2D_READ(transform_zv, transform, box2d_from_slot_b2Transform);
-	b2AABB box = b2ComputeCircleAABB(&shape, transform);
-	BOX2D_RETURN_CALL(box2d_b2AABB_to_zval, box);
+	b2Circle shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2WorldTransform transform_c;
+	if (box2d_bind_read(transform_zv, &transform_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2AABB box2d_result = b2ComputeCircleBounds(&shape_c, transform_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2AABB_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
 
-ZEND_FUNCTION(b2ComputeCapsuleAABB)
+
+ZEND_FUNCTION(b2ComputeCapsuleBounds)
 {
 	zval *shape_zv;
 	zval *transform_zv;
@@ -670,15 +400,25 @@ ZEND_FUNCTION(b2ComputeCapsuleAABB)
 		Z_PARAM_OBJECT_OF_CLASS(transform_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Capsule shape;
-	b2Transform transform;
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Capsule);
-	BOX2D_READ(transform_zv, transform, box2d_from_slot_b2Transform);
-	b2AABB box = b2ComputeCapsuleAABB(&shape, transform);
-	BOX2D_RETURN_CALL(box2d_b2AABB_to_zval, box);
+	b2Capsule shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2WorldTransform transform_c;
+	if (box2d_bind_read(transform_zv, &transform_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2AABB box2d_result = b2ComputeCapsuleBounds(&shape_c, transform_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2AABB_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
 
-ZEND_FUNCTION(b2ComputePolygonAABB)
+
+ZEND_FUNCTION(b2ComputePolygonBounds)
 {
 	zval *shape_zv;
 	zval *transform_zv;
@@ -688,15 +428,25 @@ ZEND_FUNCTION(b2ComputePolygonAABB)
 		Z_PARAM_OBJECT_OF_CLASS(transform_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Polygon shape;
-	b2Transform transform;
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Polygon);
-	BOX2D_READ(transform_zv, transform, box2d_from_slot_b2Transform);
-	b2AABB box = b2ComputePolygonAABB(&shape, transform);
-	BOX2D_RETURN_CALL(box2d_b2AABB_to_zval, box);
+	b2Polygon shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2WorldTransform transform_c;
+	if (box2d_bind_read(transform_zv, &transform_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2AABB box2d_result = b2ComputePolygonBounds(&shape_c, transform_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2AABB_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
 
-ZEND_FUNCTION(b2ComputeSegmentAABB)
+
+ZEND_FUNCTION(b2ComputeSegmentBounds)
 {
 	zval *shape_zv;
 	zval *transform_zv;
@@ -706,231 +456,327 @@ ZEND_FUNCTION(b2ComputeSegmentAABB)
 		Z_PARAM_OBJECT_OF_CLASS(transform_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Segment shape;
-	b2Transform transform;
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Segment);
-	BOX2D_READ(transform_zv, transform, box2d_from_slot_b2Transform);
-	b2AABB box = b2ComputeSegmentAABB(&shape, transform);
-	BOX2D_RETURN_CALL(box2d_b2AABB_to_zval, box);
+	b2Segment shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Segment) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2WorldTransform transform_c;
+	if (box2d_bind_read(transform_zv, &transform_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2AABB box2d_result = b2ComputeSegmentBounds(&shape_c, transform_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2AABB_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2PointInCircle)
 {
-	zval *point_zv;
 	zval *shape_zv;
+	zval *point_zv;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(point_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Circle)
+		Z_PARAM_OBJECT_OF_CLASS(point_zv, box2d_ce_b2Vec2)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Vec2 point;
-	b2Circle shape;
-	BOX2D_READ(point_zv, point, box2d_from_slot_b2Vec2);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Circle);
-	BOX2D_RETURN_BOOL(b2PointInCircle(point, &shape));
+	b2Circle shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Vec2 point_c;
+	if (box2d_bind_read(point_zv, &point_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	bool box2d_result = b2PointInCircle(&shape_c, point_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	RETURN_BOOL(box2d_result);
 }
+
 
 ZEND_FUNCTION(b2PointInCapsule)
 {
-	zval *point_zv;
 	zval *shape_zv;
+	zval *point_zv;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(point_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Capsule)
+		Z_PARAM_OBJECT_OF_CLASS(point_zv, box2d_ce_b2Vec2)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Vec2 point;
-	b2Capsule shape;
-	BOX2D_READ(point_zv, point, box2d_from_slot_b2Vec2);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Capsule);
-	BOX2D_RETURN_BOOL(b2PointInCapsule(point, &shape));
+	b2Capsule shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Vec2 point_c;
+	if (box2d_bind_read(point_zv, &point_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	bool box2d_result = b2PointInCapsule(&shape_c, point_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	RETURN_BOOL(box2d_result);
 }
+
 
 ZEND_FUNCTION(b2PointInPolygon)
 {
+	zval *shape_zv;
 	zval *point_zv;
-	zval *shape_zv;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Polygon)
 		Z_PARAM_OBJECT_OF_CLASS(point_zv, box2d_ce_b2Vec2)
-		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Polygon)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Vec2 point;
-	b2Polygon shape;
-	BOX2D_READ(point_zv, point, box2d_from_slot_b2Vec2);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Polygon);
-	BOX2D_RETURN_BOOL(b2PointInPolygon(point, &shape));
-}
-
-ZEND_FUNCTION(b2RayCastCircle)
-{
-	zval *input_zv;
-	zval *shape_zv;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
-		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Circle)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2RayCastInput input;
-	b2Circle shape;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2RayCastInput);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Circle);
-	b2CastOutput hit = b2RayCastCircle(&input, &shape);
-	BOX2D_RETURN_CALL(box2d_b2CastOutput_to_zval, hit);
-}
-
-ZEND_FUNCTION(b2RayCastCapsule)
-{
-	zval *input_zv;
-	zval *shape_zv;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
-		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Capsule)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2RayCastInput input;
-	b2Capsule shape;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2RayCastInput);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Capsule);
-	b2CastOutput hit = b2RayCastCapsule(&input, &shape);
-	BOX2D_RETURN_CALL(box2d_b2CastOutput_to_zval, hit);
-}
-
-ZEND_FUNCTION(b2RayCastSegment)
-{
-	zval *input_zv;
-	zval *shape_zv;
-	bool one_sided;
-
-	ZEND_PARSE_PARAMETERS_START(3, 3)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
-		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Segment)
-		Z_PARAM_BOOL(one_sided)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2RayCastInput input;
-	b2Segment shape;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2RayCastInput);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Segment);
-	b2CastOutput hit = b2RayCastSegment(&input, &shape, one_sided);
-	BOX2D_RETURN_CALL(box2d_b2CastOutput_to_zval, hit);
-}
-
-ZEND_FUNCTION(b2RayCastPolygon)
-{
-	zval *input_zv;
-	zval *shape_zv;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
-		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Polygon)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2RayCastInput input;
-	b2Polygon shape;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2RayCastInput);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Polygon);
-	b2CastOutput hit = b2RayCastPolygon(&input, &shape);
-	BOX2D_RETURN_CALL(box2d_b2CastOutput_to_zval, hit);
-}
-
-ZEND_FUNCTION(b2ShapeCastCircle)
-{
-	zval *input_zv;
-	zval *shape_zv;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastInput)
-		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Circle)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2ShapeCastInput input;
-	b2Circle shape;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2ShapeCastInput);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Circle);
-	b2CastOutput hit = b2ShapeCastCircle(&input, &shape);
-	BOX2D_RETURN_CALL(box2d_b2CastOutput_to_zval, hit);
-}
-
-ZEND_FUNCTION(b2ShapeCastCapsule)
-{
-	zval *input_zv;
-	zval *shape_zv;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastInput)
-		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Capsule)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2ShapeCastInput input;
-	b2Capsule shape;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2ShapeCastInput);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Capsule);
-	b2CastOutput hit = b2ShapeCastCapsule(&input, &shape);
-	BOX2D_RETURN_CALL(box2d_b2CastOutput_to_zval, hit);
-}
-
-ZEND_FUNCTION(b2ShapeCastSegment)
-{
-	zval *input_zv;
-	zval *shape_zv;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastInput)
-		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Segment)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2ShapeCastInput input;
-	b2Segment shape;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2ShapeCastInput);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Segment);
-	b2CastOutput hit = b2ShapeCastSegment(&input, &shape);
-	BOX2D_RETURN_CALL(box2d_b2CastOutput_to_zval, hit);
-}
-
-ZEND_FUNCTION(b2ShapeCastPolygon)
-{
-	zval *input_zv;
-	zval *shape_zv;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastInput)
-		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Polygon)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2ShapeCastInput input;
-	b2Polygon shape;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2ShapeCastInput);
-	BOX2D_READ(shape_zv, shape, box2d_from_slot_b2Polygon);
-	b2CastOutput hit = b2ShapeCastPolygon(&input, &shape);
-	BOX2D_RETURN_CALL(box2d_b2CastOutput_to_zval, hit);
-}
-
-ZEND_FUNCTION(b2ComputeHull)
-{
-	HashTable *points_ht;
-	zend_long count;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_ARRAY_HT(points_ht)
-		Z_PARAM_LONG(count)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2Vec2 *points = NULL;
-	if (box2d_read_points(points_ht, count, "b2ComputeHull points", &points) == FAILURE) {
+	b2Polygon shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Polygon) == FAILURE) {
 		RETURN_THROWS();
 	}
-	b2Hull hull = b2ComputeHull(points, (int) count);
-	if (points != NULL) {
-		efree(points);
+	b2Vec2 point_c;
+	if (box2d_bind_read(point_zv, &point_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
 	}
-	BOX2D_RETURN_CALL(box2d_b2Hull_to_zval, hull);
+	bool box2d_result = b2PointInPolygon(&shape_c, point_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	RETURN_BOOL(box2d_result);
 }
+
+
+ZEND_FUNCTION(b2CastRayCircle)
+{
+	zval *shape_zv;
+	zval *input_zv;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Circle)
+		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
+	ZEND_PARSE_PARAMETERS_END();
+
+	b2Circle shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2RayCastInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2RayCastInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2CastOutput box2d_result = b2CastRayCircle(&shape_c, &input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2CastOutput_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+
+ZEND_FUNCTION(b2CastRayCapsule)
+{
+	zval *shape_zv;
+	zval *input_zv;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Capsule)
+		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
+	ZEND_PARSE_PARAMETERS_END();
+
+	b2Capsule shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2RayCastInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2RayCastInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2CastOutput box2d_result = b2CastRayCapsule(&shape_c, &input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2CastOutput_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+
+ZEND_FUNCTION(b2CastRaySegment)
+{
+	zval *shape_zv;
+	zval *input_zv;
+	bool oneSided_b;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Segment)
+		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
+		Z_PARAM_BOOL(oneSided_b)
+	ZEND_PARSE_PARAMETERS_END();
+
+	b2Segment shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Segment) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2RayCastInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2RayCastInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2CastOutput box2d_result = b2CastRaySegment(&shape_c, &input_c, oneSided_b);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2CastOutput_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+
+ZEND_FUNCTION(b2CastRayPolygon)
+{
+	zval *shape_zv;
+	zval *input_zv;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Polygon)
+		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
+	ZEND_PARSE_PARAMETERS_END();
+
+	b2Polygon shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2RayCastInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2RayCastInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2CastOutput box2d_result = b2CastRayPolygon(&shape_c, &input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2CastOutput_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+
+ZEND_FUNCTION(b2CastShapeCircle)
+{
+	zval *shape_zv;
+	zval *input_zv;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Circle)
+		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastInput)
+	ZEND_PARSE_PARAMETERS_END();
+
+	b2Circle shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2ShapeCastInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2ShapeCastInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2CastOutput box2d_result = b2CastShapeCircle(&shape_c, &input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2CastOutput_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+
+ZEND_FUNCTION(b2CastShapeCapsule)
+{
+	zval *shape_zv;
+	zval *input_zv;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Capsule)
+		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastInput)
+	ZEND_PARSE_PARAMETERS_END();
+
+	b2Capsule shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2ShapeCastInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2ShapeCastInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2CastOutput box2d_result = b2CastShapeCapsule(&shape_c, &input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2CastOutput_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+
+ZEND_FUNCTION(b2CastShapeSegment)
+{
+	zval *shape_zv;
+	zval *input_zv;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Segment)
+		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastInput)
+	ZEND_PARSE_PARAMETERS_END();
+
+	b2Segment shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Segment) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2ShapeCastInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2ShapeCastInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2CastOutput box2d_result = b2CastShapeSegment(&shape_c, &input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2CastOutput_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+
+ZEND_FUNCTION(b2CastShapePolygon)
+{
+	zval *shape_zv;
+	zval *input_zv;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(shape_zv, box2d_ce_b2Polygon)
+		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastInput)
+	ZEND_PARSE_PARAMETERS_END();
+
+	b2Polygon shape_c;
+	if (box2d_bind_read(shape_zv, &shape_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2ShapeCastInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2ShapeCastInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2CastOutput box2d_result = b2CastShapePolygon(&shape_c, &input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2CastOutput_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
 
 ZEND_FUNCTION(b2ValidateHull)
 {
@@ -940,12 +786,80 @@ ZEND_FUNCTION(b2ValidateHull)
 		Z_PARAM_OBJECT_OF_CLASS(hull_zv, box2d_ce_b2Hull)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Hull hull;
-	BOX2D_READ(hull_zv, hull, box2d_from_slot_b2Hull);
-	BOX2D_RETURN_BOOL(b2ValidateHull(&hull));
+	b2Hull hull_c;
+	if (box2d_bind_read(hull_zv, &hull_c, box2d_from_slot_b2Hull) == FAILURE) {
+		RETURN_THROWS();
+	}
+	bool box2d_result = b2ValidateHull(&hull_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	RETURN_BOOL(box2d_result);
 }
 
-ZEND_FUNCTION(b2SegmentDistance)
+
+ZEND_FUNCTION(b2ComputeChains)
+{
+	zval *polygons_zv;
+	zend_long polygonCount_l;
+	double weldTolerance_d;
+	int polygonCount_i;
+	b2Polygon *polygons_buf = NULL;
+	b2ChainResult box2d_result;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_ZVAL(polygons_zv)
+		Z_PARAM_LONG(polygonCount_l)
+		Z_PARAM_DOUBLE(weldTolerance_d)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (box2d_bind_i32(polygonCount_l, &polygonCount_i, "polygonCount") == FAILURE) {
+		RETURN_THROWS();
+	}
+	if (polygonCount_i < 0) {
+		zend_value_error("polygonCount %d is negative", polygonCount_i);
+		RETURN_THROWS();
+	}
+	ZVAL_DEREF(polygons_zv);
+	if (Z_TYPE_P(polygons_zv) != IS_ARRAY) {
+		zend_type_error("polygons must be an array");
+		RETURN_THROWS();
+	}
+	if (polygonCount_i > 0) {
+		polygons_buf = safe_emalloc((size_t) polygonCount_i, sizeof(b2Polygon), 0);
+		for (int i = 0; i < polygonCount_i; i++) {
+			zval *item = zend_hash_index_find(Z_ARRVAL_P(polygons_zv), (zend_ulong) i);
+			if (item == NULL || box2d_bind_read(item, &polygons_buf[i], box2d_from_slot_b2Polygon) == FAILURE) {
+				efree(polygons_buf);
+				if (!EG(exception)) {
+					zend_value_error("polygons is shorter than polygonCount");
+				}
+				RETURN_THROWS();
+			}
+		}
+	}
+	box2d_result = b2ComputeChains(polygons_buf, polygonCount_i, (float) weldTolerance_d);
+	if (polygons_buf != NULL) {
+		efree(polygons_buf);
+	}
+	if (EG(exception)) {
+		b2FreeChains(&box2d_result);
+		RETURN_THROWS();
+	}
+	box2d_assert_check();
+	if (EG(exception)) {
+		b2FreeChains(&box2d_result);
+		RETURN_THROWS();
+	}
+	if (box2d_b2ChainResult_to_zval(&box2d_result, return_value) == FAILURE) {
+		b2FreeChains(&box2d_result);
+		RETURN_THROWS();
+	}
+	b2FreeChains(&box2d_result);
+}
+
+
+ZEND_FUNCTION(b2ComputeSegmentDistance)
 {
 	zval *p1_zv;
 	zval *q1_zv;
@@ -959,80 +873,78 @@ ZEND_FUNCTION(b2SegmentDistance)
 		Z_PARAM_OBJECT_OF_CLASS(q2_zv, box2d_ce_b2Vec2)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Vec2 p1;
-	b2Vec2 q1;
-	b2Vec2 p2;
-	b2Vec2 q2;
-	BOX2D_READ(p1_zv, p1, box2d_from_slot_b2Vec2);
-	BOX2D_READ(q1_zv, q1, box2d_from_slot_b2Vec2);
-	BOX2D_READ(p2_zv, p2, box2d_from_slot_b2Vec2);
-	BOX2D_READ(q2_zv, q2, box2d_from_slot_b2Vec2);
-	b2SegmentDistanceResult result = b2SegmentDistance(p1, q1, p2, q2);
-	BOX2D_RETURN_CALL(box2d_b2SegmentDistanceResult_to_zval, result);
+	b2Vec2 p1_c;
+	if (box2d_bind_read(p1_zv, &p1_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Vec2 q1_c;
+	if (box2d_bind_read(q1_zv, &q1_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Vec2 p2_c;
+	if (box2d_bind_read(p2_zv, &p2_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Vec2 q2_c;
+	if (box2d_bind_read(q2_zv, &q2_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2SegmentDistanceResult box2d_result = b2ComputeSegmentDistance(p1_c, q1_c, p2_c, q2_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2SegmentDistanceResult_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
 
-ZEND_FUNCTION(b2ShapeDistance)
+
+ZEND_FUNCTION(b2ComputeShapeDistance)
 {
 	zval *input_zv;
 	zval *cache_zv;
 	zval *simplexes_zv;
-	zend_long capacity_in;
+	zend_long simplexCapacity_l;
 
 	ZEND_PARSE_PARAMETERS_START(4, 4)
 		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2DistanceInput)
 		Z_PARAM_OBJECT_OF_CLASS(cache_zv, box2d_ce_b2SimplexCache)
 		Z_PARAM_ZVAL(simplexes_zv)
-		Z_PARAM_LONG(capacity_in)
+		Z_PARAM_LONG(simplexCapacity_l)
 	ZEND_PARSE_PARAMETERS_END();
 
-	if (capacity_in < 0 || capacity_in > INT32_MAX) {
-		zend_value_error("b2ShapeDistance simplexCapacity %lld is outside 0..%lld", (long long) capacity_in, (long long) INT32_MAX);
+	b2DistanceInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2DistanceInput) == FAILURE) {
 		RETURN_THROWS();
 	}
-
-	b2DistanceInput input;
-	b2SimplexCache cache;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2DistanceInput);
-	BOX2D_READ(cache_zv, cache, box2d_from_slot_b2SimplexCache);
-
-	int capacity = (int) capacity_in;
-	b2Simplex *simplexes = NULL;
-	if (capacity > 0) {
-		simplexes = safe_emalloc((size_t) capacity, sizeof(b2Simplex), 0);
-		memset(simplexes, 0, (size_t) capacity * sizeof(b2Simplex));
-	}
-
-	b2DistanceOutput output = b2ShapeDistance(&input, &cache, simplexes, capacity);
-	if (box2d_finish() == FAILURE) {
-		if (simplexes != NULL) {
-			efree(simplexes);
-		}
+	b2SimplexCache cache_c;
+	if (box2d_bind_read(cache_zv, &cache_c, box2d_from_slot_b2SimplexCache) == FAILURE) {
 		RETURN_THROWS();
 	}
-
-	box2d_store_cache(cache_zv, &cache);
-	int written = output.simplexCount;
-	if (written < 0) {
-		written = 0;
+	int simplexCapacity_i;
+	if (box2d_bind_i32(simplexCapacity_l, &simplexCapacity_i, "simplexCapacity") == FAILURE) RETURN_THROWS();
+	if (simplexCapacity_i < 0) { zend_value_error("simplexCapacity %d is negative", simplexCapacity_i); RETURN_THROWS(); }
+	b2Simplex *simplexes_buf = NULL;
+	if (simplexCapacity_i > 0) {
+		simplexes_buf = safe_emalloc((size_t) simplexCapacity_i, sizeof(b2Simplex), 0);
 	}
-	if (simplexes == NULL || written > capacity) {
-		written = simplexes == NULL ? 0 : capacity;
-	}
-	if (box2d_store_simplexes(simplexes_zv, simplexes, written) == FAILURE) {
-		if (simplexes != NULL) {
-			efree(simplexes);
-		}
+	b2DistanceOutput box2d_result = b2ComputeShapeDistance(&input_c, &cache_c, simplexes_buf, simplexCapacity_i);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2SimplexCache_to_zval(&cache_c, cache_zv) == FAILURE) { RETURN_THROWS(); }
+	if (box2d_store_list(simplexes_zv, box2d_result.simplexCount, simplexes_buf, sizeof(b2Simplex), box2d_to_slot_b2Simplex) == FAILURE) {
+		if (simplexes_buf) efree(simplexes_buf);
 		RETURN_THROWS();
 	}
-	if (simplexes != NULL) {
-		efree(simplexes);
-	}
-	if (box2d_b2DistanceOutput_to_zval(&output, return_value) == FAILURE) {
+	if (simplexes_buf) efree(simplexes_buf);
+	if (box2d_b2DistanceOutput_to_zval(&box2d_result, return_value) == FAILURE) {
 		RETURN_THROWS();
 	}
 }
 
-ZEND_FUNCTION(b2ShapeCast)
+
+ZEND_FUNCTION(b2CastShape)
 {
 	zval *input_zv;
 
@@ -1040,87 +952,45 @@ ZEND_FUNCTION(b2ShapeCast)
 		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastPairInput)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2ShapeCastPairInput input;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2ShapeCastPairInput);
-	b2CastOutput hit = b2ShapeCast(&input);
-	BOX2D_RETURN_CALL(box2d_b2CastOutput_to_zval, hit);
-}
-
-ZEND_FUNCTION(b2MakeProxy)
-{
-	HashTable *points_ht;
-	zend_long count;
-	double radius;
-
-	ZEND_PARSE_PARAMETERS_START(3, 3)
-		Z_PARAM_ARRAY_HT(points_ht)
-		Z_PARAM_LONG(count)
-		Z_PARAM_DOUBLE(radius)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2Vec2 *points = NULL;
-	if (box2d_read_points(points_ht, count, "b2MakeProxy points", &points) == FAILURE) {
+	b2ShapeCastPairInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2ShapeCastPairInput) == FAILURE) {
 		RETURN_THROWS();
 	}
-	b2ShapeProxy proxy = b2MakeProxy(points, (int) count, (float) radius);
-	if (points != NULL) {
-		efree(points);
-	}
-	BOX2D_RETURN_CALL(box2d_b2ShapeProxy_to_zval, proxy);
-}
-
-ZEND_FUNCTION(b2MakeOffsetProxy)
-{
-	HashTable *points_ht;
-	zend_long count;
-	double radius;
-	zval *position_zv;
-	zval *rotation_zv;
-
-	ZEND_PARSE_PARAMETERS_START(5, 5)
-		Z_PARAM_ARRAY_HT(points_ht)
-		Z_PARAM_LONG(count)
-		Z_PARAM_DOUBLE(radius)
-		Z_PARAM_OBJECT_OF_CLASS(position_zv, box2d_ce_b2Vec2)
-		Z_PARAM_OBJECT_OF_CLASS(rotation_zv, box2d_ce_b2Rot)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2Vec2 *points = NULL;
-	if (box2d_read_points(points_ht, count, "b2MakeOffsetProxy points", &points) == FAILURE) {
+	b2CastOutput box2d_result = b2CastShape(&input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2CastOutput_to_zval(&box2d_result, return_value) == FAILURE) {
 		RETURN_THROWS();
 	}
-	b2Vec2 position;
-	b2Rot rotation;
-	if (box2d_read(position_zv, &position, box2d_from_slot_b2Vec2) == FAILURE || box2d_read(rotation_zv, &rotation, box2d_from_slot_b2Rot) == FAILURE) {
-		if (points != NULL) {
-			efree(points);
-		}
-		RETURN_THROWS();
-	}
-	b2ShapeProxy proxy = b2MakeOffsetProxy(points, (int) count, (float) radius, position, rotation);
-	if (points != NULL) {
-		efree(points);
-	}
-	BOX2D_RETURN_CALL(box2d_b2ShapeProxy_to_zval, proxy);
 }
+
 
 ZEND_FUNCTION(b2GetSweepTransform)
 {
 	zval *sweep_zv;
-	double time;
+	double time_d;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_OBJECT_OF_CLASS(sweep_zv, box2d_ce_b2Sweep)
-		Z_PARAM_DOUBLE(time)
+		Z_PARAM_DOUBLE(time_d)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Sweep sweep;
-	BOX2D_READ(sweep_zv, sweep, box2d_from_slot_b2Sweep);
-	b2Transform transform = b2GetSweepTransform(&sweep, (float) time);
-	BOX2D_RETURN_CALL(box2d_b2Transform_to_zval, transform);
+	b2Sweep sweep_c;
+	if (box2d_bind_read(sweep_zv, &sweep_c, box2d_from_slot_b2Sweep) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform box2d_result = b2GetSweepTransform(&sweep_c, (float) time_d);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2Transform_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
 
-ZEND_FUNCTION(b2TimeOfImpact)
+
+ZEND_FUNCTION(b2ComputeTimeOfImpact)
 {
 	zval *input_zv;
 
@@ -1128,793 +998,544 @@ ZEND_FUNCTION(b2TimeOfImpact)
 		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2TOIInput)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2TOIInput input;
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2TOIInput);
-	b2TOIOutput output = b2TimeOfImpact(&input);
-	BOX2D_RETURN_CALL(box2d_b2TOIOutput_to_zval, output);
+	b2TOIInput input_c;
+	if (box2d_bind_read(input_zv, &input_c, box2d_from_slot_b2TOIInput) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2TOIOutput box2d_result = b2ComputeTimeOfImpact(&input_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2TOIOutput_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollideCircles)
 {
-	zval *circle_a_zv;
-	zval *xf_a_zv;
-	zval *circle_b_zv;
-	zval *xf_b_zv;
+	zval *circleA_zv;
+	zval *circleB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(circle_a_zv, box2d_ce_b2Circle)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(circle_b_zv, box2d_ce_b2Circle)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(circleA_zv, box2d_ce_b2Circle)
+		Z_PARAM_OBJECT_OF_CLASS(circleB_zv, box2d_ce_b2Circle)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Circle circle_a;
-	b2Transform xf_a;
-	b2Circle circle_b;
-	b2Transform xf_b;
-	BOX2D_READ(circle_a_zv, circle_a, box2d_from_slot_b2Circle);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(circle_b_zv, circle_b, box2d_from_slot_b2Circle);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollideCircles(&circle_a, xf_a, &circle_b, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2Circle circleA_c;
+	if (box2d_bind_read(circleA_zv, &circleA_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Circle circleB_c;
+	if (box2d_bind_read(circleB_zv, &circleB_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollideCircles(&circleA_c, &circleB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollideCapsuleAndCircle)
 {
-	zval *capsule_zv;
-	zval *xf_a_zv;
-	zval *circle_zv;
-	zval *xf_b_zv;
+	zval *capsuleA_zv;
+	zval *circleB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(capsule_zv, box2d_ce_b2Capsule)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(circle_zv, box2d_ce_b2Circle)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(capsuleA_zv, box2d_ce_b2Capsule)
+		Z_PARAM_OBJECT_OF_CLASS(circleB_zv, box2d_ce_b2Circle)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Capsule capsule;
-	b2Transform xf_a;
-	b2Circle circle;
-	b2Transform xf_b;
-	BOX2D_READ(capsule_zv, capsule, box2d_from_slot_b2Capsule);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(circle_zv, circle, box2d_from_slot_b2Circle);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollideCapsuleAndCircle(&capsule, xf_a, &circle, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2Capsule capsuleA_c;
+	if (box2d_bind_read(capsuleA_zv, &capsuleA_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Circle circleB_c;
+	if (box2d_bind_read(circleB_zv, &circleB_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollideCapsuleAndCircle(&capsuleA_c, &circleB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollideSegmentAndCircle)
 {
-	zval *segment_zv;
-	zval *xf_a_zv;
-	zval *circle_zv;
-	zval *xf_b_zv;
+	zval *segmentA_zv;
+	zval *circleB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(segment_zv, box2d_ce_b2Segment)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(circle_zv, box2d_ce_b2Circle)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(segmentA_zv, box2d_ce_b2Segment)
+		Z_PARAM_OBJECT_OF_CLASS(circleB_zv, box2d_ce_b2Circle)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Segment segment;
-	b2Transform xf_a;
-	b2Circle circle;
-	b2Transform xf_b;
-	BOX2D_READ(segment_zv, segment, box2d_from_slot_b2Segment);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(circle_zv, circle, box2d_from_slot_b2Circle);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollideSegmentAndCircle(&segment, xf_a, &circle, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2Segment segmentA_c;
+	if (box2d_bind_read(segmentA_zv, &segmentA_c, box2d_from_slot_b2Segment) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Circle circleB_c;
+	if (box2d_bind_read(circleB_zv, &circleB_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollideSegmentAndCircle(&segmentA_c, &circleB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollidePolygonAndCircle)
 {
-	zval *polygon_zv;
-	zval *xf_a_zv;
-	zval *circle_zv;
-	zval *xf_b_zv;
+	zval *polygonA_zv;
+	zval *circleB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(polygon_zv, box2d_ce_b2Polygon)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(circle_zv, box2d_ce_b2Circle)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(polygonA_zv, box2d_ce_b2Polygon)
+		Z_PARAM_OBJECT_OF_CLASS(circleB_zv, box2d_ce_b2Circle)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Polygon polygon;
-	b2Transform xf_a;
-	b2Circle circle;
-	b2Transform xf_b;
-	BOX2D_READ(polygon_zv, polygon, box2d_from_slot_b2Polygon);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(circle_zv, circle, box2d_from_slot_b2Circle);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollidePolygonAndCircle(&polygon, xf_a, &circle, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2Polygon polygonA_c;
+	if (box2d_bind_read(polygonA_zv, &polygonA_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Circle circleB_c;
+	if (box2d_bind_read(circleB_zv, &circleB_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollidePolygonAndCircle(&polygonA_c, &circleB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollideCapsules)
 {
-	zval *capsule_a_zv;
-	zval *xf_a_zv;
-	zval *capsule_b_zv;
-	zval *xf_b_zv;
+	zval *capsuleA_zv;
+	zval *capsuleB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(capsule_a_zv, box2d_ce_b2Capsule)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(capsule_b_zv, box2d_ce_b2Capsule)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(capsuleA_zv, box2d_ce_b2Capsule)
+		Z_PARAM_OBJECT_OF_CLASS(capsuleB_zv, box2d_ce_b2Capsule)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Capsule capsule_a;
-	b2Transform xf_a;
-	b2Capsule capsule_b;
-	b2Transform xf_b;
-	BOX2D_READ(capsule_a_zv, capsule_a, box2d_from_slot_b2Capsule);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(capsule_b_zv, capsule_b, box2d_from_slot_b2Capsule);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollideCapsules(&capsule_a, xf_a, &capsule_b, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2Capsule capsuleA_c;
+	if (box2d_bind_read(capsuleA_zv, &capsuleA_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Capsule capsuleB_c;
+	if (box2d_bind_read(capsuleB_zv, &capsuleB_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollideCapsules(&capsuleA_c, &capsuleB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollideSegmentAndCapsule)
 {
-	zval *segment_zv;
-	zval *xf_a_zv;
-	zval *capsule_zv;
-	zval *xf_b_zv;
+	zval *segmentA_zv;
+	zval *capsuleB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(segment_zv, box2d_ce_b2Segment)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(capsule_zv, box2d_ce_b2Capsule)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(segmentA_zv, box2d_ce_b2Segment)
+		Z_PARAM_OBJECT_OF_CLASS(capsuleB_zv, box2d_ce_b2Capsule)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Segment segment;
-	b2Transform xf_a;
-	b2Capsule capsule;
-	b2Transform xf_b;
-	BOX2D_READ(segment_zv, segment, box2d_from_slot_b2Segment);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(capsule_zv, capsule, box2d_from_slot_b2Capsule);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollideSegmentAndCapsule(&segment, xf_a, &capsule, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2Segment segmentA_c;
+	if (box2d_bind_read(segmentA_zv, &segmentA_c, box2d_from_slot_b2Segment) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Capsule capsuleB_c;
+	if (box2d_bind_read(capsuleB_zv, &capsuleB_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollideSegmentAndCapsule(&segmentA_c, &capsuleB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollidePolygonAndCapsule)
 {
-	zval *polygon_zv;
-	zval *xf_a_zv;
-	zval *capsule_zv;
-	zval *xf_b_zv;
+	zval *polygonA_zv;
+	zval *capsuleB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(polygon_zv, box2d_ce_b2Polygon)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(capsule_zv, box2d_ce_b2Capsule)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(polygonA_zv, box2d_ce_b2Polygon)
+		Z_PARAM_OBJECT_OF_CLASS(capsuleB_zv, box2d_ce_b2Capsule)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Polygon polygon;
-	b2Transform xf_a;
-	b2Capsule capsule;
-	b2Transform xf_b;
-	BOX2D_READ(polygon_zv, polygon, box2d_from_slot_b2Polygon);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(capsule_zv, capsule, box2d_from_slot_b2Capsule);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollidePolygonAndCapsule(&polygon, xf_a, &capsule, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2Polygon polygonA_c;
+	if (box2d_bind_read(polygonA_zv, &polygonA_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Capsule capsuleB_c;
+	if (box2d_bind_read(capsuleB_zv, &capsuleB_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollidePolygonAndCapsule(&polygonA_c, &capsuleB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollidePolygons)
 {
-	zval *polygon_a_zv;
-	zval *xf_a_zv;
-	zval *polygon_b_zv;
-	zval *xf_b_zv;
+	zval *polygonA_zv;
+	zval *polygonB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(polygon_a_zv, box2d_ce_b2Polygon)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(polygon_b_zv, box2d_ce_b2Polygon)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(polygonA_zv, box2d_ce_b2Polygon)
+		Z_PARAM_OBJECT_OF_CLASS(polygonB_zv, box2d_ce_b2Polygon)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Polygon polygon_a;
-	b2Transform xf_a;
-	b2Polygon polygon_b;
-	b2Transform xf_b;
-	BOX2D_READ(polygon_a_zv, polygon_a, box2d_from_slot_b2Polygon);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(polygon_b_zv, polygon_b, box2d_from_slot_b2Polygon);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollidePolygons(&polygon_a, xf_a, &polygon_b, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2Polygon polygonA_c;
+	if (box2d_bind_read(polygonA_zv, &polygonA_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Polygon polygonB_c;
+	if (box2d_bind_read(polygonB_zv, &polygonB_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollidePolygons(&polygonA_c, &polygonB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollideSegmentAndPolygon)
 {
-	zval *segment_zv;
-	zval *xf_a_zv;
-	zval *polygon_zv;
-	zval *xf_b_zv;
+	zval *segmentA_zv;
+	zval *polygonB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(segment_zv, box2d_ce_b2Segment)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(polygon_zv, box2d_ce_b2Polygon)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(segmentA_zv, box2d_ce_b2Segment)
+		Z_PARAM_OBJECT_OF_CLASS(polygonB_zv, box2d_ce_b2Polygon)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Segment segment;
-	b2Transform xf_a;
-	b2Polygon polygon;
-	b2Transform xf_b;
-	BOX2D_READ(segment_zv, segment, box2d_from_slot_b2Segment);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(polygon_zv, polygon, box2d_from_slot_b2Polygon);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollideSegmentAndPolygon(&segment, xf_a, &polygon, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2Segment segmentA_c;
+	if (box2d_bind_read(segmentA_zv, &segmentA_c, box2d_from_slot_b2Segment) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Polygon polygonB_c;
+	if (box2d_bind_read(polygonB_zv, &polygonB_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollideSegmentAndPolygon(&segmentA_c, &polygonB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollideChainSegmentAndCircle)
 {
-	zval *segment_zv;
-	zval *xf_a_zv;
-	zval *circle_zv;
-	zval *xf_b_zv;
+	zval *segmentA_zv;
+	zval *circleB_zv;
+	zval *xf_zv;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
-		Z_PARAM_OBJECT_OF_CLASS(segment_zv, box2d_ce_b2ChainSegment)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(circle_zv, box2d_ce_b2Circle)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(segmentA_zv, box2d_ce_b2ChainSegment)
+		Z_PARAM_OBJECT_OF_CLASS(circleB_zv, box2d_ce_b2Circle)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2ChainSegment segment;
-	b2Transform xf_a;
-	b2Circle circle;
-	b2Transform xf_b;
-	BOX2D_READ(segment_zv, segment, box2d_from_slot_b2ChainSegment);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(circle_zv, circle, box2d_from_slot_b2Circle);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	b2Manifold manifold = b2CollideChainSegmentAndCircle(&segment, xf_a, &circle, xf_b);
-	BOX2D_RETURN_CALL(box2d_b2Manifold_to_zval, manifold);
+	b2ChainSegment segmentA_c;
+	if (box2d_bind_read(segmentA_zv, &segmentA_c, box2d_from_slot_b2ChainSegment) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Circle circleB_c;
+	if (box2d_bind_read(circleB_zv, &circleB_c, box2d_from_slot_b2Circle) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollideChainSegmentAndCircle(&segmentA_c, &circleB_c, xf_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+
 
 ZEND_FUNCTION(b2CollideChainSegmentAndCapsule)
 {
-	zval *segment_zv;
-	zval *xf_a_zv;
-	zval *capsule_zv;
-	zval *xf_b_zv;
+	zval *segmentA_zv;
+	zval *capsuleB_zv;
+	zval *xf_zv;
 	zval *cache_zv;
 
-	ZEND_PARSE_PARAMETERS_START(5, 5)
-		Z_PARAM_OBJECT_OF_CLASS(segment_zv, box2d_ce_b2ChainSegment)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(capsule_zv, box2d_ce_b2Capsule)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(4, 4)
+		Z_PARAM_OBJECT_OF_CLASS(segmentA_zv, box2d_ce_b2ChainSegment)
+		Z_PARAM_OBJECT_OF_CLASS(capsuleB_zv, box2d_ce_b2Capsule)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 		Z_PARAM_OBJECT_OF_CLASS(cache_zv, box2d_ce_b2SimplexCache)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2ChainSegment segment;
-	b2Transform xf_a;
-	b2Capsule capsule;
-	b2Transform xf_b;
-	b2SimplexCache cache;
-	BOX2D_READ(segment_zv, segment, box2d_from_slot_b2ChainSegment);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(capsule_zv, capsule, box2d_from_slot_b2Capsule);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	BOX2D_READ(cache_zv, cache, box2d_from_slot_b2SimplexCache);
-	b2Manifold manifold = b2CollideChainSegmentAndCapsule(&segment, xf_a, &capsule, xf_b, &cache);
-	if (box2d_finish() == FAILURE) {
+	b2ChainSegment segmentA_c;
+	if (box2d_bind_read(segmentA_zv, &segmentA_c, box2d_from_slot_b2ChainSegment) == FAILURE) {
 		RETURN_THROWS();
 	}
-	box2d_store_cache(cache_zv, &cache);
-	if (box2d_b2Manifold_to_zval(&manifold, return_value) == FAILURE) {
+	b2Capsule capsuleB_c;
+	if (box2d_bind_read(capsuleB_zv, &capsuleB_c, box2d_from_slot_b2Capsule) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2SimplexCache cache_c;
+	if (box2d_bind_read(cache_zv, &cache_c, box2d_from_slot_b2SimplexCache) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollideChainSegmentAndCapsule(&segmentA_c, &capsuleB_c, xf_c, &cache_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2SimplexCache_to_zval(&cache_c, cache_zv) == FAILURE) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
 		RETURN_THROWS();
 	}
 }
+
 
 ZEND_FUNCTION(b2CollideChainSegmentAndPolygon)
 {
-	zval *segment_zv;
-	zval *xf_a_zv;
-	zval *polygon_zv;
-	zval *xf_b_zv;
+	zval *segmentA_zv;
+	zval *polygonB_zv;
+	zval *xf_zv;
 	zval *cache_zv;
 
-	ZEND_PARSE_PARAMETERS_START(5, 5)
-		Z_PARAM_OBJECT_OF_CLASS(segment_zv, box2d_ce_b2ChainSegment)
-		Z_PARAM_OBJECT_OF_CLASS(xf_a_zv, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(polygon_zv, box2d_ce_b2Polygon)
-		Z_PARAM_OBJECT_OF_CLASS(xf_b_zv, box2d_ce_b2Transform)
+	ZEND_PARSE_PARAMETERS_START(4, 4)
+		Z_PARAM_OBJECT_OF_CLASS(segmentA_zv, box2d_ce_b2ChainSegment)
+		Z_PARAM_OBJECT_OF_CLASS(polygonB_zv, box2d_ce_b2Polygon)
+		Z_PARAM_OBJECT_OF_CLASS(xf_zv, box2d_ce_b2Transform)
 		Z_PARAM_OBJECT_OF_CLASS(cache_zv, box2d_ce_b2SimplexCache)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2ChainSegment segment;
-	b2Transform xf_a;
-	b2Polygon polygon;
-	b2Transform xf_b;
-	b2SimplexCache cache;
-	BOX2D_READ(segment_zv, segment, box2d_from_slot_b2ChainSegment);
-	BOX2D_READ(xf_a_zv, xf_a, box2d_from_slot_b2Transform);
-	BOX2D_READ(polygon_zv, polygon, box2d_from_slot_b2Polygon);
-	BOX2D_READ(xf_b_zv, xf_b, box2d_from_slot_b2Transform);
-	BOX2D_READ(cache_zv, cache, box2d_from_slot_b2SimplexCache);
-	b2Manifold manifold = b2CollideChainSegmentAndPolygon(&segment, xf_a, &polygon, xf_b, &cache);
-	if (box2d_finish() == FAILURE) {
+	b2ChainSegment segmentA_c;
+	if (box2d_bind_read(segmentA_zv, &segmentA_c, box2d_from_slot_b2ChainSegment) == FAILURE) {
 		RETURN_THROWS();
 	}
-	box2d_store_cache(cache_zv, &cache);
-	if (box2d_b2Manifold_to_zval(&manifold, return_value) == FAILURE) {
+	b2Polygon polygonB_c;
+	if (box2d_bind_read(polygonB_zv, &polygonB_c, box2d_from_slot_b2Polygon) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Transform xf_c;
+	if (box2d_bind_read(xf_zv, &xf_c, box2d_from_slot_b2Transform) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2SimplexCache cache_c;
+	if (box2d_bind_read(cache_zv, &cache_c, box2d_from_slot_b2SimplexCache) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2LocalManifold box2d_result = b2CollideChainSegmentAndPolygon(&segmentA_c, &polygonB_c, xf_c, &cache_c);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (box2d_b2SimplexCache_to_zval(&cache_c, cache_zv) == FAILURE) { RETURN_THROWS(); }
+	if (box2d_b2LocalManifold_to_zval(&box2d_result, return_value) == FAILURE) {
 		RETURN_THROWS();
 	}
 }
 
-ZEND_FUNCTION(b2DynamicTree_Create)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
 
-	b2DynamicTree created = b2DynamicTree_Create();
-	if (box2d_finish() == FAILURE) {
-		b2DynamicTree_Destroy(&created);
-		RETURN_THROWS();
-	}
-
-	object_init_ex(return_value, box2d_ce_b2DynamicTree);
-	if (EG(exception)) {
-		b2DynamicTree_Destroy(&created);
-		RETURN_THROWS();
-	}
-	*box2d_tree_native(Z_OBJ_P(return_value)) = created;
-	box2d_tree_set_live(Z_OBJ_P(return_value), true);
-}
-
-ZEND_FUNCTION(b2DynamicTree_Destroy)
-{
-	zval *tree_zv;
-
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	BOX2D_TREE(tree_zv, tree);
-	b2DynamicTree_Destroy(tree);
-	box2d_tree_set_live(Z_OBJ_P(tree_zv), false);
-	BOX2D_RETURN_VOID();
-}
-
-ZEND_FUNCTION(b2DynamicTree_CreateProxy)
+ZEND_FUNCTION(b2CreateTreeProxy)
 {
 	zval *tree_zv;
 	zval *aabb_zv;
-	zend_long category_bits;
-	zend_long user_data;
+	zend_long categoryBits_l;
+	zend_long userData_l;
 
 	ZEND_PARSE_PARAMETERS_START(4, 4)
 		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
 		Z_PARAM_OBJECT_OF_CLASS(aabb_zv, box2d_ce_b2AABB)
-		Z_PARAM_LONG(category_bits)
-		Z_PARAM_LONG(user_data)
+		Z_PARAM_LONG(categoryBits_l)
+		Z_PARAM_LONG(userData_l)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2DynamicTree *tree;
-	b2AABB aabb;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_READ(aabb_zv, aabb, box2d_from_slot_b2AABB);
-	int proxy_id = b2DynamicTree_CreateProxy(tree, aabb, (uint64_t) category_bits, (uint64_t) user_data);
-	BOX2D_RETURN_LONG(proxy_id);
+	b2DynamicTree *tree_c;
+	if (box2d_handle_live(Z_OBJ_P(tree_zv), (void **)&tree_c) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2AABB aabb_c;
+	if (box2d_bind_read(aabb_zv, &aabb_c, box2d_from_slot_b2AABB) == FAILURE) {
+		RETURN_THROWS();
+	}
+	int box2d_result = b2CreateTreeProxy(tree_c, aabb_c, (uint64_t) categoryBits_l, (uint64_t) userData_l);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	RETURN_LONG((zend_long) box2d_result);
 }
 
-ZEND_FUNCTION(b2DynamicTree_DestroyProxy)
+
+ZEND_FUNCTION(b2DestroyTreeProxy)
 {
 	zval *tree_zv;
-	zend_long proxy_in;
+	zend_long proxyId_l;
 
 	ZEND_PARSE_PARAMETERS_START(2, 2)
 		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_LONG(proxy_in)
+		Z_PARAM_LONG(proxyId_l)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2DynamicTree *tree;
-	int proxy_id;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_I32(proxy_in, proxy_id, "b2DynamicTree_DestroyProxy proxyId");
-	b2DynamicTree_DestroyProxy(tree, proxy_id);
-	BOX2D_RETURN_VOID();
-}
-
-ZEND_FUNCTION(b2DynamicTree_MoveProxy)
-{
-	zval *tree_zv;
-	zend_long proxy_in;
-	zval *aabb_zv;
-
-	ZEND_PARSE_PARAMETERS_START(3, 3)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_LONG(proxy_in)
-		Z_PARAM_OBJECT_OF_CLASS(aabb_zv, box2d_ce_b2AABB)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	int proxy_id;
-	b2AABB aabb;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_I32(proxy_in, proxy_id, "b2DynamicTree_MoveProxy proxyId");
-	BOX2D_READ(aabb_zv, aabb, box2d_from_slot_b2AABB);
-	b2DynamicTree_MoveProxy(tree, proxy_id, aabb);
-	BOX2D_RETURN_VOID();
-}
-
-ZEND_FUNCTION(b2DynamicTree_EnlargeProxy)
-{
-	zval *tree_zv;
-	zend_long proxy_in;
-	zval *aabb_zv;
-
-	ZEND_PARSE_PARAMETERS_START(3, 3)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_LONG(proxy_in)
-		Z_PARAM_OBJECT_OF_CLASS(aabb_zv, box2d_ce_b2AABB)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	int proxy_id;
-	b2AABB aabb;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_I32(proxy_in, proxy_id, "b2DynamicTree_EnlargeProxy proxyId");
-	BOX2D_READ(aabb_zv, aabb, box2d_from_slot_b2AABB);
-	b2DynamicTree_EnlargeProxy(tree, proxy_id, aabb);
-	BOX2D_RETURN_VOID();
-}
-
-ZEND_FUNCTION(b2DynamicTree_SetCategoryBits)
-{
-	zval *tree_zv;
-	zend_long proxy_in;
-	zend_long category_bits;
-
-	ZEND_PARSE_PARAMETERS_START(3, 3)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_LONG(proxy_in)
-		Z_PARAM_LONG(category_bits)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	int proxy_id;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_I32(proxy_in, proxy_id, "b2DynamicTree_SetCategoryBits proxyId");
-	b2DynamicTree_SetCategoryBits(tree, proxy_id, (uint64_t) category_bits);
-	BOX2D_RETURN_VOID();
-}
-
-ZEND_FUNCTION(b2DynamicTree_GetCategoryBits)
-{
-	zval *tree_zv;
-	zend_long proxy_in;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_LONG(proxy_in)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	int proxy_id;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_I32(proxy_in, proxy_id, "b2DynamicTree_GetCategoryBits proxyId");
-	uint64_t bits = b2DynamicTree_GetCategoryBits(tree, proxy_id);
-	BOX2D_RETURN_LONG((zend_long) bits);
-}
-
-ZEND_FUNCTION(b2DynamicTree_Query)
-{
-	zval *tree_zv;
-	zval *aabb_zv;
-	zend_long mask_bits;
-	zend_fcall_info fci = empty_fcall_info;
-	zend_fcall_info_cache fcc = empty_fcall_info_cache;
-	zval *context_zv;
-
-	ZEND_PARSE_PARAMETERS_START(5, 5)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_OBJECT_OF_CLASS(aabb_zv, box2d_ce_b2AABB)
-		Z_PARAM_LONG(mask_bits)
-		Z_PARAM_FUNC(fci, fcc)
-		Z_PARAM_ZVAL(context_zv)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	b2AABB aabb;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_READ(aabb_zv, aabb, box2d_from_slot_b2AABB);
-
-	box2d_tree_call call;
-	box2d_prepare_tree_call(&call, &fci, &fcc, context_zv);
-	b2TreeStats stats = b2DynamicTree_Query(tree, aabb, (uint64_t) mask_bits, box2d_tree_query_cb, &call);
-	if (box2d_finish() == FAILURE || box2d_b2TreeStats_to_zval(&stats, return_value) == FAILURE) {
+	b2DynamicTree *tree_c;
+	if (box2d_handle_live(Z_OBJ_P(tree_zv), (void **)&tree_c) == FAILURE) {
 		RETURN_THROWS();
 	}
+	int proxyId_i;
+	if (box2d_bind_i32(proxyId_l, &proxyId_i, "proxyId") == FAILURE) { RETURN_THROWS(); }
+	b2DestroyTreeProxy(tree_c, proxyId_i);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
 }
 
-ZEND_FUNCTION(b2DynamicTree_RayCast)
-{
-	zval *tree_zv;
-	zval *input_zv;
-	zend_long mask_bits;
-	zend_fcall_info fci = empty_fcall_info;
-	zend_fcall_info_cache fcc = empty_fcall_info_cache;
-	zval *context_zv;
-
-	ZEND_PARSE_PARAMETERS_START(5, 5)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2RayCastInput)
-		Z_PARAM_LONG(mask_bits)
-		Z_PARAM_FUNC(fci, fcc)
-		Z_PARAM_ZVAL(context_zv)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	b2RayCastInput input;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2RayCastInput);
-
-	box2d_tree_call call;
-	box2d_prepare_tree_call(&call, &fci, &fcc, context_zv);
-	b2TreeStats stats = b2DynamicTree_RayCast(tree, &input, (uint64_t) mask_bits, box2d_tree_ray_cb, &call);
-	if (box2d_finish() == FAILURE || box2d_b2TreeStats_to_zval(&stats, return_value) == FAILURE) {
-		RETURN_THROWS();
-	}
-}
-
-ZEND_FUNCTION(b2DynamicTree_ShapeCast)
-{
-	zval *tree_zv;
-	zval *input_zv;
-	zend_long mask_bits;
-	zend_fcall_info fci = empty_fcall_info;
-	zend_fcall_info_cache fcc = empty_fcall_info_cache;
-	zval *context_zv;
-
-	ZEND_PARSE_PARAMETERS_START(5, 5)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_OBJECT_OF_CLASS(input_zv, box2d_ce_b2ShapeCastInput)
-		Z_PARAM_LONG(mask_bits)
-		Z_PARAM_FUNC(fci, fcc)
-		Z_PARAM_ZVAL(context_zv)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	b2ShapeCastInput input;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_READ(input_zv, input, box2d_from_slot_b2ShapeCastInput);
-
-	box2d_tree_call call;
-	box2d_prepare_tree_call(&call, &fci, &fcc, context_zv);
-	b2TreeStats stats = b2DynamicTree_ShapeCast(tree, &input, (uint64_t) mask_bits, box2d_tree_shape_cb, &call);
-	if (box2d_finish() == FAILURE || box2d_b2TreeStats_to_zval(&stats, return_value) == FAILURE) {
-		RETURN_THROWS();
-	}
-}
-
-ZEND_FUNCTION(b2DynamicTree_GetHeight)
-{
-	zval *tree_zv;
-
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_RETURN_LONG(b2DynamicTree_GetHeight(tree));
-}
-
-ZEND_FUNCTION(b2DynamicTree_GetAreaRatio)
-{
-	zval *tree_zv;
-
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_RETURN_DOUBLE(b2DynamicTree_GetAreaRatio(tree));
-}
-
-ZEND_FUNCTION(b2DynamicTree_GetRootBounds)
-{
-	zval *tree_zv;
-
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	BOX2D_TREE(tree_zv, tree);
-	b2AABB box = b2DynamicTree_GetRootBounds(tree);
-	BOX2D_RETURN_CALL(box2d_b2AABB_to_zval, box);
-}
-
-ZEND_FUNCTION(b2DynamicTree_GetProxyCount)
-{
-	zval *tree_zv;
-
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_RETURN_LONG(b2DynamicTree_GetProxyCount(tree));
-}
-
-ZEND_FUNCTION(b2DynamicTree_Rebuild)
-{
-	zval *tree_zv;
-	bool full_build;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_BOOL(full_build)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_RETURN_LONG(b2DynamicTree_Rebuild(tree, full_build));
-}
-
-ZEND_FUNCTION(b2DynamicTree_GetByteCount)
-{
-	zval *tree_zv;
-
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_RETURN_LONG(b2DynamicTree_GetByteCount(tree));
-}
-
-ZEND_FUNCTION(b2DynamicTree_GetUserData)
-{
-	zval *tree_zv;
-	zend_long proxy_in;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_LONG(proxy_in)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	int proxy_id;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_I32(proxy_in, proxy_id, "b2DynamicTree_GetUserData proxyId");
-	uint64_t user_data = b2DynamicTree_GetUserData(tree, proxy_id);
-	BOX2D_RETURN_LONG((zend_long) user_data);
-}
-
-ZEND_FUNCTION(b2DynamicTree_GetAABB)
-{
-	zval *tree_zv;
-	zend_long proxy_in;
-
-	ZEND_PARSE_PARAMETERS_START(2, 2)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-		Z_PARAM_LONG(proxy_in)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	int proxy_id;
-	BOX2D_TREE(tree_zv, tree);
-	BOX2D_I32(proxy_in, proxy_id, "b2DynamicTree_GetAABB proxyId");
-	b2AABB box = b2DynamicTree_GetAABB(tree, proxy_id);
-	BOX2D_RETURN_CALL(box2d_b2AABB_to_zval, box);
-}
-
-ZEND_FUNCTION(b2DynamicTree_Validate)
-{
-	zval *tree_zv;
-
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	BOX2D_TREE(tree_zv, tree);
-	b2DynamicTree_Validate(tree);
-	BOX2D_RETURN_VOID();
-}
-
-ZEND_FUNCTION(b2DynamicTree_ValidateNoEnlarged)
-{
-	zval *tree_zv;
-
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJECT_OF_CLASS(tree_zv, box2d_ce_b2DynamicTree)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2DynamicTree *tree;
-	BOX2D_TREE(tree_zv, tree);
-	b2DynamicTree_ValidateNoEnlarged(tree);
-	BOX2D_RETURN_VOID();
-}
-
-ZEND_FUNCTION(b2SolvePlanes)
-{
-	zval *target_zv;
-	HashTable *planes_ht;
-	zend_long count;
-
-	ZEND_PARSE_PARAMETERS_START(3, 3)
-		Z_PARAM_OBJECT_OF_CLASS(target_zv, box2d_ce_b2Vec2)
-		Z_PARAM_ARRAY_HT(planes_ht)
-		Z_PARAM_LONG(count)
-	ZEND_PARSE_PARAMETERS_END();
-
-	b2Vec2 target;
-	BOX2D_READ(target_zv, target, box2d_from_slot_b2Vec2);
-
-	b2CollisionPlane *planes = NULL;
-	if (box2d_read_planes(planes_ht, count, &planes) == FAILURE) {
-		RETURN_THROWS();
-	}
-
-	b2PlaneSolverResult result = b2SolvePlanes(target, planes, (int) count);
-	if (box2d_finish() == FAILURE) {
-		if (planes != NULL) {
-			efree(planes);
-		}
-		RETURN_THROWS();
-	}
-	box2d_store_pushes(planes_ht, planes, count);
-	if (planes != NULL) {
-		efree(planes);
-	}
-	if (box2d_b2PlaneSolverResult_to_zval(&result, return_value) == FAILURE) {
-		RETURN_THROWS();
-	}
-}
 
 ZEND_FUNCTION(b2ClipVector)
 {
 	zval *vector_zv;
-	HashTable *planes_ht;
-	zend_long count;
+	zval *planes_zv;
+	zend_long count_l;
 
 	ZEND_PARSE_PARAMETERS_START(3, 3)
 		Z_PARAM_OBJECT_OF_CLASS(vector_zv, box2d_ce_b2Vec2)
-		Z_PARAM_ARRAY_HT(planes_ht)
-		Z_PARAM_LONG(count)
+		Z_PARAM_ZVAL(planes_zv)
+		Z_PARAM_LONG(count_l)
 	ZEND_PARSE_PARAMETERS_END();
 
-	b2Vec2 vector;
-	BOX2D_READ(vector_zv, vector, box2d_from_slot_b2Vec2);
-
-	b2CollisionPlane *planes = NULL;
-	if (box2d_read_planes(planes_ht, count, &planes) == FAILURE) {
+	b2Vec2 vector_c;
+	if (box2d_bind_read(vector_zv, &vector_c, box2d_from_slot_b2Vec2) == FAILURE) {
 		RETURN_THROWS();
 	}
-	b2Vec2 clipped = b2ClipVector(vector, planes, (int) count);
-	if (planes != NULL) {
-		efree(planes);
+	int count_i;
+	if (box2d_bind_i32(count_l, &count_i, "count") == FAILURE) RETURN_THROWS();
+	ZVAL_DEREF(planes_zv);
+	if (Z_TYPE_P(planes_zv) != IS_ARRAY) {
+		zend_type_error("planes must be an array");
+		RETURN_THROWS();
 	}
-	BOX2D_RETURN_CALL(box2d_b2Vec2_to_zval, clipped);
+	box2d_guard_count(count_l, (zend_long) zend_hash_num_elements(Z_ARRVAL_P(planes_zv)), "planes");
+	if (EG(exception)) {
+		RETURN_THROWS();
+	}
+	b2CollisionPlane *planes_buf = NULL;
+	if (count_i > 0) {
+		planes_buf = safe_emalloc((size_t) count_i, sizeof(b2CollisionPlane), 0);
+		HashTable *ht = Z_ARRVAL_P(planes_zv);
+		for (int i = 0; i < count_i; i++) {
+			zval *item = zend_hash_index_find(ht, (zend_ulong) i);
+			if (item == NULL || box2d_bind_read(item, &planes_buf[i], box2d_from_slot_b2CollisionPlane) == FAILURE) {
+				efree(planes_buf);
+				if (!EG(exception)) {
+					zend_value_error("planes is shorter than count");
+				}
+				RETURN_THROWS();
+			}
+		}
+	}
+	b2Vec2 box2d_result = b2ClipVector(vector_c, planes_buf, count_i);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+	if (planes_buf) efree(planes_buf);
+	if (box2d_b2Vec2_to_zval(&box2d_result, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
 }
+

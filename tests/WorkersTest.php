@@ -46,6 +46,7 @@ function box2d_worker_pair(int $workers): array
     $ground = b2CreateBody($world, b2DefaultBodyDef());
     $groundShape = b2DefaultShapeDef();
     $groundShape->enablePreSolveEvents = true;
+    $groundShape->enableCustomFiltering = true;
     $groundShape->material->friction = 0.4;
     $groundShape->material->restitution = 0.2;
     b2CreatePolygonShape($ground, $groundShape, b2MakeBox(8.0, 0.5));
@@ -57,6 +58,7 @@ function box2d_worker_pair(int $workers): array
     $body = b2CreateBody($world, $bodyDefinition);
     $shape = b2DefaultShapeDef();
     $shape->enablePreSolveEvents = true;
+    $shape->enableCustomFiltering = true;
     $shape->material->friction = 0.4;
     $shape->material->restitution = 0.2;
     b2CreatePolygonShape($body, $shape, b2MakeBox(0.4, 0.4));
@@ -64,10 +66,10 @@ function box2d_worker_pair(int $workers): array
     return [$world, $body];
 }
 
-it('matches serial transforms for worker counts 4 and 65', function (): void {
+it('matches serial transforms for worker counts 4 and 33', function (): void {
     $serial = box2d_worker_scene(0);
     $pooled = box2d_worker_scene(4);
-    $clamped = box2d_worker_scene(65);
+    $clamped = box2d_worker_scene(33);
 
     expect($pooled)->toBe($serial)
         ->and($clamped)->toBe($serial);
@@ -147,15 +149,13 @@ it('applies callback results while four workers step the world', function (): vo
 
     [$edited, $editedBody] = box2d_worker_pair(4);
     $held = null;
-    b2World_SetPreSolveCallback($edited, function (b2ShapeId $shapeIdA, b2ShapeId $shapeIdB, b2Manifold $manifold) use (&$held): bool {
+    b2World_SetPreSolveCallback($edited, function (b2ShapeId $shapeIdA, b2ShapeId $shapeIdB, b2Manifold $manifold) use (&$held): void {
         if ($manifold->pointCount > 0) {
             $manifold->normal = new b2Vec2(1.0, 0.0);
             $manifold->points[0]->normalImpulse = 42.0;
             $held = $manifold;
         }
-
-        return true;
-    }, null);
+    }, null, null);
     for ($step = 0; $step < 90 && $held === null; $step++) {
         b2World_Step($edited, 1.0 / 60.0, 4);
     }

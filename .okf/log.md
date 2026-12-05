@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-05
+
+* **0.11.x-nightly**: vendored Box2D replaced with upstream main `4f5245d96d23c235d2a185cbeee1b0d3f4182322` (Scatter #1140; Box2D 3.3.0, past v3.2.0). Bindings, stubs, tests and README follow the new public C API 1:1 (620 functions, 90 stub classes + `b2AssertionError`, 213 constants). Worker pool clamps at `B2_MAX_WORKERS` 32; task callback is one task per enqueue. Mouse joint removed; joint defs nest `b2JointDef`; motion-lock / mover / pogo joints, recording, replay, snapshot, contact ids added. PHP version stays 0.11.0. [bindings](api/bindings.md), [workers](architecture/workers.md).
+
 ## 2026-10-28
 
 * **Version**: 0.11.0 in `PHP_BOX2D_VERSION`, `AGENTS.md`, `VersionTest` and this bundle, straight from 0.10.0; `branch-alias` `dev-main` is `0.11.x-dev`. Promoted with the Venusian 0.11 ecosystem. No API or behaviour change. Built and loaded on Homebrew PHP 8.4 NTS and ZTS, the Pi on 8.4 ZTS and an x86_64 8.4 NTS box: 99 passed on each.

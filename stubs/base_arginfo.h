@@ -1,11 +1,16 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: deccf5853a0cf8b71189933b60e2fb63deffab1a */
+ * Stub hash: 28046983bb1a17d7ac7d0357fc11d9ad55957579 */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2GetByteCount, 0, 0, IS_LONG, 0)
+ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2GetVersion, 0, 0, b2Version, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2GetByteCount, 0, 0, IS_LONG, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsDoublePrecision, 0, 0, _IS_BOOL, 0)
 ZEND_END_ARG_INFO()
+
+#define arginfo_b2IsAVX2Available arginfo_b2IsDoublePrecision
 
 #define arginfo_b2GetTicks arginfo_b2GetByteCount
 
@@ -32,8 +37,10 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Version___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, revision, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
-ZEND_FUNCTION(b2GetVersion);
 ZEND_FUNCTION(b2GetByteCount);
+ZEND_FUNCTION(b2GetVersion);
+ZEND_FUNCTION(b2IsDoublePrecision);
+ZEND_FUNCTION(b2IsAVX2Available);
 ZEND_FUNCTION(b2GetTicks);
 ZEND_FUNCTION(b2GetMilliseconds);
 ZEND_FUNCTION(b2GetMillisecondsAndReset);
@@ -42,8 +49,10 @@ ZEND_FUNCTION(b2Hash);
 ZEND_METHOD(b2Version, __construct);
 
 static const zend_function_entry ext_functions[] = {
-	ZEND_FE(b2GetVersion, arginfo_b2GetVersion)
 	ZEND_FE(b2GetByteCount, arginfo_b2GetByteCount)
+	ZEND_FE(b2GetVersion, arginfo_b2GetVersion)
+	ZEND_FE(b2IsDoublePrecision, arginfo_b2IsDoublePrecision)
+	ZEND_FE(b2IsAVX2Available, arginfo_b2IsAVX2Available)
 	ZEND_FE(b2GetTicks, arginfo_b2GetTicks)
 	ZEND_FE(b2GetMilliseconds, arginfo_b2GetMilliseconds)
 	ZEND_FE(b2GetMillisecondsAndReset, arginfo_b2GetMillisecondsAndReset)
@@ -59,6 +68,10 @@ static const zend_function_entry class_b2Version_methods[] = {
 
 static void register_base_symbols(int module_number)
 {
+	REGISTER_LONG_CONSTANT("B2_NULL_INDEX", B2_NULL_INDEX, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_VERSION_MAJOR", B2_VERSION_MAJOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_VERSION_MINOR", B2_VERSION_MINOR, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_VERSION_REVISION", B2_VERSION_REVISION, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("B2_HASH_INIT", B2_HASH_INIT, CONST_PERSISTENT);
 }
 

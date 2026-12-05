@@ -53,6 +53,8 @@ static const char *box2d_callback_where(int kind)
 		return "custom filter";
 	case BOX2D_CB_PRESOLVE:
 		return "pre-solve";
+	case BOX2D_CB_PRECONTINUOUS:
+		return "pre-continuous";
 	default:
 		return "box2d";
 	}
@@ -69,6 +71,8 @@ static zval *box2d_callback_slot(box2d_world_ctx *world, int kind)
 		return &world->custom_filter;
 	case BOX2D_CB_PRESOLVE:
 		return &world->pre_solve;
+	case BOX2D_CB_PRECONTINUOUS:
+		return &world->pre_continuous;
 	default:
 		return NULL;
 	}
@@ -81,6 +85,8 @@ static zval *box2d_callback_context(box2d_world_ctx *world, int kind)
 		return &world->custom_filter_context;
 	case BOX2D_CB_PRESOLVE:
 		return &world->pre_solve_context;
+	case BOX2D_CB_PRECONTINUOUS:
+		return &world->pre_continuous_context;
 	default:
 		return NULL;
 	}
@@ -176,7 +182,7 @@ void box2d_run_callback(box2d_world_ctx *world, const box2d_callback_request *re
 {
 	zval *slot = box2d_callback_slot(world, req->kind);
 	const char *where = box2d_callback_where(req->kind);
-	zval args[4];
+	zval args[5];
 	zval retval;
 	uint32_t argc = 0;
 
@@ -205,6 +211,13 @@ void box2d_run_callback(box2d_world_ctx *world, const box2d_callback_request *re
 				return;
 			}
 			argc = 3;
+		} else if (req->kind == BOX2D_CB_PRECONTINUOUS) {
+			if (box2d_b2Vec2_to_zval(&req->point, &args[2]) == FAILURE
+				|| box2d_b2Vec2_to_zval(&req->normal, &args[3]) == FAILURE) {
+				box2d_dtor_args(args, 4);
+				return;
+			}
+			argc = 4;
 		}
 		zval *context = box2d_callback_context(world, req->kind);
 		if (box2d_slot_live(context)) {
@@ -226,12 +239,11 @@ void box2d_run_callback(box2d_world_ctx *world, const box2d_callback_request *re
 		if (box2d_read_float(&retval, req->fallback_float, where, &value) && req->float_result != NULL) {
 			*req->float_result = value;
 		}
+	} else if (req->kind == BOX2D_CB_PRESOLVE) {
+		box2d_write_manifold(&args[2], req->manifold);
 	} else {
 		bool value = req->fallback_bool;
 		if (box2d_read_bool(&retval, req->fallback_bool, where, &value)) {
-			if (req->kind == BOX2D_CB_PRESOLVE) {
-				box2d_write_manifold(&args[2], req->manifold);
-			}
 			if (!EG(exception) && req->bool_result != NULL) {
 				*req->bool_result = value;
 			}
@@ -279,7 +291,7 @@ static box2d_world_ctx *box2d_callback_world(void *context)
 	return box2d_pool_world;
 }
 
-float box2d_friction_trampoline(float friction_a, int material_a, float friction_b, int material_b)
+float box2d_friction_trampoline(float friction_a, uint64_t material_a, float friction_b, uint64_t material_b)
 {
 	float result = sqrtf(friction_a * friction_b);
 	box2d_callback_request req;
@@ -296,7 +308,7 @@ float box2d_friction_trampoline(float friction_a, int material_a, float friction
 	return result;
 }
 
-float box2d_restitution_trampoline(float restitution_a, int material_a, float restitution_b, int material_b)
+float box2d_restitution_trampoline(float restitution_a, uint64_t material_a, float restitution_b, uint64_t material_b)
 {
 	float result = fmaxf(restitution_a, restitution_b);
 	box2d_callback_request req;
@@ -328,9 +340,8 @@ static bool box2d_filter_trampoline(b2ShapeId shape_a, b2ShapeId shape_b, void *
 	return result;
 }
 
-static bool box2d_presolve_trampoline(b2ShapeId shape_a, b2ShapeId shape_b, b2Manifold *manifold, void *context)
+static void box2d_presolve_trampoline(b2ShapeId shape_a, b2ShapeId shape_b, b2Manifold *manifold, void *context)
 {
-	bool result = true;
 	box2d_callback_request req;
 
 	memset(&req, 0, sizeof(req));
@@ -338,6 +349,20 @@ static bool box2d_presolve_trampoline(b2ShapeId shape_a, b2ShapeId shape_b, b2Ma
 	req.shape_a = shape_a;
 	req.shape_b = shape_b;
 	req.manifold = manifold;
+	box2d_invoke_callback(box2d_callback_world(context), &req);
+}
+
+static bool box2d_precontinuous_trampoline(b2ShapeId shape_a, b2ShapeId shape_b, b2Pos point, b2Vec2 normal, void *context)
+{
+	bool result = true;
+	box2d_callback_request req;
+
+	memset(&req, 0, sizeof(req));
+	req.kind = BOX2D_CB_PRECONTINUOUS;
+	req.shape_a = shape_a;
+	req.shape_b = shape_b;
+	req.point = point;
+	req.normal = normal;
 	req.bool_result = &result;
 	req.fallback_bool = true;
 	box2d_invoke_callback(box2d_callback_world(context), &req);
@@ -585,23 +610,27 @@ static void box2d_draw_context_arg(zval *dest)
 	ZVAL_COPY(dest, &box2d_draw_current->context);
 }
 
-static void box2d_draw_polygon(const b2Vec2 *vertices, int vertex_count, b2HexColor color, void *context)
+static void box2d_draw_polygon(b2Transform transform, const b2Vec2 *vertices, int vertex_count, b2HexColor color, void *context)
 {
 	zval *fn = box2d_draw_fn(ZEND_STRL("DrawPolygonFcn"));
-	zval args[4];
+	zval args[5];
 
 	(void) context;
 	if (fn == NULL) {
 		return;
 	}
-	if (box2d_vec_list(vertices, vertex_count, &args[0]) == FAILURE) {
+	ZVAL_UNDEF(&args[0]);
+	ZVAL_UNDEF(&args[1]);
+	if (box2d_b2Transform_to_zval(&transform, &args[0]) == FAILURE
+		|| box2d_vec_list(vertices, vertex_count, &args[1]) == FAILURE) {
 		box2d_draw_current->failed = true;
+		box2d_dtor_args(args, 2);
 		return;
 	}
-	ZVAL_LONG(&args[1], vertex_count);
-	ZVAL_LONG(&args[2], (zend_long) color);
-	box2d_draw_context_arg(&args[3]);
-	box2d_draw_void(fn, args, 4);
+	ZVAL_LONG(&args[2], vertex_count);
+	ZVAL_LONG(&args[3], (zend_long) color);
+	box2d_draw_context_arg(&args[4]);
+	box2d_draw_void(fn, args, 5);
 }
 
 static void box2d_draw_solid_polygon(b2Transform transform, const b2Vec2 *vertices, int vertex_count, float radius, b2HexColor color, void *context)
@@ -646,23 +675,27 @@ static void box2d_draw_circle(b2Vec2 center, float radius, b2HexColor color, voi
 	box2d_draw_void(fn, args, 4);
 }
 
-static void box2d_draw_solid_circle(b2Transform transform, float radius, b2HexColor color, void *context)
+static void box2d_draw_solid_circle(b2Transform transform, b2Vec2 center, float radius, b2HexColor color, void *context)
 {
 	zval *fn = box2d_draw_fn(ZEND_STRL("DrawSolidCircleFcn"));
-	zval args[4];
+	zval args[5];
 
 	(void) context;
 	if (fn == NULL) {
 		return;
 	}
-	if (box2d_b2Transform_to_zval(&transform, &args[0]) == FAILURE) {
+	ZVAL_UNDEF(&args[0]);
+	ZVAL_UNDEF(&args[1]);
+	if (box2d_b2Transform_to_zval(&transform, &args[0]) == FAILURE
+		|| box2d_b2Vec2_to_zval(&center, &args[1]) == FAILURE) {
 		box2d_draw_current->failed = true;
+		box2d_dtor_args(args, 2);
 		return;
 	}
-	ZVAL_DOUBLE(&args[1], (double) radius);
-	ZVAL_LONG(&args[2], (zend_long) color);
-	box2d_draw_context_arg(&args[3]);
-	box2d_draw_void(fn, args, 4);
+	ZVAL_DOUBLE(&args[2], (double) radius);
+	ZVAL_LONG(&args[3], (zend_long) color);
+	box2d_draw_context_arg(&args[4]);
+	box2d_draw_void(fn, args, 5);
 }
 
 static void box2d_draw_capsule(b2Vec2 p1, b2Vec2 p2, float radius, b2HexColor color, void *context)
@@ -687,9 +720,9 @@ static void box2d_draw_capsule(b2Vec2 p1, b2Vec2 p2, float radius, b2HexColor co
 	box2d_draw_void(fn, args, 5);
 }
 
-static void box2d_draw_segment(b2Vec2 p1, b2Vec2 p2, b2HexColor color, void *context)
+static void box2d_draw_line(b2Vec2 p1, b2Vec2 p2, b2HexColor color, void *context)
 {
-	zval *fn = box2d_draw_fn(ZEND_STRL("DrawSegmentFcn"));
+	zval *fn = box2d_draw_fn(ZEND_STRL("DrawLineFcn"));
 	zval args[4];
 
 	(void) context;
@@ -706,6 +739,24 @@ static void box2d_draw_segment(b2Vec2 p1, b2Vec2 p2, b2HexColor color, void *con
 	ZVAL_LONG(&args[2], (zend_long) color);
 	box2d_draw_context_arg(&args[3]);
 	box2d_draw_void(fn, args, 4);
+}
+
+static void box2d_draw_bounds(b2AABB aabb, b2HexColor color, void *context)
+{
+	zval *fn = box2d_draw_fn(ZEND_STRL("DrawBoundsFcn"));
+	zval args[3];
+
+	(void) context;
+	if (fn == NULL) {
+		return;
+	}
+	if (box2d_b2AABB_to_zval(&aabb, &args[0]) == FAILURE) {
+		box2d_draw_current->failed = true;
+		return;
+	}
+	ZVAL_LONG(&args[1], (zend_long) color);
+	box2d_draw_context_arg(&args[2]);
+	box2d_draw_void(fn, args, 3);
 }
 
 static void box2d_draw_transform(b2Transform transform, void *context)
@@ -770,10 +821,11 @@ static void box2d_install_draw(b2DebugDraw *draw)
 	draw->DrawCircleFcn = box2d_draw_circle;
 	draw->DrawSolidCircleFcn = box2d_draw_solid_circle;
 	draw->DrawSolidCapsuleFcn = box2d_draw_capsule;
-	draw->DrawSegmentFcn = box2d_draw_segment;
+	draw->DrawLineFcn = box2d_draw_line;
 	draw->DrawTransformFcn = box2d_draw_transform;
 	draw->DrawPointFcn = box2d_draw_point;
 	draw->DrawStringFcn = box2d_draw_string;
+	draw->DrawBoundsFcn = box2d_draw_bounds;
 }
 
 static void box2d_set_pair_callback(b2WorldId id, zval *callback, zval *context, zval *callback_slot, zval *context_slot, bool presolve)
@@ -784,7 +836,7 @@ static void box2d_set_pair_callback(b2WorldId id, zval *callback, zval *context,
 		box2d_assign_zval(callback_slot, NULL);
 		box2d_assign_zval(context_slot, NULL);
 		if (presolve) {
-			b2World_SetPreSolveCallback(id, NULL, NULL);
+			b2World_SetPreSolveCallback(id, NULL, NULL, NULL);
 		} else {
 			b2World_SetCustomFilterCallback(id, NULL, NULL);
 		}
@@ -793,7 +845,7 @@ static void box2d_set_pair_callback(b2WorldId id, zval *callback, zval *context,
 		box2d_assign_zval(callback_slot, callback);
 		box2d_assign_zval(context_slot, context);
 		if (presolve) {
-			b2World_SetPreSolveCallback(id, box2d_presolve_trampoline, ctx);
+			b2World_SetPreSolveCallback(id, box2d_presolve_trampoline, NULL, ctx);
 		} else {
 			b2World_SetCustomFilterCallback(id, box2d_filter_trampoline, ctx);
 		}
@@ -883,20 +935,23 @@ ZEND_FUNCTION(b2World_GetContactEvents)
 ZEND_FUNCTION(b2World_OverlapAABB)
 {
 	zval *world_id;
+	zval *origin_zv;
 	zval *aabb_zv;
 	zval *filter_zv;
 	zend_fcall_info fci;
 	zend_fcall_info_cache fcc;
 	zval *context;
 	b2WorldId id;
+	b2Vec2 origin;
 	b2AABB aabb;
 	b2QueryFilter filter;
 	box2d_query query;
 	b2TreeStats stats;
 	box2d_world_ctx *previous;
 
-	ZEND_PARSE_PARAMETERS_START(5, 5)
+	ZEND_PARSE_PARAMETERS_START(6, 6)
 		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+		Z_PARAM_OBJECT_OF_CLASS(origin_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(aabb_zv, box2d_ce_b2AABB)
 		Z_PARAM_OBJECT_OF_CLASS(filter_zv, box2d_ce_b2QueryFilter)
 		Z_PARAM_FUNC(fci, fcc)
@@ -906,13 +961,14 @@ ZEND_FUNCTION(b2World_OverlapAABB)
 	if (!box2d_enter_world(world_id, &id, BOX2D_OP_NONE)) {
 		RETURN_THROWS();
 	}
-	if (box2d_bind_read(aabb_zv, &aabb, box2d_from_slot_b2AABB) == FAILURE
+	if (box2d_bind_read(origin_zv, &origin, box2d_from_slot_b2Vec2) == FAILURE
+		|| box2d_bind_read(aabb_zv, &aabb, box2d_from_slot_b2AABB) == FAILURE
 		|| box2d_bind_read(filter_zv, &filter, box2d_from_slot_b2QueryFilter) == FAILURE) {
 		RETURN_THROWS();
 	}
 	box2d_prepare_query(&query, &fci, &fcc, context);
 	previous = box2d_world_push(id);
-	stats = b2World_OverlapAABB(id, aabb, filter, box2d_overlap_cb, &query);
+	stats = b2World_OverlapAABB(id, origin, aabb, filter, box2d_overlap_cb, &query);
 	box2d_world_pop(previous);
 	if (EG(exception)) {
 		RETURN_THROWS();
@@ -926,20 +982,23 @@ ZEND_FUNCTION(b2World_OverlapAABB)
 ZEND_FUNCTION(b2World_OverlapShape)
 {
 	zval *world_id;
+	zval *origin_zv;
 	zval *proxy_zv;
 	zval *filter_zv;
 	zend_fcall_info fci;
 	zend_fcall_info_cache fcc;
 	zval *context;
 	b2WorldId id;
+	b2Vec2 origin;
 	b2ShapeProxy proxy;
 	b2QueryFilter filter;
 	box2d_query query;
 	b2TreeStats stats;
 	box2d_world_ctx *previous;
 
-	ZEND_PARSE_PARAMETERS_START(5, 5)
+	ZEND_PARSE_PARAMETERS_START(6, 6)
 		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+		Z_PARAM_OBJECT_OF_CLASS(origin_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(proxy_zv, box2d_ce_b2ShapeProxy)
 		Z_PARAM_OBJECT_OF_CLASS(filter_zv, box2d_ce_b2QueryFilter)
 		Z_PARAM_FUNC(fci, fcc)
@@ -949,13 +1008,14 @@ ZEND_FUNCTION(b2World_OverlapShape)
 	if (!box2d_enter_world(world_id, &id, BOX2D_OP_NONE)) {
 		RETURN_THROWS();
 	}
-	if (box2d_bind_read(proxy_zv, &proxy, box2d_from_slot_b2ShapeProxy) == FAILURE
+	if (box2d_bind_read(origin_zv, &origin, box2d_from_slot_b2Vec2) == FAILURE
+		|| box2d_bind_read(proxy_zv, &proxy, box2d_from_slot_b2ShapeProxy) == FAILURE
 		|| box2d_bind_read(filter_zv, &filter, box2d_from_slot_b2QueryFilter) == FAILURE) {
 		RETURN_THROWS();
 	}
 	box2d_prepare_query(&query, &fci, &fcc, context);
 	previous = box2d_world_push(id);
-	stats = b2World_OverlapShape(id, &proxy, filter, box2d_overlap_cb, &query);
+	stats = b2World_OverlapShape(id, origin, &proxy, filter, box2d_overlap_cb, &query);
 	box2d_world_pop(previous);
 	if (EG(exception)) {
 		RETURN_THROWS();
@@ -1056,6 +1116,7 @@ ZEND_FUNCTION(b2World_CastRayClosest)
 ZEND_FUNCTION(b2World_CastShape)
 {
 	zval *world_id;
+	zval *origin_zv;
 	zval *proxy_zv;
 	zval *translation_zv;
 	zval *filter_zv;
@@ -1063,6 +1124,7 @@ ZEND_FUNCTION(b2World_CastShape)
 	zend_fcall_info_cache fcc;
 	zval *context;
 	b2WorldId id;
+	b2Vec2 origin;
 	b2ShapeProxy proxy;
 	b2Vec2 translation;
 	b2QueryFilter filter;
@@ -1070,8 +1132,9 @@ ZEND_FUNCTION(b2World_CastShape)
 	b2TreeStats stats;
 	box2d_world_ctx *previous;
 
-	ZEND_PARSE_PARAMETERS_START(6, 6)
+	ZEND_PARSE_PARAMETERS_START(7, 7)
 		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+		Z_PARAM_OBJECT_OF_CLASS(origin_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(proxy_zv, box2d_ce_b2ShapeProxy)
 		Z_PARAM_OBJECT_OF_CLASS(translation_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(filter_zv, box2d_ce_b2QueryFilter)
@@ -1082,14 +1145,15 @@ ZEND_FUNCTION(b2World_CastShape)
 	if (!box2d_enter_world(world_id, &id, BOX2D_OP_NONE)) {
 		RETURN_THROWS();
 	}
-	if (box2d_bind_read(proxy_zv, &proxy, box2d_from_slot_b2ShapeProxy) == FAILURE
+	if (box2d_bind_read(origin_zv, &origin, box2d_from_slot_b2Vec2) == FAILURE
+		|| box2d_bind_read(proxy_zv, &proxy, box2d_from_slot_b2ShapeProxy) == FAILURE
 		|| box2d_bind_read(translation_zv, &translation, box2d_from_slot_b2Vec2) == FAILURE
 		|| box2d_bind_read(filter_zv, &filter, box2d_from_slot_b2QueryFilter) == FAILURE) {
 		RETURN_THROWS();
 	}
 	box2d_prepare_query(&query, &fci, &fcc, context);
 	previous = box2d_world_push(id);
-	stats = b2World_CastShape(id, &proxy, translation, filter, box2d_cast_cb, &query);
+	stats = b2World_CastShape(id, origin, &proxy, translation, filter, box2d_cast_cb, &query);
 	box2d_world_pop(previous);
 	if (EG(exception)) {
 		RETURN_THROWS();
@@ -1103,18 +1167,21 @@ ZEND_FUNCTION(b2World_CastShape)
 ZEND_FUNCTION(b2World_CastMover)
 {
 	zval *world_id;
+	zval *origin_zv;
 	zval *mover_zv;
 	zval *translation_zv;
 	zval *filter_zv;
 	b2WorldId id;
+	b2Vec2 origin;
 	b2Capsule mover;
 	b2Vec2 translation;
 	b2QueryFilter filter;
 	float fraction;
 	box2d_world_ctx *previous;
 
-	ZEND_PARSE_PARAMETERS_START(4, 4)
+	ZEND_PARSE_PARAMETERS_START(5, 5)
 		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+		Z_PARAM_OBJECT_OF_CLASS(origin_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(mover_zv, box2d_ce_b2Capsule)
 		Z_PARAM_OBJECT_OF_CLASS(translation_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(filter_zv, box2d_ce_b2QueryFilter)
@@ -1123,13 +1190,14 @@ ZEND_FUNCTION(b2World_CastMover)
 	if (!box2d_enter_world(world_id, &id, BOX2D_OP_NONE)) {
 		RETURN_THROWS();
 	}
-	if (box2d_bind_read(mover_zv, &mover, box2d_from_slot_b2Capsule) == FAILURE
+	if (box2d_bind_read(origin_zv, &origin, box2d_from_slot_b2Vec2) == FAILURE
+		|| box2d_bind_read(mover_zv, &mover, box2d_from_slot_b2Capsule) == FAILURE
 		|| box2d_bind_read(translation_zv, &translation, box2d_from_slot_b2Vec2) == FAILURE
 		|| box2d_bind_read(filter_zv, &filter, box2d_from_slot_b2QueryFilter) == FAILURE) {
 		RETURN_THROWS();
 	}
 	previous = box2d_world_push(id);
-	fraction = b2World_CastMover(id, &mover, translation, filter);
+	fraction = b2World_CastMover(id, origin, &mover, translation, filter);
 	box2d_world_pop(previous);
 	if (EG(exception)) {
 		RETURN_THROWS();
@@ -1144,19 +1212,22 @@ ZEND_FUNCTION(b2World_CastMover)
 ZEND_FUNCTION(b2World_CollideMover)
 {
 	zval *world_id;
+	zval *origin_zv;
 	zval *mover_zv;
 	zval *filter_zv;
 	zend_fcall_info fci;
 	zend_fcall_info_cache fcc;
 	zval *context;
 	b2WorldId id;
+	b2Vec2 origin;
 	b2Capsule mover;
 	b2QueryFilter filter;
 	box2d_query query;
 	box2d_world_ctx *previous;
 
-	ZEND_PARSE_PARAMETERS_START(5, 5)
+	ZEND_PARSE_PARAMETERS_START(6, 6)
 		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+		Z_PARAM_OBJECT_OF_CLASS(origin_zv, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(mover_zv, box2d_ce_b2Capsule)
 		Z_PARAM_OBJECT_OF_CLASS(filter_zv, box2d_ce_b2QueryFilter)
 		Z_PARAM_FUNC(fci, fcc)
@@ -1166,13 +1237,14 @@ ZEND_FUNCTION(b2World_CollideMover)
 	if (!box2d_enter_world(world_id, &id, BOX2D_OP_NONE)) {
 		RETURN_THROWS();
 	}
-	if (box2d_bind_read(mover_zv, &mover, box2d_from_slot_b2Capsule) == FAILURE
+	if (box2d_bind_read(origin_zv, &origin, box2d_from_slot_b2Vec2) == FAILURE
+		|| box2d_bind_read(mover_zv, &mover, box2d_from_slot_b2Capsule) == FAILURE
 		|| box2d_bind_read(filter_zv, &filter, box2d_from_slot_b2QueryFilter) == FAILURE) {
 		RETURN_THROWS();
 	}
 	box2d_prepare_query(&query, &fci, &fcc, context);
 	previous = box2d_world_push(id);
-	b2World_CollideMover(id, &mover, filter, box2d_plane_cb, &query);
+	b2World_CollideMover(id, origin, &mover, filter, box2d_plane_cb, &query);
 	box2d_world_pop(previous);
 	if (EG(exception)) {
 		RETURN_THROWS();
@@ -1215,14 +1287,17 @@ ZEND_FUNCTION(b2World_SetCustomFilterCallback)
 ZEND_FUNCTION(b2World_SetPreSolveCallback)
 {
 	zval *world_id;
-	zval *callback;
+	zval *presolve;
+	zval *precontinuous;
 	zval *context;
 	b2WorldId id;
 	box2d_world_ctx *ctx;
+	box2d_world_ctx *previous;
 
-	ZEND_PARSE_PARAMETERS_START(3, 3)
+	ZEND_PARSE_PARAMETERS_START(4, 4)
 		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
-		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(callback, zend_ce_closure)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(presolve, zend_ce_closure)
+		Z_PARAM_OBJECT_OF_CLASS_OR_NULL(precontinuous, zend_ce_closure)
 		Z_PARAM_ZVAL(context)
 	ZEND_PARSE_PARAMETERS_END();
 
@@ -1235,7 +1310,19 @@ ZEND_FUNCTION(b2World_SetPreSolveCallback)
 		RETURN_THROWS();
 	}
 	ZVAL_DEREF(context);
-	box2d_set_pair_callback(id, callback, context, &ctx->pre_solve, &ctx->pre_solve_context, true);
+	previous = box2d_world_push(id);
+	box2d_assign_zval(&ctx->pre_solve, presolve);
+	box2d_assign_zval(&ctx->pre_continuous, precontinuous);
+	box2d_assign_zval(&ctx->pre_solve_context, context);
+	box2d_assign_zval(&ctx->pre_continuous_context, context);
+	b2World_SetPreSolveCallback(
+		id,
+		presolve != NULL ? box2d_presolve_trampoline : NULL,
+		precontinuous != NULL ? box2d_precontinuous_trampoline : NULL,
+		ctx
+	);
+	box2d_world_pop(previous);
+	box2d_assert_check();
 	if (EG(exception)) {
 		RETURN_THROWS();
 	}

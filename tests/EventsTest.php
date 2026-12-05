@@ -17,6 +17,7 @@ function box2d_event_ground(b2WorldId $world): b2ShapeId
     $definition->enableContactEvents = true;
     $definition->enableHitEvents = true;
     $definition->enablePreSolveEvents = true;
+    $definition->enableCustomFiltering = true;
 
     return b2CreatePolygonShape($body, $definition, b2MakeBox(20.0, 0.5));
 }
@@ -33,6 +34,7 @@ function box2d_event_box(b2WorldId $world, float $x, float $y, int $userData = 0
     $shape->enableContactEvents = true;
     $shape->enableHitEvents = true;
     $shape->enablePreSolveEvents = true;
+    $shape->enableCustomFiltering = true;
     b2CreatePolygonShape($body, $shape, b2MakeBox(0.5, 0.5));
 
     return $body;
@@ -71,7 +73,7 @@ it('copies contact, sensor, and body events that stay readable after the next st
         ->and($contacts->hitEvents)->toHaveCount($contacts->hitCount)
         ->and($contacts->beginEvents[0])->toBeInstanceOf(b2ContactBeginTouchEvent::class)
         ->and($contacts->hitEvents[0])->toBeInstanceOf(b2ContactHitEvent::class)
-        ->and($contacts->beginEvents[0]->manifold)->toBeInstanceOf(b2Manifold::class)
+        ->and($contacts->beginEvents[0]->contactId)->toBeInstanceOf(b2ContactId::class)
         ->and($sensors->beginCount)->toBeGreaterThan(0)
         ->and($sensors->beginEvents)->toHaveCount($sensors->beginCount)
         ->and($sensors->beginEvents[0]->sensorShapeId)->toBeInstanceOf(b2ShapeId::class)
@@ -113,6 +115,7 @@ it('reports overlaps, ray casts, shape casts, and mover planes', function (): vo
 
     $stats = b2World_OverlapAABB(
         $world,
+        new b2Vec2(0.0, 0.0),
         new b2AABB(new b2Vec2(-2.0, -2.0), new b2Vec2(2.0, 2.0)),
         $filter,
         function (b2ShapeId $shapeId, mixed $context) use (&$seen): bool {
@@ -130,6 +133,7 @@ it('reports overlaps, ray casts, shape casts, and mover planes', function (): vo
     $proxyHits = 0;
     b2World_OverlapShape(
         $world,
+        new b2Vec2(0.0, 0.0),
         b2MakeProxy([new b2Vec2(0.0, 0.0)], 1, 0.2),
         $filter,
         function (b2ShapeId $shapeId, mixed $context) use (&$proxyHits): bool {
@@ -168,6 +172,7 @@ it('reports overlaps, ray casts, shape casts, and mover planes', function (): vo
     $shapeHits = 0;
     b2World_CastShape(
         $world,
+        new b2Vec2(0.0, 0.0),
         b2MakeProxy([new b2Vec2(0.0, 3.0)], 1, 0.1),
         new b2Vec2(0.0, -6.0),
         $filter,
@@ -181,12 +186,13 @@ it('reports overlaps, ray casts, shape casts, and mover planes', function (): vo
     expect($shapeHits)->toBeGreaterThan(0);
 
     $mover = new b2Capsule(new b2Vec2(0.0, 2.0), new b2Vec2(0.0, 2.5), 0.2);
-    $fraction = b2World_CastMover($world, $mover, new b2Vec2(0.0, -4.0), $filter);
+    $fraction = b2World_CastMover($world, new b2Vec2(0.0, 0.0), $mover, new b2Vec2(0.0, -4.0), $filter);
     expect($fraction)->toBeFloat()->toBeGreaterThanOrEqual(0.0);
 
     $planes = 0;
     b2World_CollideMover(
         $world,
+        new b2Vec2(0.0, 0.0),
         new b2Capsule(new b2Vec2(0.0, 0.6), new b2Vec2(0.0, 1.0), 0.2),
         $filter,
         function (b2ShapeId $shapeId, b2PlaneResult $plane, mixed $context) use (&$planes): bool {
@@ -213,16 +219,14 @@ it('writes a pre-solve manifold edit back onto the contact', function (): void {
     $box = box2d_event_box($world, 0.0, 0.6);
     $held = null;
 
-    b2World_SetPreSolveCallback($world, function (b2ShapeId $shapeIdA, b2ShapeId $shapeIdB, b2Manifold $manifold, mixed $context) use (&$held): bool {
+    b2World_SetPreSolveCallback($world, function (b2ShapeId $shapeIdA, b2ShapeId $shapeIdB, b2Manifold $manifold, mixed $context) use (&$held): void {
         expect($context)->toBe('pre');
         if ($manifold->pointCount > 0) {
             $manifold->normal = new b2Vec2(1.0, 0.0);
             $manifold->points[0]->normalImpulse = 42.0;
             $held = $manifold;
         }
-
-        return true;
-    }, 'pre');
+    }, null, 'pre');
 
     b2World_Step($world, 1.0 / 60.0, 4);
     expect($held)->toBeInstanceOf(b2Manifold::class)
@@ -234,7 +238,7 @@ it('writes a pre-solve manifold edit back onto the contact', function (): void {
         ->and($contacts[0]->manifold->normal->x)->toBe(1.0)
         ->and($contacts[0]->manifold->normal->y)->toBe(0.0);
 
-    b2World_SetPreSolveCallback($world, null, null);
+    b2World_SetPreSolveCallback($world, null, null, null);
     b2DestroyWorld($world);
 });
 

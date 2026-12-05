@@ -13,7 +13,7 @@ it('invokes each debug draw closure with its argument types', function (): void 
 
     $chain = b2DefaultChainDef();
     $chain->points = [new b2Vec2(-3.0, 3.0), new b2Vec2(-2.0, 3.0), new b2Vec2(-2.0, 4.0), new b2Vec2(-3.0, 4.0)];
-    $chain->count = 4;
+    $chain->pointCount = 4;
     $chain->isLoop = true;
     b2CreateChain($static, $chain);
 
@@ -25,12 +25,20 @@ it('invokes each debug draw closure with its argument types', function (): void 
     b2CreatePolygonShape($dynamic, b2DefaultShapeDef(), b2MakeBox(0.4, 0.4));
 
     $joint = b2DefaultRevoluteJointDef();
-    $joint->bodyIdA = $static;
-    $joint->bodyIdB = $dynamic;
-    $joint->localAnchorA = new b2Vec2(0.0, 1.2);
-    $joint->localAnchorB = new b2Vec2(0.0, 0.0);
-    $joint->drawSize = 0.4;
+    $joint->base->bodyIdA = $static;
+    $joint->base->bodyIdB = $dynamic;
+    $joint->base->localFrameA = new b2Transform(new b2Vec2(0.0, 1.2), b2Rot_identity());
+    $joint->base->localFrameB = new b2Transform(new b2Vec2(0.0, 0.0), b2Rot_identity());
+    $joint->base->drawScale = 0.4;
     b2CreateRevoluteJoint($world, $joint);
+
+    $weld = b2DefaultWeldJointDef();
+    $weld->base->bodyIdA = $static;
+    $weld->base->bodyIdB = $dynamic;
+    $weld->base->localFrameA = new b2Transform(new b2Vec2(0.0, 1.2), b2Rot_identity());
+    $weld->base->localFrameB = new b2Transform(new b2Vec2(0.0, 0.0), b2Rot_identity());
+    $weld->base->drawScale = 0.4;
+    b2CreateWeldJoint($world, $weld);
     b2World_Step($world, 1.0 / 60.0, 4);
 
     $seen = [];
@@ -46,8 +54,9 @@ it('invokes each debug draw closure with its argument types', function (): void 
     $draw->drawContactFeatures = true;
     $draw->context = 'pen';
 
-    $draw->DrawPolygonFcn = function (array $vertices, int $vertexCount, int $color, mixed $context) use (&$seen): void {
-        expect($vertices)->toHaveCount($vertexCount)
+    $draw->DrawPolygonFcn = function (b2Transform $transform, array $vertices, int $vertexCount, int $color, mixed $context) use (&$seen): void {
+        expect($transform)->toBeInstanceOf(b2Transform::class)
+            ->and($vertices)->toHaveCount($vertexCount)
             ->and($vertices[0])->toBeInstanceOf(b2Vec2::class)
             ->and($context)->toBe('pen');
         $seen['polygon'] = true;
@@ -62,8 +71,10 @@ it('invokes each debug draw closure with its argument types', function (): void 
         expect($center)->toBeInstanceOf(b2Vec2::class)->and($context)->toBe('pen');
         $seen['circle'] = true;
     };
-    $draw->DrawSolidCircleFcn = function (b2Transform $transform, float $radius, int $color, mixed $context) use (&$seen): void {
-        expect($transform)->toBeInstanceOf(b2Transform::class)->and($context)->toBe('pen');
+    $draw->DrawSolidCircleFcn = function (b2Transform $transform, b2Vec2 $center, float $radius, int $color, mixed $context) use (&$seen): void {
+        expect($transform)->toBeInstanceOf(b2Transform::class)
+            ->and($center)->toBeInstanceOf(b2Vec2::class)
+            ->and($context)->toBe('pen');
         $seen['solidCircle'] = true;
     };
     $draw->DrawSolidCapsuleFcn = function (b2Vec2 $p1, b2Vec2 $p2, float $radius, int $color, mixed $context) use (&$seen): void {
@@ -72,7 +83,7 @@ it('invokes each debug draw closure with its argument types', function (): void 
             ->and($context)->toBe('pen');
         $seen['capsule'] = true;
     };
-    $draw->DrawSegmentFcn = function (b2Vec2 $p1, b2Vec2 $p2, int $color, mixed $context) use (&$seen): void {
+    $draw->DrawLineFcn = function (b2Vec2 $p1, b2Vec2 $p2, int $color, mixed $context) use (&$seen): void {
         expect($p1)->toBeInstanceOf(b2Vec2::class)
             ->and($p2)->toBeInstanceOf(b2Vec2::class)
             ->and($context)->toBe('pen');

@@ -1,6 +1,5 @@
 #include "convert.h"
 #include "classes.h"
-
 #include "../stubs/id_arginfo.h"
 
 zend_class_entry *box2d_ce_b2WorldId;
@@ -8,6 +7,7 @@ zend_class_entry *box2d_ce_b2BodyId;
 zend_class_entry *box2d_ce_b2ShapeId;
 zend_class_entry *box2d_ce_b2ChainId;
 zend_class_entry *box2d_ce_b2JointId;
+zend_class_entry *box2d_ce_b2ContactId;
 
 ZEND_METHOD(b2WorldId, __construct)
 {
@@ -33,6 +33,7 @@ ZEND_METHOD(b2WorldId, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2BodyId, __construct)
 {
@@ -63,6 +64,7 @@ ZEND_METHOD(b2BodyId, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2ShapeId, __construct)
 {
 	zend_long index1 = 0;
@@ -91,6 +93,7 @@ ZEND_METHOD(b2ShapeId, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2ChainId, __construct)
 {
@@ -121,6 +124,7 @@ ZEND_METHOD(b2ChainId, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2JointId, __construct)
 {
 	zend_long index1 = 0;
@@ -150,6 +154,41 @@ ZEND_METHOD(b2JointId, __construct)
 	box2d_frame_free(&frame);
 }
 
+
+ZEND_METHOD(b2ContactId, __construct)
+{
+	zend_long index1 = 0;
+	zend_long world0 = 0;
+	zend_long padding = 0;
+	zend_long generation = 0;
+
+	ZEND_PARSE_PARAMETERS_START(0, 4)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_LONG(index1)
+		Z_PARAM_LONG(world0)
+		Z_PARAM_LONG(padding)
+		Z_PARAM_LONG(generation)
+	ZEND_PARSE_PARAMETERS_END();
+
+	zend_update_property_long(box2d_ce_b2ContactId, Z_OBJ_P(ZEND_THIS), ZEND_STRL("index1"), index1);
+
+	zend_update_property_long(box2d_ce_b2ContactId, Z_OBJ_P(ZEND_THIS), ZEND_STRL("world0"), world0);
+
+	zend_update_property_long(box2d_ce_b2ContactId, Z_OBJ_P(ZEND_THIS), ZEND_STRL("padding"), padding);
+
+	zend_update_property_long(box2d_ce_b2ContactId, Z_OBJ_P(ZEND_THIS), ZEND_STRL("generation"), generation);
+
+	b2ContactId native;
+	box2d_frame frame;
+	box2d_frame_init(&frame);
+	if (box2d_b2ContactId_from_zval(ZEND_THIS, &native, &frame) == FAILURE) {
+		box2d_frame_free(&frame);
+		return;
+	}
+	box2d_frame_free(&frame);
+}
+
+
 void box2d_register_ids(void)
 {
 	box2d_ce_b2WorldId = register_class_b2WorldId();
@@ -162,5 +201,8 @@ void box2d_register_ids(void)
 	box2d_class_is_value(box2d_ce_b2ChainId);
 	box2d_ce_b2JointId = register_class_b2JointId();
 	box2d_class_is_value(box2d_ce_b2JointId);
+	box2d_ce_b2ContactId = register_class_b2ContactId();
+	box2d_class_is_value(box2d_ce_b2ContactId);
 	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+
 }

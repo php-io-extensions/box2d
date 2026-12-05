@@ -54,15 +54,11 @@ zend_result box2d_b2ShapeProxy_from_zval(zval *zv, b2ShapeProxy *out, box2d_fram
 	}
 	zend_object *object = Z_OBJ_P(zv);
 	memset(out, 0, sizeof(*out));
-	int count_value;
-	if (box2d_prop_i32(object, ZEND_STRL("count"), &count_value) == FAILURE) {
-		return FAILURE;
-	}
-	if (box2d_check_count(count_value, 8, "b2ShapeProxy::$count") == FAILURE) {
-		return FAILURE;
-	}
-	if (box2d_list_embedded(object, ZEND_STRL("points"), count_value, out->points, sizeof(b2Vec2), box2d_from_slot_b2Vec2, frame) == FAILURE) return FAILURE;
-	out->count = count_value;
+	int count_bits;
+	if (box2d_prop_i32(object, ZEND_STRL("count"), &count_bits) == FAILURE) return FAILURE;
+	if (box2d_check_count(count_bits, B2_MAX_POLYGON_VERTICES, "b2ShapeProxy::$count") == FAILURE) return FAILURE;
+	out->count = (int) count_bits;
+	if (box2d_list_embedded(object, ZEND_STRL("points"), out->count, out->points, sizeof(b2Vec2), box2d_from_slot_b2Vec2, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_f32(object, ZEND_STRL("radius"), &out->radius) == FAILURE) return FAILURE;
 	return SUCCESS;
 }
@@ -75,7 +71,7 @@ zend_result box2d_b2ShapeProxy_to_zval(const b2ShapeProxy *in, zval *out)
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
-	box2d_put_i32(object, ZEND_STRL("count"), in->count);
+	box2d_put_i32(object, ZEND_STRL("count"), (int) in->count);
 	box2d_put_f32(object, ZEND_STRL("radius"), in->radius);
 	return SUCCESS;
 }
@@ -149,7 +145,7 @@ zend_result box2d_b2CastOutput_from_zval(zval *zv, b2CastOutput *out, box2d_fram
 	if (box2d_prop_f32(object, ZEND_STRL("fraction"), &out->fraction) == FAILURE) return FAILURE;
 	int iterations_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("iterations"), &iterations_bits) == FAILURE) return FAILURE;
-	out->iterations = iterations_bits;
+	out->iterations = (int) iterations_bits;
 	if (box2d_prop_bool(object, ZEND_STRL("hit"), &out->hit) == FAILURE) return FAILURE;
 	return SUCCESS;
 }
@@ -167,7 +163,7 @@ zend_result box2d_b2CastOutput_to_zval(const b2CastOutput *in, zval *out)
 		return FAILURE;
 	}
 	box2d_put_f32(object, ZEND_STRL("fraction"), in->fraction);
-	box2d_put_i32(object, ZEND_STRL("iterations"), in->iterations);
+	box2d_put_i32(object, ZEND_STRL("iterations"), (int) in->iterations);
 	box2d_put_bool(object, ZEND_STRL("hit"), in->hit);
 	return SUCCESS;
 }
@@ -310,18 +306,14 @@ zend_result box2d_b2Polygon_from_zval(zval *zv, b2Polygon *out, box2d_frame *fra
 	}
 	zend_object *object = Z_OBJ_P(zv);
 	memset(out, 0, sizeof(*out));
-	int count_value;
-	if (box2d_prop_i32(object, ZEND_STRL("count"), &count_value) == FAILURE) {
-		return FAILURE;
-	}
-	if (box2d_check_count(count_value, 8, "b2Polygon::$count") == FAILURE) {
-		return FAILURE;
-	}
-	if (box2d_list_embedded(object, ZEND_STRL("vertices"), count_value, out->vertices, sizeof(b2Vec2), box2d_from_slot_b2Vec2, frame) == FAILURE) return FAILURE;
-	if (box2d_list_embedded(object, ZEND_STRL("normals"), count_value, out->normals, sizeof(b2Vec2), box2d_from_slot_b2Vec2, frame) == FAILURE) return FAILURE;
+	int count_bits;
+	if (box2d_prop_i32(object, ZEND_STRL("count"), &count_bits) == FAILURE) return FAILURE;
+	if (box2d_check_count(count_bits, B2_MAX_POLYGON_VERTICES, "b2Polygon::$count") == FAILURE) return FAILURE;
+	out->count = (int) count_bits;
+	if (box2d_list_embedded(object, ZEND_STRL("vertices"), out->count, out->vertices, sizeof(b2Vec2), box2d_from_slot_b2Vec2, frame) == FAILURE) return FAILURE;
+	if (box2d_list_embedded(object, ZEND_STRL("normals"), out->count, out->normals, sizeof(b2Vec2), box2d_from_slot_b2Vec2, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_struct(object, ZEND_STRL("centroid"), box2d_from_slot_b2Vec2, &out->centroid, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_f32(object, ZEND_STRL("radius"), &out->radius) == FAILURE) return FAILURE;
-	out->count = count_value;
 	return SUCCESS;
 }
 
@@ -342,7 +334,7 @@ zend_result box2d_b2Polygon_to_zval(const b2Polygon *in, zval *out)
 		return FAILURE;
 	}
 	box2d_put_f32(object, ZEND_STRL("radius"), in->radius);
-	box2d_put_i32(object, ZEND_STRL("count"), in->count);
+	box2d_put_i32(object, ZEND_STRL("count"), (int) in->count);
 	return SUCCESS;
 }
 
@@ -411,7 +403,7 @@ zend_result box2d_b2ChainSegment_from_zval(zval *zv, b2ChainSegment *out, box2d_
 	if (box2d_prop_struct(object, ZEND_STRL("ghost2"), box2d_from_slot_b2Vec2, &out->ghost2, frame) == FAILURE) return FAILURE;
 	int chainId_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("chainId"), &chainId_bits) == FAILURE) return FAILURE;
-	out->chainId = chainId_bits;
+	out->chainId = (int) chainId_bits;
 	return SUCCESS;
 }
 
@@ -431,7 +423,7 @@ zend_result box2d_b2ChainSegment_to_zval(const b2ChainSegment *in, zval *out)
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
-	box2d_put_i32(object, ZEND_STRL("chainId"), in->chainId);
+	box2d_put_i32(object, ZEND_STRL("chainId"), (int) in->chainId);
 	return SUCCESS;
 }
 
@@ -455,15 +447,11 @@ zend_result box2d_b2Hull_from_zval(zval *zv, b2Hull *out, box2d_frame *frame)
 	}
 	zend_object *object = Z_OBJ_P(zv);
 	memset(out, 0, sizeof(*out));
-	int count_value;
-	if (box2d_prop_i32(object, ZEND_STRL("count"), &count_value) == FAILURE) {
-		return FAILURE;
-	}
-	if (box2d_check_count(count_value, 8, "b2Hull::$count") == FAILURE) {
-		return FAILURE;
-	}
-	if (box2d_list_embedded(object, ZEND_STRL("points"), count_value, out->points, sizeof(b2Vec2), box2d_from_slot_b2Vec2, frame) == FAILURE) return FAILURE;
-	out->count = count_value;
+	int count_bits;
+	if (box2d_prop_i32(object, ZEND_STRL("count"), &count_bits) == FAILURE) return FAILURE;
+	if (box2d_check_count(count_bits, B2_MAX_POLYGON_VERTICES, "b2Hull::$count") == FAILURE) return FAILURE;
+	out->count = (int) count_bits;
+	if (box2d_list_embedded(object, ZEND_STRL("points"), out->count, out->points, sizeof(b2Vec2), box2d_from_slot_b2Vec2, frame) == FAILURE) return FAILURE;
 	return SUCCESS;
 }
 
@@ -475,7 +463,7 @@ zend_result box2d_b2Hull_to_zval(const b2Hull *in, zval *out)
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
-	box2d_put_i32(object, ZEND_STRL("count"), in->count);
+	box2d_put_i32(object, ZEND_STRL("count"), (int) in->count);
 	return SUCCESS;
 }
 
@@ -487,6 +475,108 @@ zend_result box2d_from_slot_b2Hull(zval *zv, void *out, box2d_frame *frame)
 zend_result box2d_to_slot_b2Hull(const void *in, zval *out)
 {
 	return box2d_b2Hull_to_zval(in, out);
+}
+
+
+zend_result box2d_b2ChainData_from_zval(zval *zv, b2ChainData *out, box2d_frame *frame)
+{
+	(void) frame;
+	if (Z_TYPE_P(zv) != IS_OBJECT || Z_OBJCE_P(zv) != box2d_ce_b2ChainData) {
+		zend_type_error("b2ChainData expected, %s given", zend_zval_type_name(zv));
+		return FAILURE;
+	}
+	zend_object *object = Z_OBJ_P(zv);
+	memset(out, 0, sizeof(*out));
+	int points_n;
+	if (box2d_prop_i32(object, ZEND_STRL("count"), &points_n) == FAILURE) return FAILURE;
+	if (box2d_check_count(points_n, -1, "b2ChainData::$count") == FAILURE) return FAILURE;
+	void *points_block = NULL;
+	if (box2d_list_alloc(object, ZEND_STRL("points"), points_n, &points_block, sizeof(b2Vec2), box2d_from_slot_b2Vec2, frame) == FAILURE) return FAILURE;
+	out->points = points_block;
+	int count_bits;
+	if (box2d_prop_i32(object, ZEND_STRL("count"), &count_bits) == FAILURE) return FAILURE;
+	out->count = (int) count_bits;
+	return SUCCESS;
+}
+
+zend_result box2d_b2ChainData_to_zval(const b2ChainData *in, zval *out)
+{
+	object_init_ex(out, box2d_ce_b2ChainData);
+	zend_object *object = Z_OBJ_P(out);
+	if (in->points == NULL) {
+		zval empty_points;
+		array_init(&empty_points);
+		zend_update_property(object->ce, object, ZEND_STRL("points"), &empty_points);
+		zval_ptr_dtor(&empty_points);
+	} else if (box2d_put_struct_list(object, ZEND_STRL("points"), in->count, in->points, sizeof(b2Vec2), box2d_to_slot_b2Vec2) == FAILURE) {
+		zval_ptr_dtor(out);
+		return FAILURE;
+	}
+	box2d_put_i32(object, ZEND_STRL("count"), (int) in->count);
+	return SUCCESS;
+}
+
+zend_result box2d_from_slot_b2ChainData(zval *zv, void *out, box2d_frame *frame)
+{
+	return box2d_b2ChainData_from_zval(zv, out, frame);
+}
+
+zend_result box2d_to_slot_b2ChainData(const void *in, zval *out)
+{
+	return box2d_b2ChainData_to_zval(in, out);
+}
+
+
+zend_result box2d_b2ChainResult_from_zval(zval *zv, b2ChainResult *out, box2d_frame *frame)
+{
+	(void) frame;
+	if (Z_TYPE_P(zv) != IS_OBJECT || Z_OBJCE_P(zv) != box2d_ce_b2ChainResult) {
+		zend_type_error("b2ChainResult expected, %s given", zend_zval_type_name(zv));
+		return FAILURE;
+	}
+	zend_object *object = Z_OBJ_P(zv);
+	memset(out, 0, sizeof(*out));
+	int chains_n;
+	if (box2d_prop_i32(object, ZEND_STRL("chainCount"), &chains_n) == FAILURE) return FAILURE;
+	if (box2d_check_count(chains_n, -1, "b2ChainResult::$chainCount") == FAILURE) return FAILURE;
+	void *chains_block = NULL;
+	if (box2d_list_alloc(object, ZEND_STRL("chains"), chains_n, &chains_block, sizeof(b2ChainData), box2d_from_slot_b2ChainData, frame) == FAILURE) return FAILURE;
+	out->chains = chains_block;
+	int chainCount_bits;
+	if (box2d_prop_i32(object, ZEND_STRL("chainCount"), &chainCount_bits) == FAILURE) return FAILURE;
+	out->chainCount = (int) chainCount_bits;
+	int status_bits;
+	if (box2d_prop_i32(object, ZEND_STRL("status"), &status_bits) == FAILURE) return FAILURE;
+	out->status = (b2ChainStatus) status_bits;
+	return SUCCESS;
+}
+
+zend_result box2d_b2ChainResult_to_zval(const b2ChainResult *in, zval *out)
+{
+	object_init_ex(out, box2d_ce_b2ChainResult);
+	zend_object *object = Z_OBJ_P(out);
+	if (in->chains == NULL) {
+		zval empty_chains;
+		array_init(&empty_chains);
+		zend_update_property(object->ce, object, ZEND_STRL("chains"), &empty_chains);
+		zval_ptr_dtor(&empty_chains);
+	} else if (box2d_put_struct_list(object, ZEND_STRL("chains"), in->chainCount, in->chains, sizeof(b2ChainData), box2d_to_slot_b2ChainData) == FAILURE) {
+		zval_ptr_dtor(out);
+		return FAILURE;
+	}
+	box2d_put_i32(object, ZEND_STRL("chainCount"), (int) in->chainCount);
+	box2d_put_i32(object, ZEND_STRL("status"), (int) in->status);
+	return SUCCESS;
+}
+
+zend_result box2d_from_slot_b2ChainResult(zval *zv, void *out, box2d_frame *frame)
+{
+	return box2d_b2ChainResult_from_zval(zv, out, frame);
+}
+
+zend_result box2d_to_slot_b2ChainResult(const void *in, zval *out)
+{
+	return box2d_b2ChainResult_to_zval(in, out);
 }
 
 
@@ -553,9 +643,14 @@ zend_result box2d_b2SimplexCache_from_zval(zval *zv, b2SimplexCache *out, box2d_
 
 zend_result box2d_b2SimplexCache_to_zval(const b2SimplexCache *in, zval *out)
 {
-	object_init_ex(out, box2d_ce_b2SimplexCache);
-	zend_object *object = Z_OBJ_P(out);
-	box2d_put_i32(object, ZEND_STRL("count"), in->count);
+	zend_object *object;
+	if (Z_TYPE_P(out) == IS_OBJECT && Z_OBJCE_P(out) == box2d_ce_b2SimplexCache) {
+		object = Z_OBJ_P(out);
+	} else {
+		object_init_ex(out, box2d_ce_b2SimplexCache);
+		object = Z_OBJ_P(out);
+	}
+	box2d_put_i32(object, ZEND_STRL("count"), (int) in->count);
 	box2d_put_u8_list(object, ZEND_STRL("indexA"), 3, in->indexA);
 	box2d_put_u8_list(object, ZEND_STRL("indexB"), 3, in->indexB);
 	return SUCCESS;
@@ -583,8 +678,7 @@ zend_result box2d_b2DistanceInput_from_zval(zval *zv, b2DistanceInput *out, box2
 	memset(out, 0, sizeof(*out));
 	if (box2d_prop_struct(object, ZEND_STRL("proxyA"), box2d_from_slot_b2ShapeProxy, &out->proxyA, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_struct(object, ZEND_STRL("proxyB"), box2d_from_slot_b2ShapeProxy, &out->proxyB, frame) == FAILURE) return FAILURE;
-	if (box2d_prop_struct(object, ZEND_STRL("transformA"), box2d_from_slot_b2Transform, &out->transformA, frame) == FAILURE) return FAILURE;
-	if (box2d_prop_struct(object, ZEND_STRL("transformB"), box2d_from_slot_b2Transform, &out->transformB, frame) == FAILURE) return FAILURE;
+	if (box2d_prop_struct(object, ZEND_STRL("transform"), box2d_from_slot_b2Transform, &out->transform, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_bool(object, ZEND_STRL("useRadii"), &out->useRadii) == FAILURE) return FAILURE;
 	return SUCCESS;
 }
@@ -601,11 +695,7 @@ zend_result box2d_b2DistanceInput_to_zval(const b2DistanceInput *in, zval *out)
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
-	if (box2d_put_struct(object, ZEND_STRL("transformA"), box2d_to_slot_b2Transform, &in->transformA) == FAILURE) {
-		zval_ptr_dtor(out);
-		return FAILURE;
-	}
-	if (box2d_put_struct(object, ZEND_STRL("transformB"), box2d_to_slot_b2Transform, &in->transformB) == FAILURE) {
+	if (box2d_put_struct(object, ZEND_STRL("transform"), box2d_to_slot_b2Transform, &in->transform) == FAILURE) {
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
@@ -639,10 +729,10 @@ zend_result box2d_b2DistanceOutput_from_zval(zval *zv, b2DistanceOutput *out, bo
 	if (box2d_prop_f32(object, ZEND_STRL("distance"), &out->distance) == FAILURE) return FAILURE;
 	int iterations_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("iterations"), &iterations_bits) == FAILURE) return FAILURE;
-	out->iterations = iterations_bits;
+	out->iterations = (int) iterations_bits;
 	int simplexCount_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("simplexCount"), &simplexCount_bits) == FAILURE) return FAILURE;
-	out->simplexCount = simplexCount_bits;
+	out->simplexCount = (int) simplexCount_bits;
 	return SUCCESS;
 }
 
@@ -663,8 +753,8 @@ zend_result box2d_b2DistanceOutput_to_zval(const b2DistanceOutput *in, zval *out
 		return FAILURE;
 	}
 	box2d_put_f32(object, ZEND_STRL("distance"), in->distance);
-	box2d_put_i32(object, ZEND_STRL("iterations"), in->iterations);
-	box2d_put_i32(object, ZEND_STRL("simplexCount"), in->simplexCount);
+	box2d_put_i32(object, ZEND_STRL("iterations"), (int) in->iterations);
+	box2d_put_i32(object, ZEND_STRL("simplexCount"), (int) in->simplexCount);
 	return SUCCESS;
 }
 
@@ -694,10 +784,10 @@ zend_result box2d_b2SimplexVertex_from_zval(zval *zv, b2SimplexVertex *out, box2
 	if (box2d_prop_f32(object, ZEND_STRL("a"), &out->a) == FAILURE) return FAILURE;
 	int indexA_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("indexA"), &indexA_bits) == FAILURE) return FAILURE;
-	out->indexA = indexA_bits;
+	out->indexA = (int) indexA_bits;
 	int indexB_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("indexB"), &indexB_bits) == FAILURE) return FAILURE;
-	out->indexB = indexB_bits;
+	out->indexB = (int) indexB_bits;
 	return SUCCESS;
 }
 
@@ -718,8 +808,8 @@ zend_result box2d_b2SimplexVertex_to_zval(const b2SimplexVertex *in, zval *out)
 		return FAILURE;
 	}
 	box2d_put_f32(object, ZEND_STRL("a"), in->a);
-	box2d_put_i32(object, ZEND_STRL("indexA"), in->indexA);
-	box2d_put_i32(object, ZEND_STRL("indexB"), in->indexB);
+	box2d_put_i32(object, ZEND_STRL("indexA"), (int) in->indexA);
+	box2d_put_i32(object, ZEND_STRL("indexB"), (int) in->indexB);
 	return SUCCESS;
 }
 
@@ -748,7 +838,7 @@ zend_result box2d_b2Simplex_from_zval(zval *zv, b2Simplex *out, box2d_frame *fra
 	if (box2d_prop_struct(object, ZEND_STRL("v3"), box2d_from_slot_b2SimplexVertex, &out->v3, frame) == FAILURE) return FAILURE;
 	int count_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("count"), &count_bits) == FAILURE) return FAILURE;
-	out->count = count_bits;
+	out->count = (int) count_bits;
 	return SUCCESS;
 }
 
@@ -768,7 +858,7 @@ zend_result box2d_b2Simplex_to_zval(const b2Simplex *in, zval *out)
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
-	box2d_put_i32(object, ZEND_STRL("count"), in->count);
+	box2d_put_i32(object, ZEND_STRL("count"), (int) in->count);
 	return SUCCESS;
 }
 
@@ -794,8 +884,7 @@ zend_result box2d_b2ShapeCastPairInput_from_zval(zval *zv, b2ShapeCastPairInput 
 	memset(out, 0, sizeof(*out));
 	if (box2d_prop_struct(object, ZEND_STRL("proxyA"), box2d_from_slot_b2ShapeProxy, &out->proxyA, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_struct(object, ZEND_STRL("proxyB"), box2d_from_slot_b2ShapeProxy, &out->proxyB, frame) == FAILURE) return FAILURE;
-	if (box2d_prop_struct(object, ZEND_STRL("transformA"), box2d_from_slot_b2Transform, &out->transformA, frame) == FAILURE) return FAILURE;
-	if (box2d_prop_struct(object, ZEND_STRL("transformB"), box2d_from_slot_b2Transform, &out->transformB, frame) == FAILURE) return FAILURE;
+	if (box2d_prop_struct(object, ZEND_STRL("transform"), box2d_from_slot_b2Transform, &out->transform, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_struct(object, ZEND_STRL("translationB"), box2d_from_slot_b2Vec2, &out->translationB, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_f32(object, ZEND_STRL("maxFraction"), &out->maxFraction) == FAILURE) return FAILURE;
 	if (box2d_prop_bool(object, ZEND_STRL("canEncroach"), &out->canEncroach) == FAILURE) return FAILURE;
@@ -814,11 +903,7 @@ zend_result box2d_b2ShapeCastPairInput_to_zval(const b2ShapeCastPairInput *in, z
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
-	if (box2d_put_struct(object, ZEND_STRL("transformA"), box2d_to_slot_b2Transform, &in->transformA) == FAILURE) {
-		zval_ptr_dtor(out);
-		return FAILURE;
-	}
-	if (box2d_put_struct(object, ZEND_STRL("transformB"), box2d_to_slot_b2Transform, &in->transformB) == FAILURE) {
+	if (box2d_put_struct(object, ZEND_STRL("transform"), box2d_to_slot_b2Transform, &in->transform) == FAILURE) {
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
@@ -960,7 +1045,9 @@ zend_result box2d_b2TOIOutput_from_zval(zval *zv, b2TOIOutput *out, box2d_frame 
 	memset(out, 0, sizeof(*out));
 	int state_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("state"), &state_bits) == FAILURE) return FAILURE;
-	out->state = state_bits;
+	out->state = (b2TOIState) state_bits;
+	if (box2d_prop_struct(object, ZEND_STRL("point"), box2d_from_slot_b2Vec2, &out->point, frame) == FAILURE) return FAILURE;
+	if (box2d_prop_struct(object, ZEND_STRL("normal"), box2d_from_slot_b2Vec2, &out->normal, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_f32(object, ZEND_STRL("fraction"), &out->fraction) == FAILURE) return FAILURE;
 	return SUCCESS;
 }
@@ -969,7 +1056,15 @@ zend_result box2d_b2TOIOutput_to_zval(const b2TOIOutput *in, zval *out)
 {
 	object_init_ex(out, box2d_ce_b2TOIOutput);
 	zend_object *object = Z_OBJ_P(out);
-	box2d_put_i32(object, ZEND_STRL("state"), in->state);
+	box2d_put_i32(object, ZEND_STRL("state"), (int) in->state);
+	if (box2d_put_struct(object, ZEND_STRL("point"), box2d_to_slot_b2Vec2, &in->point) == FAILURE) {
+		zval_ptr_dtor(out);
+		return FAILURE;
+	}
+	if (box2d_put_struct(object, ZEND_STRL("normal"), box2d_to_slot_b2Vec2, &in->normal) == FAILURE) {
+		zval_ptr_dtor(out);
+		return FAILURE;
+	}
 	box2d_put_f32(object, ZEND_STRL("fraction"), in->fraction);
 	return SUCCESS;
 }
@@ -994,7 +1089,6 @@ zend_result box2d_b2ManifoldPoint_from_zval(zval *zv, b2ManifoldPoint *out, box2
 	}
 	zend_object *object = Z_OBJ_P(zv);
 	memset(out, 0, sizeof(*out));
-	if (box2d_prop_struct(object, ZEND_STRL("point"), box2d_from_slot_b2Vec2, &out->point, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_struct(object, ZEND_STRL("anchorA"), box2d_from_slot_b2Vec2, &out->anchorA, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_struct(object, ZEND_STRL("anchorB"), box2d_from_slot_b2Vec2, &out->anchorB, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_f32(object, ZEND_STRL("separation"), &out->separation) == FAILURE) return FAILURE;
@@ -1002,6 +1096,7 @@ zend_result box2d_b2ManifoldPoint_from_zval(zval *zv, b2ManifoldPoint *out, box2
 	if (box2d_prop_f32(object, ZEND_STRL("tangentImpulse"), &out->tangentImpulse) == FAILURE) return FAILURE;
 	if (box2d_prop_f32(object, ZEND_STRL("totalNormalImpulse"), &out->totalNormalImpulse) == FAILURE) return FAILURE;
 	if (box2d_prop_f32(object, ZEND_STRL("normalVelocity"), &out->normalVelocity) == FAILURE) return FAILURE;
+	if (box2d_prop_f32(object, ZEND_STRL("baseSeparation"), &out->baseSeparation) == FAILURE) return FAILURE;
 	if (box2d_prop_u16(object, ZEND_STRL("id"), &out->id) == FAILURE) return FAILURE;
 	if (box2d_prop_bool(object, ZEND_STRL("persisted"), &out->persisted) == FAILURE) return FAILURE;
 	return SUCCESS;
@@ -1011,10 +1106,6 @@ zend_result box2d_b2ManifoldPoint_to_zval(const b2ManifoldPoint *in, zval *out)
 {
 	object_init_ex(out, box2d_ce_b2ManifoldPoint);
 	zend_object *object = Z_OBJ_P(out);
-	if (box2d_put_struct(object, ZEND_STRL("point"), box2d_to_slot_b2Vec2, &in->point) == FAILURE) {
-		zval_ptr_dtor(out);
-		return FAILURE;
-	}
 	if (box2d_put_struct(object, ZEND_STRL("anchorA"), box2d_to_slot_b2Vec2, &in->anchorA) == FAILURE) {
 		zval_ptr_dtor(out);
 		return FAILURE;
@@ -1028,7 +1119,8 @@ zend_result box2d_b2ManifoldPoint_to_zval(const b2ManifoldPoint *in, zval *out)
 	box2d_put_f32(object, ZEND_STRL("tangentImpulse"), in->tangentImpulse);
 	box2d_put_f32(object, ZEND_STRL("totalNormalImpulse"), in->totalNormalImpulse);
 	box2d_put_f32(object, ZEND_STRL("normalVelocity"), in->normalVelocity);
-	box2d_put_i32(object, ZEND_STRL("id"), in->id);
+	box2d_put_f32(object, ZEND_STRL("baseSeparation"), in->baseSeparation);
+	box2d_put_i32(object, ZEND_STRL("id"), (int) in->id);
 	box2d_put_bool(object, ZEND_STRL("persisted"), in->persisted);
 	return SUCCESS;
 }
@@ -1053,17 +1145,13 @@ zend_result box2d_b2Manifold_from_zval(zval *zv, b2Manifold *out, box2d_frame *f
 	}
 	zend_object *object = Z_OBJ_P(zv);
 	memset(out, 0, sizeof(*out));
-	int pointCount_value;
-	if (box2d_prop_i32(object, ZEND_STRL("pointCount"), &pointCount_value) == FAILURE) {
-		return FAILURE;
-	}
-	if (box2d_check_count(pointCount_value, 2, "b2Manifold::$pointCount") == FAILURE) {
-		return FAILURE;
-	}
 	if (box2d_prop_struct(object, ZEND_STRL("normal"), box2d_from_slot_b2Vec2, &out->normal, frame) == FAILURE) return FAILURE;
 	if (box2d_prop_f32(object, ZEND_STRL("rollingImpulse"), &out->rollingImpulse) == FAILURE) return FAILURE;
-	if (box2d_list_embedded(object, ZEND_STRL("points"), pointCount_value, out->points, sizeof(b2ManifoldPoint), box2d_from_slot_b2ManifoldPoint, frame) == FAILURE) return FAILURE;
-	out->pointCount = pointCount_value;
+	int pointCount_bits;
+	if (box2d_prop_i32(object, ZEND_STRL("pointCount"), &pointCount_bits) == FAILURE) return FAILURE;
+	if (box2d_check_count(pointCount_bits, 2, "b2Manifold::$pointCount") == FAILURE) return FAILURE;
+	out->pointCount = (int) pointCount_bits;
+	if (box2d_list_embedded(object, ZEND_STRL("points"), out->pointCount, out->points, sizeof(b2ManifoldPoint), box2d_from_slot_b2ManifoldPoint, frame) == FAILURE) return FAILURE;
 	return SUCCESS;
 }
 
@@ -1080,7 +1168,7 @@ zend_result box2d_b2Manifold_to_zval(const b2Manifold *in, zval *out)
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
-	box2d_put_i32(object, ZEND_STRL("pointCount"), in->pointCount);
+	box2d_put_i32(object, ZEND_STRL("pointCount"), (int) in->pointCount);
 	return SUCCESS;
 }
 
@@ -1095,6 +1183,90 @@ zend_result box2d_to_slot_b2Manifold(const void *in, zval *out)
 }
 
 
+zend_result box2d_b2LocalManifoldPoint_from_zval(zval *zv, b2LocalManifoldPoint *out, box2d_frame *frame)
+{
+	(void) frame;
+	if (Z_TYPE_P(zv) != IS_OBJECT || Z_OBJCE_P(zv) != box2d_ce_b2LocalManifoldPoint) {
+		zend_type_error("b2LocalManifoldPoint expected, %s given", zend_zval_type_name(zv));
+		return FAILURE;
+	}
+	zend_object *object = Z_OBJ_P(zv);
+	memset(out, 0, sizeof(*out));
+	if (box2d_prop_struct(object, ZEND_STRL("point"), box2d_from_slot_b2Vec2, &out->point, frame) == FAILURE) return FAILURE;
+	if (box2d_prop_f32(object, ZEND_STRL("separation"), &out->separation) == FAILURE) return FAILURE;
+	if (box2d_prop_u16(object, ZEND_STRL("id"), &out->id) == FAILURE) return FAILURE;
+	return SUCCESS;
+}
+
+zend_result box2d_b2LocalManifoldPoint_to_zval(const b2LocalManifoldPoint *in, zval *out)
+{
+	object_init_ex(out, box2d_ce_b2LocalManifoldPoint);
+	zend_object *object = Z_OBJ_P(out);
+	if (box2d_put_struct(object, ZEND_STRL("point"), box2d_to_slot_b2Vec2, &in->point) == FAILURE) {
+		zval_ptr_dtor(out);
+		return FAILURE;
+	}
+	box2d_put_f32(object, ZEND_STRL("separation"), in->separation);
+	box2d_put_i32(object, ZEND_STRL("id"), (int) in->id);
+	return SUCCESS;
+}
+
+zend_result box2d_from_slot_b2LocalManifoldPoint(zval *zv, void *out, box2d_frame *frame)
+{
+	return box2d_b2LocalManifoldPoint_from_zval(zv, out, frame);
+}
+
+zend_result box2d_to_slot_b2LocalManifoldPoint(const void *in, zval *out)
+{
+	return box2d_b2LocalManifoldPoint_to_zval(in, out);
+}
+
+
+zend_result box2d_b2LocalManifold_from_zval(zval *zv, b2LocalManifold *out, box2d_frame *frame)
+{
+	(void) frame;
+	if (Z_TYPE_P(zv) != IS_OBJECT || Z_OBJCE_P(zv) != box2d_ce_b2LocalManifold) {
+		zend_type_error("b2LocalManifold expected, %s given", zend_zval_type_name(zv));
+		return FAILURE;
+	}
+	zend_object *object = Z_OBJ_P(zv);
+	memset(out, 0, sizeof(*out));
+	if (box2d_prop_struct(object, ZEND_STRL("normal"), box2d_from_slot_b2Vec2, &out->normal, frame) == FAILURE) return FAILURE;
+	int pointCount_bits;
+	if (box2d_prop_i32(object, ZEND_STRL("pointCount"), &pointCount_bits) == FAILURE) return FAILURE;
+	if (box2d_check_count(pointCount_bits, 2, "b2LocalManifold::$pointCount") == FAILURE) return FAILURE;
+	out->pointCount = (int) pointCount_bits;
+	if (box2d_list_embedded(object, ZEND_STRL("points"), out->pointCount, out->points, sizeof(b2LocalManifoldPoint), box2d_from_slot_b2LocalManifoldPoint, frame) == FAILURE) return FAILURE;
+	return SUCCESS;
+}
+
+zend_result box2d_b2LocalManifold_to_zval(const b2LocalManifold *in, zval *out)
+{
+	object_init_ex(out, box2d_ce_b2LocalManifold);
+	zend_object *object = Z_OBJ_P(out);
+	if (box2d_put_struct(object, ZEND_STRL("normal"), box2d_to_slot_b2Vec2, &in->normal) == FAILURE) {
+		zval_ptr_dtor(out);
+		return FAILURE;
+	}
+	if (box2d_put_struct_list(object, ZEND_STRL("points"), in->pointCount, in->points, sizeof(b2LocalManifoldPoint), box2d_to_slot_b2LocalManifoldPoint) == FAILURE) {
+		zval_ptr_dtor(out);
+		return FAILURE;
+	}
+	box2d_put_i32(object, ZEND_STRL("pointCount"), (int) in->pointCount);
+	return SUCCESS;
+}
+
+zend_result box2d_from_slot_b2LocalManifold(zval *zv, void *out, box2d_frame *frame)
+{
+	return box2d_b2LocalManifold_from_zval(zv, out, frame);
+}
+
+zend_result box2d_to_slot_b2LocalManifold(const void *in, zval *out)
+{
+	return box2d_b2LocalManifold_to_zval(in, out);
+}
+
+
 zend_result box2d_b2TreeStats_from_zval(zval *zv, b2TreeStats *out, box2d_frame *frame)
 {
 	(void) frame;
@@ -1106,10 +1278,10 @@ zend_result box2d_b2TreeStats_from_zval(zval *zv, b2TreeStats *out, box2d_frame 
 	memset(out, 0, sizeof(*out));
 	int nodeVisits_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("nodeVisits"), &nodeVisits_bits) == FAILURE) return FAILURE;
-	out->nodeVisits = nodeVisits_bits;
+	out->nodeVisits = (int) nodeVisits_bits;
 	int leafVisits_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("leafVisits"), &leafVisits_bits) == FAILURE) return FAILURE;
-	out->leafVisits = leafVisits_bits;
+	out->leafVisits = (int) leafVisits_bits;
 	return SUCCESS;
 }
 
@@ -1117,8 +1289,8 @@ zend_result box2d_b2TreeStats_to_zval(const b2TreeStats *in, zval *out)
 {
 	object_init_ex(out, box2d_ce_b2TreeStats);
 	zend_object *object = Z_OBJ_P(out);
-	box2d_put_i32(object, ZEND_STRL("nodeVisits"), in->nodeVisits);
-	box2d_put_i32(object, ZEND_STRL("leafVisits"), in->leafVisits);
+	box2d_put_i32(object, ZEND_STRL("nodeVisits"), (int) in->nodeVisits);
+	box2d_put_i32(object, ZEND_STRL("leafVisits"), (int) in->leafVisits);
 	return SUCCESS;
 }
 
@@ -1130,6 +1302,48 @@ zend_result box2d_from_slot_b2TreeStats(zval *zv, void *out, box2d_frame *frame)
 zend_result box2d_to_slot_b2TreeStats(const void *in, zval *out)
 {
 	return box2d_b2TreeStats_to_zval(in, out);
+}
+
+
+zend_result box2d_b2BoxCastInput_from_zval(zval *zv, b2BoxCastInput *out, box2d_frame *frame)
+{
+	(void) frame;
+	if (Z_TYPE_P(zv) != IS_OBJECT || Z_OBJCE_P(zv) != box2d_ce_b2BoxCastInput) {
+		zend_type_error("b2BoxCastInput expected, %s given", zend_zval_type_name(zv));
+		return FAILURE;
+	}
+	zend_object *object = Z_OBJ_P(zv);
+	memset(out, 0, sizeof(*out));
+	if (box2d_prop_struct(object, ZEND_STRL("box"), box2d_from_slot_b2AABB, &out->box, frame) == FAILURE) return FAILURE;
+	if (box2d_prop_struct(object, ZEND_STRL("translation"), box2d_from_slot_b2Vec2, &out->translation, frame) == FAILURE) return FAILURE;
+	if (box2d_prop_f32(object, ZEND_STRL("maxFraction"), &out->maxFraction) == FAILURE) return FAILURE;
+	return SUCCESS;
+}
+
+zend_result box2d_b2BoxCastInput_to_zval(const b2BoxCastInput *in, zval *out)
+{
+	object_init_ex(out, box2d_ce_b2BoxCastInput);
+	zend_object *object = Z_OBJ_P(out);
+	if (box2d_put_struct(object, ZEND_STRL("box"), box2d_to_slot_b2AABB, &in->box) == FAILURE) {
+		zval_ptr_dtor(out);
+		return FAILURE;
+	}
+	if (box2d_put_struct(object, ZEND_STRL("translation"), box2d_to_slot_b2Vec2, &in->translation) == FAILURE) {
+		zval_ptr_dtor(out);
+		return FAILURE;
+	}
+	box2d_put_f32(object, ZEND_STRL("maxFraction"), in->maxFraction);
+	return SUCCESS;
+}
+
+zend_result box2d_from_slot_b2BoxCastInput(zval *zv, void *out, box2d_frame *frame)
+{
+	return box2d_b2BoxCastInput_from_zval(zv, out, frame);
+}
+
+zend_result box2d_to_slot_b2BoxCastInput(const void *in, zval *out)
+{
+	return box2d_b2BoxCastInput_to_zval(in, out);
 }
 
 
@@ -1225,10 +1439,10 @@ zend_result box2d_b2PlaneSolverResult_from_zval(zval *zv, b2PlaneSolverResult *o
 	}
 	zend_object *object = Z_OBJ_P(zv);
 	memset(out, 0, sizeof(*out));
-	if (box2d_prop_struct(object, ZEND_STRL("translation"), box2d_from_slot_b2Vec2, &out->translation, frame) == FAILURE) return FAILURE;
+	if (box2d_prop_struct(object, ZEND_STRL("delta"), box2d_from_slot_b2Vec2, &out->delta, frame) == FAILURE) return FAILURE;
 	int iterationCount_bits;
 	if (box2d_prop_i32(object, ZEND_STRL("iterationCount"), &iterationCount_bits) == FAILURE) return FAILURE;
-	out->iterationCount = iterationCount_bits;
+	out->iterationCount = (int) iterationCount_bits;
 	return SUCCESS;
 }
 
@@ -1236,11 +1450,11 @@ zend_result box2d_b2PlaneSolverResult_to_zval(const b2PlaneSolverResult *in, zva
 {
 	object_init_ex(out, box2d_ce_b2PlaneSolverResult);
 	zend_object *object = Z_OBJ_P(out);
-	if (box2d_put_struct(object, ZEND_STRL("translation"), box2d_to_slot_b2Vec2, &in->translation) == FAILURE) {
+	if (box2d_put_struct(object, ZEND_STRL("delta"), box2d_to_slot_b2Vec2, &in->delta) == FAILURE) {
 		zval_ptr_dtor(out);
 		return FAILURE;
 	}
-	box2d_put_i32(object, ZEND_STRL("iterationCount"), in->iterationCount);
+	box2d_put_i32(object, ZEND_STRL("iterationCount"), (int) in->iterationCount);
 	return SUCCESS;
 }
 

@@ -1,6 +1,5 @@
 #include "convert.h"
 #include "classes.h"
-
 #include "../stubs/math_functions_arginfo.h"
 
 zend_class_entry *box2d_ce_b2Vec2;
@@ -36,6 +35,7 @@ ZEND_METHOD(b2Vec2, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2CosSin, __construct)
 {
 	double cosine = 0.0;
@@ -61,6 +61,7 @@ ZEND_METHOD(b2CosSin, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2Rot, __construct)
 {
 	double c = 0.0;
@@ -85,6 +86,7 @@ ZEND_METHOD(b2Rot, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2Transform, __construct)
 {
@@ -129,6 +131,7 @@ ZEND_METHOD(b2Transform, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2Mat22, __construct)
 {
 	zval *cx = NULL;
@@ -171,6 +174,7 @@ ZEND_METHOD(b2Mat22, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2AABB, __construct)
 {
@@ -215,6 +219,7 @@ ZEND_METHOD(b2AABB, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2Plane, __construct)
 {
 	zval *normal = NULL;
@@ -249,8 +254,10 @@ ZEND_METHOD(b2Plane, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 void box2d_register_math(int module_number)
 {
+	(void) module_number;
 	box2d_ce_b2Vec2 = register_class_b2Vec2();
 	box2d_class_is_value(box2d_ce_b2Vec2);
 	box2d_ce_b2CosSin = register_class_b2CosSin();
@@ -267,4 +274,5 @@ void box2d_register_math(int module_number)
 	box2d_class_is_value(box2d_ce_b2Plane);
 	register_math_functions_symbols(module_number);
 	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+
 }

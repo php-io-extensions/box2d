@@ -42,11 +42,11 @@ function geoChain(): b2ChainSegment
     );
 }
 
-function expectManifoldPoint(b2Manifold $manifold): void
+function expectManifoldPoint(b2LocalManifold $manifold): void
 {
     expect($manifold->pointCount)->toBeGreaterThan(0)
         ->and($manifold->points)->toHaveCount($manifold->pointCount)
-        ->and($manifold->points[0])->toBeInstanceOf(b2ManifoldPoint::class);
+        ->and($manifold->points[0])->toBeInstanceOf(b2LocalManifoldPoint::class);
 }
 
 it('binds every collision.h function', function (): void {
@@ -54,22 +54,23 @@ it('binds every collision.h function', function (): void {
         'b2IsValidRay', 'b2MakePolygon', 'b2MakeOffsetPolygon', 'b2MakeOffsetRoundedPolygon',
         'b2MakeSquare', 'b2MakeBox', 'b2MakeRoundedBox', 'b2MakeOffsetBox', 'b2MakeOffsetRoundedBox',
         'b2TransformPolygon', 'b2ComputeCircleMass', 'b2ComputeCapsuleMass', 'b2ComputePolygonMass',
-        'b2ComputeCircleAABB', 'b2ComputeCapsuleAABB', 'b2ComputePolygonAABB', 'b2ComputeSegmentAABB',
-        'b2PointInCircle', 'b2PointInCapsule', 'b2PointInPolygon', 'b2RayCastCircle', 'b2RayCastCapsule',
-        'b2RayCastSegment', 'b2RayCastPolygon', 'b2ShapeCastCircle', 'b2ShapeCastCapsule',
-        'b2ShapeCastSegment', 'b2ShapeCastPolygon', 'b2ComputeHull', 'b2ValidateHull', 'b2SegmentDistance',
-        'b2ShapeDistance', 'b2ShapeCast', 'b2MakeProxy', 'b2MakeOffsetProxy', 'b2GetSweepTransform',
-        'b2TimeOfImpact', 'b2CollideCircles', 'b2CollideCapsuleAndCircle', 'b2CollideSegmentAndCircle',
-        'b2CollidePolygonAndCircle', 'b2CollideCapsules', 'b2CollideSegmentAndCapsule',
-        'b2CollidePolygonAndCapsule', 'b2CollidePolygons', 'b2CollideSegmentAndPolygon',
-        'b2CollideChainSegmentAndCircle', 'b2CollideChainSegmentAndCapsule', 'b2CollideChainSegmentAndPolygon',
-        'b2DynamicTree_Create', 'b2DynamicTree_Destroy', 'b2DynamicTree_CreateProxy', 'b2DynamicTree_DestroyProxy',
-        'b2DynamicTree_MoveProxy', 'b2DynamicTree_EnlargeProxy', 'b2DynamicTree_SetCategoryBits',
-        'b2DynamicTree_GetCategoryBits', 'b2DynamicTree_Query', 'b2DynamicTree_RayCast', 'b2DynamicTree_ShapeCast',
-        'b2DynamicTree_GetHeight', 'b2DynamicTree_GetAreaRatio', 'b2DynamicTree_GetRootBounds',
-        'b2DynamicTree_GetProxyCount', 'b2DynamicTree_Rebuild', 'b2DynamicTree_GetByteCount',
-        'b2DynamicTree_GetUserData', 'b2DynamicTree_GetAABB', 'b2DynamicTree_Validate',
-        'b2DynamicTree_ValidateNoEnlarged', 'b2SolvePlanes', 'b2ClipVector',
+        'b2ComputeCircleBounds', 'b2ComputeCapsuleBounds', 'b2ComputePolygonBounds', 'b2ComputeSegmentBounds',
+        'b2PointInCircle', 'b2PointInCapsule', 'b2PointInPolygon', 'b2CastRayCircle', 'b2CastRayCapsule',
+        'b2CastRaySegment', 'b2CastRayPolygon', 'b2CastShapeCircle', 'b2CastShapeCapsule',
+        'b2CastShapeSegment', 'b2CastShapePolygon', 'b2ComputeHull', 'b2ValidateHull', 'b2ComputeChains',
+        'b2FreeChains', 'b2ComputeSegmentDistance', 'b2ComputeShapeDistance', 'b2CastShape', 'b2MakeProxy',
+        'b2MakeOffsetProxy', 'b2GetSweepTransform', 'b2ComputeTimeOfImpact', 'b2CollideCircles',
+        'b2CollideCapsuleAndCircle', 'b2CollideSegmentAndCircle', 'b2CollidePolygonAndCircle',
+        'b2CollideCapsules', 'b2CollideSegmentAndCapsule', 'b2CollidePolygonAndCapsule',
+        'b2CollidePolygons', 'b2CollideSegmentAndPolygon', 'b2CollideChainSegmentAndCircle',
+        'b2CollideChainSegmentAndCapsule', 'b2CollideChainSegmentAndPolygon',
+        'b2CreateDynamicTree', 'b2DestroyDynamicTree', 'b2CreateTreeProxy', 'b2DestroyTreeProxy',
+        'b2DynamicTree_MoveProxy', 'b2DynamicTree_SetCategoryBits', 'b2DynamicTree_GetCategoryBits',
+        'b2DynamicTree_OverlapAABB', 'b2DynamicTree_OverlapAABBAll', 'b2DynamicTree_CastRay',
+        'b2DynamicTree_CastBox', 'b2DynamicTree_GetHeight', 'b2DynamicTree_GetAreaRatio',
+        'b2DynamicTree_GetRootBounds', 'b2DynamicTree_GetProxyCount', 'b2DynamicTree_GetByteCount',
+        'b2DynamicTree_GetUserData', 'b2DynamicTree_GetProxyBounds', 'b2DynamicTree_Validate',
+        'b2SolvePlanes', 'b2ClipVector',
     ];
 
     $loaded = get_extension_funcs('box2d');
@@ -152,22 +153,22 @@ it('measures a unit box and a unit circle', function (): void {
         ->and($capsuleMass->center->x)->toBe(0.0)
         ->and($capsuleMass->center->y)->toBe(0.0);
 
-    $boxAabb = b2ComputePolygonAABB($box, geoIdentity());
+    $boxAabb = b2ComputePolygonBounds($box, geoIdentity());
     expect($boxAabb->lowerBound->x)->toBe(-0.5)
         ->and($boxAabb->lowerBound->y)->toBe(-0.5)
         ->and($boxAabb->upperBound->x)->toBe(0.5)
         ->and($boxAabb->upperBound->y)->toBe(0.5);
 
-    $circleAabb = b2ComputeCircleAABB($circle, geoIdentity());
+    $circleAabb = b2ComputeCircleBounds($circle, geoIdentity());
     expect($circleAabb->lowerBound->x)->toBe(-1.0)
         ->and($circleAabb->upperBound->x)->toBe(1.0);
 
-    $capsuleAabb = b2ComputeCapsuleAABB($capsule, geoIdentity());
+    $capsuleAabb = b2ComputeCapsuleBounds($capsule, geoIdentity());
     expect($capsuleAabb->lowerBound->y)->toBe(-1.0)
         ->and($capsuleAabb->upperBound->y)->toBe(1.0);
 
     $segment = new b2Segment(geoVec(0.0, 0.0), geoVec(1.0, 0.0));
-    $segmentAabb = b2ComputeSegmentAABB($segment, geoIdentity());
+    $segmentAabb = b2ComputeSegmentBounds($segment, geoIdentity());
     expect($segmentAabb->lowerBound->x)->toBe(0.0)
         ->and($segmentAabb->upperBound->x)->toBe(1.0);
 });
@@ -178,37 +179,37 @@ it('tests points, rays, and shape casts', function (): void {
     $box = geoBox();
     $segment = new b2Segment(geoVec(0.0, 0.0), geoVec(1.0, 0.0));
 
-    expect(b2PointInCircle(geoVec(0.0, 0.0), $circle))->toBeTrue()
-        ->and(b2PointInCircle(geoVec(2.0, 0.0), $circle))->toBeFalse()
-        ->and(b2PointInCapsule(geoVec(0.0, 0.0), $capsule))->toBeTrue()
-        ->and(b2PointInCapsule(geoVec(2.0, 0.0), $capsule))->toBeFalse()
-        ->and(b2PointInPolygon(geoVec(0.0, 0.0), $box))->toBeTrue()
-        ->and(b2PointInPolygon(geoVec(2.0, 0.0), $box))->toBeFalse();
+    expect(b2PointInCircle($circle, geoVec(0.0, 0.0)))->toBeTrue()
+        ->and(b2PointInCircle($circle, geoVec(2.0, 0.0)))->toBeFalse()
+        ->and(b2PointInCapsule($capsule, geoVec(0.0, 0.0)))->toBeTrue()
+        ->and(b2PointInCapsule($capsule, geoVec(2.0, 0.0)))->toBeFalse()
+        ->and(b2PointInPolygon($box, geoVec(0.0, 0.0)))->toBeTrue()
+        ->and(b2PointInPolygon($box, geoVec(2.0, 0.0)))->toBeFalse();
 
     $ray = geoRay(-2.0, 0.0, 4.0, 0.0);
     expect(b2IsValidRay($ray))->toBeTrue();
 
-    $circleHit = b2RayCastCircle($ray, $circle);
+    $circleHit = b2CastRayCircle($circle, $ray);
     expect($circleHit->hit)->toBeTrue()
         ->and($circleHit->fraction)->toBe(0.25)
         ->and($circleHit->point->x)->toBe(-1.0)
         ->and($circleHit->point->y)->toBe(0.0);
 
     $crossing = geoRay(0.5, -1.0, 0.0, 2.0);
-    expect(b2RayCastCapsule($ray, $capsule)->hit)->toBeTrue()
-        ->and(b2RayCastPolygon($ray, $box)->hit)->toBeTrue()
-        ->and(b2RayCastSegment($crossing, $segment, false)->hit)->toBeTrue();
+    expect(b2CastRayCapsule($capsule, $ray)->hit)->toBeTrue()
+        ->and(b2CastRayPolygon($box, $ray)->hit)->toBeTrue()
+        ->and(b2CastRaySegment($segment, $crossing, false)->hit)->toBeTrue();
 
     $cast = new b2ShapeCastInput(b2MakeProxy([geoVec(-2.0, 0.0)], 1, 0.0), geoVec(4.0, 0.0), 1.0, false);
     $segmentCast = new b2ShapeCastInput(b2MakeProxy([geoVec(0.5, -1.0)], 1, 0.0), geoVec(0.0, 2.0), 1.0, false);
-    expect(b2ShapeCastCircle($cast, $circle)->hit)->toBeTrue()
-        ->and(b2ShapeCastCapsule($cast, $capsule)->hit)->toBeTrue()
-        ->and(b2ShapeCastPolygon($cast, $box)->hit)->toBeTrue()
-        ->and(b2ShapeCastSegment($segmentCast, $segment)->hit)->toBeTrue();
+    expect(b2CastShapeCircle($circle, $cast)->hit)->toBeTrue()
+        ->and(b2CastShapeCapsule($capsule, $cast)->hit)->toBeTrue()
+        ->and(b2CastShapePolygon($box, $cast)->hit)->toBeTrue()
+        ->and(b2CastShapeSegment($segment, $segmentCast)->hit)->toBeTrue();
 });
 
 it('reuses a distance cache and reports time of impact', function (): void {
-    $gap = b2SegmentDistance(geoVec(0.0, 0.0), geoVec(1.0, 0.0), geoVec(0.0, 1.0), geoVec(1.0, 1.0));
+    $gap = b2ComputeSegmentDistance(geoVec(0.0, 0.0), geoVec(1.0, 0.0), geoVec(0.0, 1.0), geoVec(1.0, 1.0));
     expect($gap->distanceSquared)->toBe(1.0)
         ->and($gap->closest1->y)->toBe(0.0)
         ->and($gap->closest2->y)->toBe(1.0);
@@ -219,11 +220,11 @@ it('reuses a distance cache and reports time of impact', function (): void {
         ->and($proxyB->count)->toBe(1)
         ->and($proxyB->radius)->toBe(1.0);
 
-    $input = new b2DistanceInput($proxyA, $proxyB, geoIdentity(), geoIdentity(), true);
+    $input = new b2DistanceInput($proxyA, $proxyB, geoIdentity(), true);
     $cache = b2_emptySimplexCache();
     $cacheId = spl_object_id($cache);
     $simplexes = null;
-    $first = b2ShapeDistance($input, $cache, $simplexes, 8);
+    $first = b2ComputeShapeDistance($input, $cache, $simplexes, 8);
 
     expect(spl_object_id($cache))->toBe($cacheId)
         ->and($cache->count)->toBeGreaterThan(0)
@@ -232,27 +233,26 @@ it('reuses a distance cache and reports time of impact', function (): void {
         ->and($simplexes)->toHaveCount($first->simplexCount)
         ->and($first->simplexCount)->toBeGreaterThan(0);
 
-    $second = b2ShapeDistance($input, $cache, $simplexes, 8);
+    $second = b2ComputeShapeDistance($input, $cache, $simplexes, 8);
     expect($second->distance)->toEqualWithDelta($first->distance, 1.0e-6);
 
     $none = null;
-    $skipped = b2ShapeDistance($input, $cache, $none, 0);
+    $skipped = b2ComputeShapeDistance($input, $cache, $none, 0);
     expect($skipped->distance)->toEqualWithDelta(1.0, 1.0e-5)
         ->and($none)->toBeArray()
         ->and($none)->toHaveCount(0);
 
-    expect(fn () => b2ShapeDistance($input, $cache, $none, -1))->toThrow(ValueError::class);
+    expect(fn () => b2ComputeShapeDistance($input, $cache, $none, -1))->toThrow(ValueError::class);
 
     $pair = new b2ShapeCastPairInput(
         $proxyA,
         b2MakeProxy([geoVec(0.0, 0.0)], 1, 1.0),
-        geoIdentity(),
         new b2Transform(geoVec(3.0, 0.0), b2Rot_identity()),
         geoVec(-3.0, 0.0),
         1.0,
         false,
     );
-    $cast = b2ShapeCast($pair);
+    $cast = b2CastShape($pair);
     expect($cast->hit)->toBeTrue()
         ->and($cast->fraction)->toBeGreaterThan(0.0)
         ->and($cast->fraction)->toBeLessThan(1.0);
@@ -262,7 +262,7 @@ it('reuses a distance cache and reports time of impact', function (): void {
     expect(b2GetSweepTransform($sweepB, 0.0)->p->x)->toBe(3.0)
         ->and(b2GetSweepTransform($sweepB, 1.0)->p->x)->toBe(0.0);
 
-    $toi = b2TimeOfImpact(new b2TOIInput($proxyA, b2MakeProxy([geoVec(0.0, 0.0)], 1, 1.0), $sweepA, $sweepB, 1.0));
+    $toi = b2ComputeTimeOfImpact(new b2TOIInput($proxyA, b2MakeProxy([geoVec(0.0, 0.0)], 1, 1.0), $sweepA, $sweepB, 1.0));
     expect($toi->state)->toBe(b2_toiStateHit)
         ->and($toi->fraction)->toEqualWithDelta(1.0 / 3.0, 0.02);
 });
@@ -274,31 +274,30 @@ it('reports a point for every collide pair that overlaps', function (): void {
     $box = geoBox();
     $segment = new b2Segment(geoVec(-0.5, 0.0), geoVec(0.5, 0.0));
     $chain = geoChain();
-    $below = geoIdentity();
     $belowCircle = geoCircle(0.5, -0.4, 0.5);
     $belowCapsule = new b2Capsule(geoVec(0.5, -0.6), geoVec(0.5, -0.2), 0.3);
     $belowBox = b2TransformPolygon(new b2Transform(geoVec(0.5, -0.51), b2Rot_identity()), geoBox());
 
-    expectManifoldPoint(b2CollideCircles($circle, $xf, $circle, $xf));
-    expectManifoldPoint(b2CollideCapsuleAndCircle($capsule, $xf, $circle, $xf));
-    expectManifoldPoint(b2CollideSegmentAndCircle($segment, $xf, $circle, $xf));
-    expectManifoldPoint(b2CollidePolygonAndCircle($box, $xf, $circle, $xf));
-    expectManifoldPoint(b2CollideCapsules($capsule, $xf, $capsule, $xf));
-    expectManifoldPoint(b2CollideSegmentAndCapsule($segment, $xf, $capsule, $xf));
-    expectManifoldPoint(b2CollidePolygonAndCapsule($box, $xf, $capsule, $xf));
-    expectManifoldPoint(b2CollidePolygons($box, $xf, $box, $xf));
-    expectManifoldPoint(b2CollideSegmentAndPolygon($segment, $xf, $box, $xf));
-    expectManifoldPoint(b2CollideChainSegmentAndCircle($chain, $xf, $belowCircle, $below));
+    expectManifoldPoint(b2CollideCircles($circle, $circle, $xf));
+    expectManifoldPoint(b2CollideCapsuleAndCircle($capsule, $circle, $xf));
+    expectManifoldPoint(b2CollideSegmentAndCircle($segment, $circle, $xf));
+    expectManifoldPoint(b2CollidePolygonAndCircle($box, $circle, $xf));
+    expectManifoldPoint(b2CollideCapsules($capsule, $capsule, $xf));
+    expectManifoldPoint(b2CollideSegmentAndCapsule($segment, $capsule, $xf));
+    expectManifoldPoint(b2CollidePolygonAndCapsule($box, $capsule, $xf));
+    expectManifoldPoint(b2CollidePolygons($box, $box, $xf));
+    expectManifoldPoint(b2CollideSegmentAndPolygon($segment, $box, $xf));
+    expectManifoldPoint(b2CollideChainSegmentAndCircle($chain, $belowCircle, $xf));
 
     $cache = new b2SimplexCache();
     $cacheId = spl_object_id($cache);
-    expectManifoldPoint(b2CollideChainSegmentAndCapsule($chain, $xf, $belowCapsule, $below, $cache));
+    expectManifoldPoint(b2CollideChainSegmentAndCapsule($chain, $belowCapsule, $xf, $cache));
     expect(spl_object_id($cache))->toBe($cacheId)
         ->and($cache->count)->toBeGreaterThan(0);
 
     $polygonCache = new b2SimplexCache();
     $polygonCacheId = spl_object_id($polygonCache);
-    expectManifoldPoint(b2CollideChainSegmentAndPolygon($chain, $xf, $belowBox, $below, $polygonCache));
+    expectManifoldPoint(b2CollideChainSegmentAndPolygon($chain, $belowBox, $xf, $polygonCache));
     expect(spl_object_id($polygonCache))->toBe($polygonCacheId)
         ->and($polygonCache->count)->toBeGreaterThan(0);
 });
@@ -307,13 +306,14 @@ it('writes each plane push back onto the same object', function (): void {
     $plane = new b2CollisionPlane(new b2Plane(geoVec(0.0, 1.0), 0.0), 10.0, 0.0, true);
     $planeId = spl_object_id($plane);
 
-    expect(fn () => b2SolvePlanes(geoVec(0.0, -1.0), [$plane], 2))->toThrow(ValueError::class);
+    $planes = [$plane];
+    expect(fn () => b2SolvePlanes(geoVec(0.0, -1.0), $planes, 2))->toThrow(ValueError::class);
     expect($plane->push)->toBe(0.0);
 
-    $solved = b2SolvePlanes(geoVec(0.0, -1.0), [$plane], 1);
+    $solved = b2SolvePlanes(geoVec(0.0, -1.0), $planes, 1);
     expect(spl_object_id($plane))->toBe($planeId)
         ->and($plane->push)->toBeGreaterThan(0.0)
-        ->and($solved->translation->y)->toBeGreaterThan(-1.0)
+        ->and($solved->delta->y)->toBeGreaterThan(-1.0)
         ->and($solved->iterationCount)->toBeGreaterThan(0);
 
     $clipped = b2ClipVector(geoVec(1.0, -1.0), [$plane], 1);

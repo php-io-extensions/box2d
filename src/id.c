@@ -1,5 +1,5 @@
 #include "classes.h"
-#include "convert.h"
+#include "bind.h"
 
 #include <stdint.h>
 
@@ -353,6 +353,73 @@ ZEND_FUNCTION(b2_nullJointId)
 
 	b2JointId id = b2_nullJointId;
 	if (box2d_b2JointId_to_zval(&id, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+ZEND_FUNCTION(b2_nullContactId)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	b2ContactId id = b2_nullContactId;
+	if (box2d_b2ContactId_to_zval(&id, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+ZEND_FUNCTION(b2StoreContactId)
+{
+	zval *id_zv;
+	zval *values_zv;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(id_zv, box2d_ce_b2ContactId)
+		Z_PARAM_ZVAL(values_zv)
+	ZEND_PARSE_PARAMETERS_END();
+
+	b2ContactId id;
+	if (box2d_bind_read(id_zv, &id, box2d_from_slot_b2ContactId) == FAILURE) {
+		RETURN_THROWS();
+	}
+	uint32_t values[3];
+	b2StoreContactId(id, values);
+	box2d_assert_check();
+	if (EG(exception)) {
+		RETURN_THROWS();
+	}
+	zval list;
+	array_init_size(&list, 3);
+	add_next_index_long(&list, (zend_long) values[0]);
+	add_next_index_long(&list, (zend_long) values[1]);
+	add_next_index_long(&list, (zend_long) values[2]);
+	ZVAL_DEREF(values_zv);
+	zval_ptr_dtor(values_zv);
+	ZVAL_COPY_VALUE(values_zv, &list);
+}
+
+ZEND_FUNCTION(b2LoadContactId)
+{
+	HashTable *values;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ARRAY_HT(values)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (zend_hash_num_elements(values) < 3) {
+		zend_value_error("b2LoadContactId values must have 3 entries");
+		RETURN_THROWS();
+	}
+	uint32_t bits[3];
+	for (int i = 0; i < 3; i++) {
+		zval *item = zend_hash_index_find(values, (zend_ulong) i);
+		if (item == NULL) {
+			zend_value_error("b2LoadContactId values must have 3 entries");
+			RETURN_THROWS();
+		}
+		bits[i] = (uint32_t) zval_get_long(item);
+	}
+	b2ContactId id = b2LoadContactId(bits);
+	if (box2d_b2ContactId_to_zval(&id, return_value) == FAILURE) {
 		RETURN_THROWS();
 	}
 }

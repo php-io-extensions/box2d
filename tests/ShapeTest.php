@@ -68,7 +68,7 @@ it('calls every shape function and returns the ids that were created', function 
     b2Shape_SetDensity($circle, 3.0, true);
     b2Shape_SetFriction($circle, 0.25);
     b2Shape_SetRestitution($circle, 0.5);
-    b2Shape_SetMaterial($circle, 7);
+    b2Shape_SetUserMaterial($circle, 7);
     $surface = b2DefaultSurfaceMaterial();
     $surface->friction = 0.25;
     $surface->restitution = 0.5;
@@ -90,7 +90,7 @@ it('calls every shape function and returns the ids that were created', function 
         ->and(b2Shape_GetDensity($circle))->toBe(3.0)
         ->and(b2Shape_GetFriction($circle))->toBe(0.25)
         ->and(b2Shape_GetRestitution($circle))->toBe(0.5)
-        ->and(b2Shape_GetMaterial($circle))->toBe(7)
+        ->and(b2Shape_GetUserMaterial($circle))->toBe(7)
         ->and($storedSurface->userMaterialId)->toBe(7)
         ->and($storedFilter->categoryBits)->toBe(2)
         ->and($storedFilter->maskBits)->toBe(4)
@@ -102,7 +102,7 @@ it('calls every shape function and returns the ids that were created', function 
         ->and(b2Shape_TestPoint($circle, new b2Vec2(0.0, 0.0)))->toBeTrue()
         ->and(b2Shape_TestPoint($circle, new b2Vec2(5.0, 0.0)))->toBeFalse();
 
-    $cast = b2Shape_RayCast($circle, new b2RayCastInput(new b2Vec2(-2.0, 0.0), new b2Vec2(4.0, 0.0), 1.0));
+    $cast = b2Shape_CastRay($circle, new b2Vec2(-2.0, 0.0), new b2Vec2(4.0, 0.0));
     expect($cast->hit)->toBeTrue();
 
     b2Shape_SetCircle($circle, new b2Circle(new b2Vec2(0.25, 0.0), 0.5));
@@ -115,15 +115,15 @@ it('calls every shape function and returns the ids that were created', function 
     expect(b2Shape_GetPolygon($polygon)->count)->toBe(4);
 
     $closest = b2Shape_GetClosestPoint($circle, new b2Vec2(3.0, 0.0));
-    $bounds = b2Shape_GetAABB($circle);
-    $mass = b2Shape_GetMassData($circle);
+    $bounds = b2Shape_GetBounds($circle);
+    $mass = b2Shape_ComputeMassData($circle);
     expect($closest->x)->toBeGreaterThan(0.0)
         ->and($bounds->upperBound->x)->toBeGreaterThan($bounds->lowerBound->x)
         ->and($mass->mass)->toBeGreaterThan(0.0);
 
     $chainDefinition = b2DefaultChainDef();
     $chainDefinition->points = [new b2Vec2(0.0, 0.0), new b2Vec2(1.0, 0.0), new b2Vec2(1.0, 1.0), new b2Vec2(0.0, 1.0)];
-    $chainDefinition->count = 4;
+    $chainDefinition->pointCount = 4;
     $chainDefinition->isLoop = true;
     $chain = b2CreateChain($body, $chainDefinition);
     $segments = null;
@@ -147,7 +147,7 @@ it('calls every shape function and returns the ids that were created', function 
     b2World_Step($world, 1.0 / 60.0, 4);
 
     $overlaps = null;
-    $overlapCount = b2Shape_GetSensorOverlaps($sensor, $overlaps, b2Shape_GetSensorCapacity($sensor));
+    $overlapCount = b2Shape_GetSensorData($sensor, $overlaps, b2Shape_GetSensorCapacity($sensor));
     expect($overlapCount)->toBe(1)
         ->and(B2_ID_EQUALS($overlaps[0], $visitorShape))->toBeTrue();
 

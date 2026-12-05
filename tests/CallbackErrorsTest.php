@@ -8,6 +8,7 @@ function box2d_callback_contact_world(): array
     $ground = b2CreateBody($world, b2DefaultBodyDef());
     $groundShape = b2DefaultShapeDef();
     $groundShape->enablePreSolveEvents = true;
+    $groundShape->enableCustomFiltering = true;
     b2CreatePolygonShape($ground, $groundShape, b2MakeBox(8.0, 0.5));
 
     $bodies = [];
@@ -19,6 +20,7 @@ function box2d_callback_contact_world(): array
         $body = b2CreateBody($world, $definition);
         $shape = b2DefaultShapeDef();
         $shape->enablePreSolveEvents = true;
+        $shape->enableCustomFiltering = true;
         b2CreatePolygonShape($body, $shape, b2MakeBox(0.4, 0.4));
         $bodies[] = $body;
     }
@@ -73,10 +75,10 @@ it('stops custom filter callbacks after an exception and allows the rest of the 
 it('stops pre-solve callbacks after an exception', function (): void {
     [$world] = box2d_callback_contact_world();
     $calls = 0;
-    b2World_SetPreSolveCallback($world, function () use (&$calls): bool {
+    b2World_SetPreSolveCallback($world, function () use (&$calls): void {
         $calls++;
         throw new RuntimeException('pre-solve broke');
-    }, null);
+    }, null, null);
 
     expect(fn () => b2World_Step($world, 1.0 / 60.0, 4))->toThrow(RuntimeException::class, 'pre-solve broke');
     expect($calls)->toBe(1);
@@ -119,6 +121,7 @@ it('terminates an overlap query when the callback throws', function (): void {
 
     expect(fn () => b2World_OverlapAABB(
         $world,
+        new b2Vec2(0.0, 0.0),
         new b2AABB(new b2Vec2(-2.0, -2.0), new b2Vec2(6.0, 2.0)),
         b2DefaultQueryFilter(),
         $overlap,

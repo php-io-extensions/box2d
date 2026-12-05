@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 it('calls every chain function', function (): void {
     $definition = b2DefaultChainDef();
-    expect($definition->count)->toBe(0)
+    expect($definition->pointCount)->toBe(0)
         ->and($definition->materialCount)->toBe(1)
         ->and($definition->isLoop)->toBeFalse()
         ->and($definition->enableSensorEvents)->toBeFalse()
@@ -21,23 +21,27 @@ it('calls every chain function', function (): void {
         new b2Vec2(2.0, 1.0),
         new b2Vec2(0.0, 1.0),
     ];
-    $definition->count = 4;
+    $definition->pointCount = 4;
     $definition->isLoop = true;
     $chain = b2CreateChain($body, $definition);
 
-    b2Chain_SetFriction($chain, 0.25);
-    b2Chain_SetRestitution($chain, 0.5);
-    b2Chain_SetMaterial($chain, 3);
+    $material = b2DefaultSurfaceMaterial();
+    $material->friction = 0.25;
+    $material->restitution = 0.5;
+    $material->userMaterialId = 3;
+    b2Chain_SetAllSurfaceMaterials($chain, $material);
+    b2Chain_SetSurfaceMaterial($chain, $material, 0);
 
     $segments = null;
     $count = b2Chain_GetSegments($chain, $segments, b2Chain_GetSegmentCount($chain));
+    $stored = b2Chain_GetSurfaceMaterial($chain, 0);
 
     expect(b2Chain_IsValid($chain))->toBeTrue()
         ->and(b2Chain_GetWorld($chain)->index1)->toBe($world->index1)
         ->and(b2Chain_GetWorld($chain)->generation)->toBe($world->generation)
-        ->and(b2Chain_GetFriction($chain))->toBe(0.25)
-        ->and(b2Chain_GetRestitution($chain))->toBe(0.5)
-        ->and(b2Chain_GetMaterial($chain))->toBe(3)
+        ->and($stored->friction)->toBe(0.25)
+        ->and($stored->restitution)->toBe(0.5)
+        ->and($stored->userMaterialId)->toBe(3)
         ->and($count)->toBe(4)
         ->and($segments)->toHaveCount(4)
         ->and(b2Shape_GetType($segments[0]))->toBe(b2_chainSegmentShape);

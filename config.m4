@@ -1,6 +1,6 @@
 PHP_ARG_ENABLE([box2d],
   [whether to enable box2d support],
-  [AS_HELP_STRING([--enable-box2d], [Enable the Box2D 3.1.1 bindings])],
+  [AS_HELP_STRING([--enable-box2d], [Enable the Box2D nightly bindings])],
   [no])
 
 if test "$PHP_BOX2D" != "no"; then
@@ -8,7 +8,9 @@ if test "$PHP_BOX2D" != "no"; then
   box2d_sources=" \
     src/box2d.c \
     src/base.c \
+    src/gen_base.c \
     src/classes.c \
+    src/handles.c \
     src/convert_props.c \
     src/convert_math.c \
     src/convert_collision.c \
@@ -28,19 +30,22 @@ if test "$PHP_BOX2D" != "no"; then
     src/chain.c \
     src/joints.c \
     src/types_api.c \
+    src/gen_box2d.c \
     src/register_math.c \
     src/register_id.c \
     src/register_collision.c \
     src/register_types.c \
     lib/box2d/src/aabb.c \
     lib/box2d/src/arena_allocator.c \
-    lib/box2d/src/array.c \
     lib/box2d/src/bitset.c \
     lib/box2d/src/body.c \
     lib/box2d/src/broad_phase.c \
+    lib/box2d/src/chain_builder.c \
     lib/box2d/src/constraint_graph.c \
     lib/box2d/src/contact.c \
     lib/box2d/src/contact_solver.c \
+    lib/box2d/src/contact_solver_w4.c \
+    lib/box2d/src/contact_solver_w8.c \
     lib/box2d/src/core.c \
     lib/box2d/src/distance.c \
     lib/box2d/src/distance_joint.c \
@@ -52,21 +57,29 @@ if test "$PHP_BOX2D" != "no"; then
     lib/box2d/src/joint.c \
     lib/box2d/src/manifold.c \
     lib/box2d/src/math_functions.c \
+    lib/box2d/src/motion_lock_joint.c \
     lib/box2d/src/motor_joint.c \
-    lib/box2d/src/mouse_joint.c \
     lib/box2d/src/mover.c \
+    lib/box2d/src/mover_joint.c \
+    lib/box2d/src/physics_world.c \
+    lib/box2d/src/pogo_joint.c \
     lib/box2d/src/prismatic_joint.c \
+    lib/box2d/src/recording.c \
+    lib/box2d/src/replay.c \
     lib/box2d/src/revolute_joint.c \
+    lib/box2d/src/scheduler.c \
     lib/box2d/src/sensor.c \
     lib/box2d/src/shape.c \
+    lib/box2d/src/simd.c \
+    lib/box2d/src/snapshot.c \
     lib/box2d/src/solver.c \
     lib/box2d/src/solver_set.c \
     lib/box2d/src/table.c \
+    lib/box2d/src/task.c \
     lib/box2d/src/timer.c \
     lib/box2d/src/types.c \
     lib/box2d/src/weld_joint.c \
-    lib/box2d/src/wheel_joint.c \
-    lib/box2d/src/world.c"
+    lib/box2d/src/wheel_joint.c"
 
   PHP_NEW_EXTENSION([box2d],
     [$box2d_sources],

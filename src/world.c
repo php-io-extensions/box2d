@@ -235,7 +235,7 @@ ZEND_FUNCTION(b2World_Step)
 	}
 }
 
-static void box2d_set_material_callback(b2WorldId id, zval *callback, zval *slot, b2FrictionCallback *trampoline, bool restitution)
+static void box2d_set_material_callback(b2WorldId id, zval *callback, zval *slot, b2FrictionCallbackFcn *trampoline, bool restitution)
 {
 	box2d_world_ctx *ctx = box2d_world_lookup(id);
 	if (ctx == NULL) {
@@ -254,7 +254,7 @@ static void box2d_set_material_callback(b2WorldId id, zval *callback, zval *slot
 	} else {
 		box2d_assign_closure(slot, callback);
 		if (restitution) {
-			b2World_SetRestitutionCallback(id, (b2RestitutionCallback *) trampoline);
+			b2World_SetRestitutionCallback(id, (b2RestitutionCallbackFcn *) trampoline);
 		} else {
 			b2World_SetFrictionCallback(id, trampoline);
 		}
@@ -327,8 +327,238 @@ ZEND_FUNCTION(b2World_SetRestitutionCallback)
 		zend_throw_error(NULL, "world belongs to another thread");
 		RETURN_THROWS();
 	}
-	box2d_set_material_callback(id, callback, &ctx->restitution, (b2FrictionCallback *) box2d_restitution_trampoline, true);
+	box2d_set_material_callback(id, callback, &ctx->restitution, (b2FrictionCallbackFcn *) box2d_restitution_trampoline, true);
 	if (EG(exception)) {
+		RETURN_THROWS();
+	}
+}
+
+ZEND_FUNCTION(b2World_SetWorkerCount)
+{
+	zval *world_id;
+	zend_long count;
+	b2WorldId id;
+	int count_i;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+		Z_PARAM_LONG(count)
+	ZEND_PARSE_PARAMETERS_END();
+
+	box2d_guard_id(world_id, BOX2D_ID_WORLD, 0);
+	if (EG(exception) || box2d_bind_read(world_id, &id, box2d_from_slot_b2WorldId) == FAILURE) {
+		RETURN_THROWS();
+	}
+	box2d_guard_step(id, BOX2D_OP_NONE);
+	if (EG(exception) || box2d_bind_i32(count, &count_i, "count") == FAILURE) {
+		RETURN_THROWS();
+	}
+
+	box2d_world_ctx *ctx = box2d_world_lookup(id);
+	if (ctx != NULL && ctx->pool_started) {
+		box2d_pool_stop(ctx);
+	}
+	box2d_world_ctx *previous = box2d_world_push(id);
+	b2World_SetWorkerCount(id, count_i);
+	box2d_world_pop(previous);
+	if (ctx != NULL && count_i > 1) {
+		int pool = count_i > BOX2D_POOL_LIMIT ? BOX2D_POOL_LIMIT : count_i;
+		if (box2d_pool_start(ctx, pool) == FAILURE) {
+			zend_throw_error(NULL, "worker pool did not start");
+			RETURN_THROWS();
+		}
+	}
+	box2d_assert_check();
+}
+
+ZEND_FUNCTION(b2World_GetJointEvents)
+{
+	zval *world_id;
+	b2WorldId id;
+	b2JointEvents events;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+	ZEND_PARSE_PARAMETERS_END();
+
+	box2d_guard_id(world_id, BOX2D_ID_WORLD, 0);
+	if (EG(exception) || box2d_bind_read(world_id, &id, box2d_from_slot_b2WorldId) == FAILURE) {
+		RETURN_THROWS();
+	}
+	box2d_guard_step(id, BOX2D_OP_NONE);
+	if (EG(exception)) {
+		RETURN_THROWS();
+	}
+	box2d_world_ctx *previous = box2d_world_push(id);
+	events = b2World_GetJointEvents(id);
+	box2d_world_pop(previous);
+	box2d_assert_check();
+	if (EG(exception) || box2d_b2JointEvents_to_zval(&events, return_value) == FAILURE) {
+		RETURN_THROWS();
+	}
+}
+
+ZEND_FUNCTION(b2World_StartRecording)
+{
+	zval *world_id;
+	zval *recording_zv;
+	b2WorldId id;
+	b2Recording *recording;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+		Z_PARAM_OBJECT_OF_CLASS(recording_zv, box2d_ce_b2Recording)
+	ZEND_PARSE_PARAMETERS_END();
+
+	box2d_guard_id(world_id, BOX2D_ID_WORLD, 0);
+	if (EG(exception) || box2d_bind_read(world_id, &id, box2d_from_slot_b2WorldId) == FAILURE) {
+		RETURN_THROWS();
+	}
+	box2d_guard_step(id, BOX2D_OP_NONE);
+	if (EG(exception) || box2d_handle_live(Z_OBJ_P(recording_zv), (void **) &recording) == FAILURE) {
+		RETURN_THROWS();
+	}
+	box2d_world_ctx *previous = box2d_world_push(id);
+	b2World_StartRecording(id, recording);
+	box2d_world_pop(previous);
+	box2d_assert_check();
+}
+
+ZEND_FUNCTION(b2World_StopRecording)
+{
+	zval *world_id;
+	b2WorldId id;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+	ZEND_PARSE_PARAMETERS_END();
+
+	box2d_guard_id(world_id, BOX2D_ID_WORLD, 0);
+	if (EG(exception) || box2d_bind_read(world_id, &id, box2d_from_slot_b2WorldId) == FAILURE) {
+		RETURN_THROWS();
+	}
+	box2d_guard_step(id, BOX2D_OP_NONE);
+	if (EG(exception)) {
+		RETURN_THROWS();
+	}
+	box2d_world_ctx *previous = box2d_world_push(id);
+	b2World_StopRecording(id);
+	box2d_world_pop(previous);
+	box2d_assert_check();
+}
+
+ZEND_FUNCTION(b2World_GetSnapshot)
+{
+	zval *world_id;
+	zval *image_zv;
+	zend_long capacity;
+	b2WorldId id;
+	int capacity_i;
+	int needed;
+	uint8_t *buffer = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+		Z_PARAM_ZVAL(image_zv)
+		Z_PARAM_LONG(capacity)
+	ZEND_PARSE_PARAMETERS_END();
+
+	box2d_guard_id(world_id, BOX2D_ID_WORLD, 0);
+	if (EG(exception) || box2d_bind_read(world_id, &id, box2d_from_slot_b2WorldId) == FAILURE) {
+		RETURN_THROWS();
+	}
+	box2d_guard_step(id, BOX2D_OP_NONE);
+	if (EG(exception) || box2d_bind_i32(capacity, &capacity_i, "capacity") == FAILURE) {
+		RETURN_THROWS();
+	}
+	if (capacity_i > 0) {
+		buffer = safe_emalloc((size_t) capacity_i, 1, 0);
+	}
+	box2d_world_ctx *previous = box2d_world_push(id);
+	needed = b2World_GetSnapshot(id, buffer, capacity_i);
+	box2d_world_pop(previous);
+	if (EG(exception)) {
+		if (buffer != NULL) {
+			efree(buffer);
+		}
+		RETURN_THROWS();
+	}
+	ZVAL_DEREF(image_zv);
+	zval_ptr_dtor(image_zv);
+	if (buffer != NULL && needed > 0 && needed <= capacity_i) {
+		ZVAL_STRINGL(image_zv, (char *) buffer, needed);
+	} else {
+		ZVAL_NULL(image_zv);
+	}
+	if (buffer != NULL) {
+		efree(buffer);
+	}
+	RETURN_LONG(needed);
+}
+
+ZEND_FUNCTION(b2World_RestoreFromSnapshot)
+{
+	zval *world_id;
+	zend_string *image;
+	zend_long size;
+	b2WorldId id;
+	int size_i;
+	bool ok;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJECT_OF_CLASS(world_id, box2d_ce_b2WorldId)
+		Z_PARAM_STR(image)
+		Z_PARAM_LONG(size)
+	ZEND_PARSE_PARAMETERS_END();
+
+	box2d_guard_id(world_id, BOX2D_ID_WORLD, 0);
+	if (EG(exception) || box2d_bind_read(world_id, &id, box2d_from_slot_b2WorldId) == FAILURE) {
+		RETURN_THROWS();
+	}
+	box2d_guard_step(id, BOX2D_OP_NONE);
+	if (EG(exception) || box2d_bind_i32(size, &size_i, "size") == FAILURE) {
+		RETURN_THROWS();
+	}
+	if (size_i < 0 || (size_t) size_i > ZSTR_LEN(image)) {
+		zend_value_error("snapshot size is outside the image buffer");
+		RETURN_THROWS();
+	}
+	box2d_world_ctx *previous = box2d_world_push(id);
+	ok = b2World_RestoreFromSnapshot(id, (const uint8_t *) ZSTR_VAL(image), size_i);
+	box2d_world_pop(previous);
+	box2d_assert_check();
+	RETURN_BOOL(ok);
+}
+
+ZEND_FUNCTION(b2CreateWorldFromSnapshot)
+{
+	zend_string *image;
+	zend_long size;
+	zend_long workers;
+	int size_i;
+	int workers_i;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_STR(image)
+		Z_PARAM_LONG(size)
+		Z_PARAM_LONG(workers)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (box2d_bind_i32(size, &size_i, "size") == FAILURE || box2d_bind_i32(workers, &workers_i, "workerCount") == FAILURE) {
+		RETURN_THROWS();
+	}
+	if (size_i < 0 || (size_t) size_i > ZSTR_LEN(image)) {
+		zend_value_error("snapshot size is outside the image buffer");
+		RETURN_THROWS();
+	}
+
+	box2d_world_table_lock();
+	b2WorldId id = b2CreateWorldFromSnapshot((const uint8_t *) ZSTR_VAL(image), size_i, workers_i);
+	box2d_world_table_unlock();
+	if (b2World_IsValid(id)) {
+		box2d_world_track(id);
+	}
+	if (box2d_b2WorldId_to_zval(&id, return_value) == FAILURE) {
 		RETURN_THROWS();
 	}
 }

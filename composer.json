@@ -1,7 +1,7 @@
 {
     "name": "php-io-extensions/box2d",
     "type": "php-ext",
-    "description": "1:1 PHP bindings of Box2D 3.1.1, with the library compiled into the extension",
+    "description": "1:1 PHP bindings of Box2D (nightly / upstream main), with the library compiled into the extension",
     "keywords": [
         "box2d",
         "physics",
@@ -42,7 +42,7 @@
         "configure-options": [
             {
                 "name": "enable-box2d",
-                "description": "Enable the Box2D 3.1.1 bindings",
+                "description": "Enable the Box2D nightly bindings",
                 "needs-value": false
             }
         ]

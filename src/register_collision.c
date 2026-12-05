@@ -1,6 +1,5 @@
 #include "convert.h"
 #include "classes.h"
-
 #include "../stubs/collision_arginfo.h"
 
 zend_class_entry *box2d_ce_b2RayCastInput;
@@ -14,6 +13,8 @@ zend_class_entry *box2d_ce_b2Polygon;
 zend_class_entry *box2d_ce_b2Segment;
 zend_class_entry *box2d_ce_b2ChainSegment;
 zend_class_entry *box2d_ce_b2Hull;
+zend_class_entry *box2d_ce_b2ChainData;
+zend_class_entry *box2d_ce_b2ChainResult;
 zend_class_entry *box2d_ce_b2SegmentDistanceResult;
 zend_class_entry *box2d_ce_b2SimplexCache;
 zend_class_entry *box2d_ce_b2DistanceInput;
@@ -26,11 +27,14 @@ zend_class_entry *box2d_ce_b2TOIInput;
 zend_class_entry *box2d_ce_b2TOIOutput;
 zend_class_entry *box2d_ce_b2ManifoldPoint;
 zend_class_entry *box2d_ce_b2Manifold;
-zend_class_entry *box2d_ce_b2DynamicTree;
+zend_class_entry *box2d_ce_b2LocalManifoldPoint;
+zend_class_entry *box2d_ce_b2LocalManifold;
 zend_class_entry *box2d_ce_b2TreeStats;
+zend_class_entry *box2d_ce_b2BoxCastInput;
 zend_class_entry *box2d_ce_b2PlaneResult;
 zend_class_entry *box2d_ce_b2CollisionPlane;
 zend_class_entry *box2d_ce_b2PlaneSolverResult;
+zend_class_entry *box2d_ce_b2DynamicTree;
 
 ZEND_METHOD(b2RayCastInput, __construct)
 {
@@ -79,6 +83,7 @@ ZEND_METHOD(b2RayCastInput, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2ShapeProxy, __construct)
 {
 	zval *points = NULL;
@@ -93,10 +98,10 @@ ZEND_METHOD(b2ShapeProxy, __construct)
 	ZEND_PARSE_PARAMETERS_END();
 
 	if (points == NULL) {
-		zval empty_points;
-		array_init(&empty_points);
-		zend_update_property(box2d_ce_b2ShapeProxy, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), &empty_points);
-		zval_ptr_dtor(&empty_points);
+		zval list;
+		array_init(&list);
+		zend_update_property(box2d_ce_b2ShapeProxy, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), &list);
+		zval_ptr_dtor(&list);
 	} else {
 		zend_update_property(box2d_ce_b2ShapeProxy, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), points);
 	}
@@ -114,6 +119,7 @@ ZEND_METHOD(b2ShapeProxy, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2ShapeCastInput, __construct)
 {
@@ -165,6 +171,7 @@ ZEND_METHOD(b2ShapeCastInput, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2CastOutput, __construct)
 {
@@ -221,6 +228,7 @@ ZEND_METHOD(b2CastOutput, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2MassData, __construct)
 {
 	double mass = 0.0;
@@ -259,6 +267,7 @@ ZEND_METHOD(b2MassData, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2Circle, __construct)
 {
 	zval *center = NULL;
@@ -292,6 +301,7 @@ ZEND_METHOD(b2Circle, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2Capsule, __construct)
 {
@@ -340,6 +350,7 @@ ZEND_METHOD(b2Capsule, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2Polygon, __construct)
 {
 	zval *vertices = NULL;
@@ -358,19 +369,19 @@ ZEND_METHOD(b2Polygon, __construct)
 	ZEND_PARSE_PARAMETERS_END();
 
 	if (vertices == NULL) {
-		zval empty_vertices;
-		array_init(&empty_vertices);
-		zend_update_property(box2d_ce_b2Polygon, Z_OBJ_P(ZEND_THIS), ZEND_STRL("vertices"), &empty_vertices);
-		zval_ptr_dtor(&empty_vertices);
+		zval list;
+		array_init(&list);
+		zend_update_property(box2d_ce_b2Polygon, Z_OBJ_P(ZEND_THIS), ZEND_STRL("vertices"), &list);
+		zval_ptr_dtor(&list);
 	} else {
 		zend_update_property(box2d_ce_b2Polygon, Z_OBJ_P(ZEND_THIS), ZEND_STRL("vertices"), vertices);
 	}
 
 	if (normals == NULL) {
-		zval empty_normals;
-		array_init(&empty_normals);
-		zend_update_property(box2d_ce_b2Polygon, Z_OBJ_P(ZEND_THIS), ZEND_STRL("normals"), &empty_normals);
-		zval_ptr_dtor(&empty_normals);
+		zval list;
+		array_init(&list);
+		zend_update_property(box2d_ce_b2Polygon, Z_OBJ_P(ZEND_THIS), ZEND_STRL("normals"), &list);
+		zval_ptr_dtor(&list);
 	} else {
 		zend_update_property(box2d_ce_b2Polygon, Z_OBJ_P(ZEND_THIS), ZEND_STRL("normals"), normals);
 	}
@@ -399,6 +410,7 @@ ZEND_METHOD(b2Polygon, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2Segment, __construct)
 {
@@ -442,6 +454,7 @@ ZEND_METHOD(b2Segment, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2ChainSegment, __construct)
 {
@@ -503,6 +516,7 @@ ZEND_METHOD(b2ChainSegment, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2Hull, __construct)
 {
 	zval *points = NULL;
@@ -515,10 +529,10 @@ ZEND_METHOD(b2Hull, __construct)
 	ZEND_PARSE_PARAMETERS_END();
 
 	if (points == NULL) {
-		zval empty_points;
-		array_init(&empty_points);
-		zend_update_property(box2d_ce_b2Hull, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), &empty_points);
-		zval_ptr_dtor(&empty_points);
+		zval list;
+		array_init(&list);
+		zend_update_property(box2d_ce_b2Hull, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), &list);
+		zval_ptr_dtor(&list);
 	} else {
 		zend_update_property(box2d_ce_b2Hull, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), points);
 	}
@@ -534,6 +548,77 @@ ZEND_METHOD(b2Hull, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
+
+ZEND_METHOD(b2ChainData, __construct)
+{
+	zval *points = NULL;
+	zend_long count = 0;
+
+	ZEND_PARSE_PARAMETERS_START(0, 2)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_ARRAY(points)
+		Z_PARAM_LONG(count)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (points == NULL) {
+		zval list;
+		array_init(&list);
+		zend_update_property(box2d_ce_b2ChainData, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), &list);
+		zval_ptr_dtor(&list);
+	} else {
+		zend_update_property(box2d_ce_b2ChainData, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), points);
+	}
+
+	zend_update_property_long(box2d_ce_b2ChainData, Z_OBJ_P(ZEND_THIS), ZEND_STRL("count"), count);
+
+	b2ChainData native;
+	box2d_frame frame;
+	box2d_frame_init(&frame);
+	if (box2d_b2ChainData_from_zval(ZEND_THIS, &native, &frame) == FAILURE) {
+		box2d_frame_free(&frame);
+		return;
+	}
+	box2d_frame_free(&frame);
+}
+
+
+ZEND_METHOD(b2ChainResult, __construct)
+{
+	zval *chains = NULL;
+	zend_long chainCount = 0;
+	zend_long status = 0;
+
+	ZEND_PARSE_PARAMETERS_START(0, 3)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_ARRAY(chains)
+		Z_PARAM_LONG(chainCount)
+		Z_PARAM_LONG(status)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (chains == NULL) {
+		zval list;
+		array_init(&list);
+		zend_update_property(box2d_ce_b2ChainResult, Z_OBJ_P(ZEND_THIS), ZEND_STRL("chains"), &list);
+		zval_ptr_dtor(&list);
+	} else {
+		zend_update_property(box2d_ce_b2ChainResult, Z_OBJ_P(ZEND_THIS), ZEND_STRL("chains"), chains);
+	}
+
+	zend_update_property_long(box2d_ce_b2ChainResult, Z_OBJ_P(ZEND_THIS), ZEND_STRL("chainCount"), chainCount);
+
+	zend_update_property_long(box2d_ce_b2ChainResult, Z_OBJ_P(ZEND_THIS), ZEND_STRL("status"), status);
+
+	b2ChainResult native;
+	box2d_frame frame;
+	box2d_frame_init(&frame);
+	if (box2d_b2ChainResult_from_zval(ZEND_THIS, &native, &frame) == FAILURE) {
+		box2d_frame_free(&frame);
+		return;
+	}
+	box2d_frame_free(&frame);
+}
+
 
 ZEND_METHOD(b2SegmentDistanceResult, __construct)
 {
@@ -590,6 +675,7 @@ ZEND_METHOD(b2SegmentDistanceResult, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2SimplexCache, __construct)
 {
 	zend_long count = 0;
@@ -627,20 +713,19 @@ ZEND_METHOD(b2SimplexCache, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2DistanceInput, __construct)
 {
 	zval *proxyA = NULL;
 	zval *proxyB = NULL;
-	zval *transformA = NULL;
-	zval *transformB = NULL;
+	zval *transform = NULL;
 	bool useRadii = false;
 
-	ZEND_PARSE_PARAMETERS_START(0, 5)
+	ZEND_PARSE_PARAMETERS_START(0, 4)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_OBJECT_OF_CLASS(proxyA, box2d_ce_b2ShapeProxy)
 		Z_PARAM_OBJECT_OF_CLASS(proxyB, box2d_ce_b2ShapeProxy)
-		Z_PARAM_OBJECT_OF_CLASS(transformA, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(transformB, box2d_ce_b2Transform)
+		Z_PARAM_OBJECT_OF_CLASS(transform, box2d_ce_b2Transform)
 		Z_PARAM_BOOL(useRadii)
 	ZEND_PARSE_PARAMETERS_END();
 
@@ -666,26 +751,15 @@ ZEND_METHOD(b2DistanceInput, __construct)
 		zend_update_property(box2d_ce_b2DistanceInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("proxyB"), proxyB);
 	}
 
-	if (transformA == NULL) {
-		zval created_transformA;
-		if (box2d_new_default(box2d_ce_b2Transform, &created_transformA) == FAILURE) {
+	if (transform == NULL) {
+		zval created_transform;
+		if (box2d_new_default(box2d_ce_b2Transform, &created_transform) == FAILURE) {
 			return;
 		}
-		zend_update_property(box2d_ce_b2DistanceInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transformA"), &created_transformA);
-		zval_ptr_dtor(&created_transformA);
+		zend_update_property(box2d_ce_b2DistanceInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transform"), &created_transform);
+		zval_ptr_dtor(&created_transform);
 	} else {
-		zend_update_property(box2d_ce_b2DistanceInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transformA"), transformA);
-	}
-
-	if (transformB == NULL) {
-		zval created_transformB;
-		if (box2d_new_default(box2d_ce_b2Transform, &created_transformB) == FAILURE) {
-			return;
-		}
-		zend_update_property(box2d_ce_b2DistanceInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transformB"), &created_transformB);
-		zval_ptr_dtor(&created_transformB);
-	} else {
-		zend_update_property(box2d_ce_b2DistanceInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transformB"), transformB);
+		zend_update_property(box2d_ce_b2DistanceInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transform"), transform);
 	}
 
 	zend_update_property_bool(box2d_ce_b2DistanceInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("useRadii"), useRadii);
@@ -699,6 +773,7 @@ ZEND_METHOD(b2DistanceInput, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2DistanceOutput, __construct)
 {
@@ -768,6 +843,7 @@ ZEND_METHOD(b2DistanceOutput, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2SimplexVertex, __construct)
 {
 	zval *wA = NULL;
@@ -836,6 +912,7 @@ ZEND_METHOD(b2SimplexVertex, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2Simplex, __construct)
 {
 	zval *v1 = NULL;
@@ -896,22 +973,21 @@ ZEND_METHOD(b2Simplex, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2ShapeCastPairInput, __construct)
 {
 	zval *proxyA = NULL;
 	zval *proxyB = NULL;
-	zval *transformA = NULL;
-	zval *transformB = NULL;
+	zval *transform = NULL;
 	zval *translationB = NULL;
 	double maxFraction = 0.0;
 	bool canEncroach = false;
 
-	ZEND_PARSE_PARAMETERS_START(0, 7)
+	ZEND_PARSE_PARAMETERS_START(0, 6)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_OBJECT_OF_CLASS(proxyA, box2d_ce_b2ShapeProxy)
 		Z_PARAM_OBJECT_OF_CLASS(proxyB, box2d_ce_b2ShapeProxy)
-		Z_PARAM_OBJECT_OF_CLASS(transformA, box2d_ce_b2Transform)
-		Z_PARAM_OBJECT_OF_CLASS(transformB, box2d_ce_b2Transform)
+		Z_PARAM_OBJECT_OF_CLASS(transform, box2d_ce_b2Transform)
 		Z_PARAM_OBJECT_OF_CLASS(translationB, box2d_ce_b2Vec2)
 		Z_PARAM_DOUBLE(maxFraction)
 		Z_PARAM_BOOL(canEncroach)
@@ -939,26 +1015,15 @@ ZEND_METHOD(b2ShapeCastPairInput, __construct)
 		zend_update_property(box2d_ce_b2ShapeCastPairInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("proxyB"), proxyB);
 	}
 
-	if (transformA == NULL) {
-		zval created_transformA;
-		if (box2d_new_default(box2d_ce_b2Transform, &created_transformA) == FAILURE) {
+	if (transform == NULL) {
+		zval created_transform;
+		if (box2d_new_default(box2d_ce_b2Transform, &created_transform) == FAILURE) {
 			return;
 		}
-		zend_update_property(box2d_ce_b2ShapeCastPairInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transformA"), &created_transformA);
-		zval_ptr_dtor(&created_transformA);
+		zend_update_property(box2d_ce_b2ShapeCastPairInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transform"), &created_transform);
+		zval_ptr_dtor(&created_transform);
 	} else {
-		zend_update_property(box2d_ce_b2ShapeCastPairInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transformA"), transformA);
-	}
-
-	if (transformB == NULL) {
-		zval created_transformB;
-		if (box2d_new_default(box2d_ce_b2Transform, &created_transformB) == FAILURE) {
-			return;
-		}
-		zend_update_property(box2d_ce_b2ShapeCastPairInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transformB"), &created_transformB);
-		zval_ptr_dtor(&created_transformB);
-	} else {
-		zend_update_property(box2d_ce_b2ShapeCastPairInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transformB"), transformB);
+		zend_update_property(box2d_ce_b2ShapeCastPairInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("transform"), transform);
 	}
 
 	if (translationB == NULL) {
@@ -985,6 +1050,7 @@ ZEND_METHOD(b2ShapeCastPairInput, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2Sweep, __construct)
 {
@@ -1068,6 +1134,7 @@ ZEND_METHOD(b2Sweep, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2TOIInput, __construct)
 {
 	zval *proxyA = NULL;
@@ -1141,18 +1208,45 @@ ZEND_METHOD(b2TOIInput, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2TOIOutput, __construct)
 {
 	zend_long state = 0;
+	zval *point = NULL;
+	zval *normal = NULL;
 	double fraction = 0.0;
 
-	ZEND_PARSE_PARAMETERS_START(0, 2)
+	ZEND_PARSE_PARAMETERS_START(0, 4)
 		Z_PARAM_OPTIONAL
 		Z_PARAM_LONG(state)
+		Z_PARAM_OBJECT_OF_CLASS(point, box2d_ce_b2Vec2)
+		Z_PARAM_OBJECT_OF_CLASS(normal, box2d_ce_b2Vec2)
 		Z_PARAM_DOUBLE(fraction)
 	ZEND_PARSE_PARAMETERS_END();
 
 	zend_update_property_long(box2d_ce_b2TOIOutput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("state"), state);
+
+	if (point == NULL) {
+		zval created_point;
+		if (box2d_new_default(box2d_ce_b2Vec2, &created_point) == FAILURE) {
+			return;
+		}
+		zend_update_property(box2d_ce_b2TOIOutput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("point"), &created_point);
+		zval_ptr_dtor(&created_point);
+	} else {
+		zend_update_property(box2d_ce_b2TOIOutput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("point"), point);
+	}
+
+	if (normal == NULL) {
+		zval created_normal;
+		if (box2d_new_default(box2d_ce_b2Vec2, &created_normal) == FAILURE) {
+			return;
+		}
+		zend_update_property(box2d_ce_b2TOIOutput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("normal"), &created_normal);
+		zval_ptr_dtor(&created_normal);
+	} else {
+		zend_update_property(box2d_ce_b2TOIOutput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("normal"), normal);
+	}
 
 	zend_update_property_double(box2d_ce_b2TOIOutput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("fraction"), fraction);
 
@@ -1166,9 +1260,9 @@ ZEND_METHOD(b2TOIOutput, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2ManifoldPoint, __construct)
 {
-	zval *point = NULL;
 	zval *anchorA = NULL;
 	zval *anchorB = NULL;
 	double separation = 0.0;
@@ -1176,12 +1270,12 @@ ZEND_METHOD(b2ManifoldPoint, __construct)
 	double tangentImpulse = 0.0;
 	double totalNormalImpulse = 0.0;
 	double normalVelocity = 0.0;
+	double baseSeparation = 0.0;
 	zend_long id = 0;
 	bool persisted = false;
 
 	ZEND_PARSE_PARAMETERS_START(0, 10)
 		Z_PARAM_OPTIONAL
-		Z_PARAM_OBJECT_OF_CLASS(point, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(anchorA, box2d_ce_b2Vec2)
 		Z_PARAM_OBJECT_OF_CLASS(anchorB, box2d_ce_b2Vec2)
 		Z_PARAM_DOUBLE(separation)
@@ -1189,20 +1283,10 @@ ZEND_METHOD(b2ManifoldPoint, __construct)
 		Z_PARAM_DOUBLE(tangentImpulse)
 		Z_PARAM_DOUBLE(totalNormalImpulse)
 		Z_PARAM_DOUBLE(normalVelocity)
+		Z_PARAM_DOUBLE(baseSeparation)
 		Z_PARAM_LONG(id)
 		Z_PARAM_BOOL(persisted)
 	ZEND_PARSE_PARAMETERS_END();
-
-	if (point == NULL) {
-		zval created_point;
-		if (box2d_new_default(box2d_ce_b2Vec2, &created_point) == FAILURE) {
-			return;
-		}
-		zend_update_property(box2d_ce_b2ManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("point"), &created_point);
-		zval_ptr_dtor(&created_point);
-	} else {
-		zend_update_property(box2d_ce_b2ManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("point"), point);
-	}
 
 	if (anchorA == NULL) {
 		zval created_anchorA;
@@ -1236,6 +1320,8 @@ ZEND_METHOD(b2ManifoldPoint, __construct)
 
 	zend_update_property_double(box2d_ce_b2ManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("normalVelocity"), normalVelocity);
 
+	zend_update_property_double(box2d_ce_b2ManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("baseSeparation"), baseSeparation);
+
 	zend_update_property_long(box2d_ce_b2ManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("id"), id);
 
 	zend_update_property_bool(box2d_ce_b2ManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("persisted"), persisted);
@@ -1249,6 +1335,7 @@ ZEND_METHOD(b2ManifoldPoint, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
 
 ZEND_METHOD(b2Manifold, __construct)
 {
@@ -1279,10 +1366,10 @@ ZEND_METHOD(b2Manifold, __construct)
 	zend_update_property_double(box2d_ce_b2Manifold, Z_OBJ_P(ZEND_THIS), ZEND_STRL("rollingImpulse"), rollingImpulse);
 
 	if (points == NULL) {
-		zval empty_points;
-		array_init(&empty_points);
-		zend_update_property(box2d_ce_b2Manifold, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), &empty_points);
-		zval_ptr_dtor(&empty_points);
+		zval list;
+		array_init(&list);
+		zend_update_property(box2d_ce_b2Manifold, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), &list);
+		zval_ptr_dtor(&list);
 	} else {
 		zend_update_property(box2d_ce_b2Manifold, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), points);
 	}
@@ -1299,11 +1386,91 @@ ZEND_METHOD(b2Manifold, __construct)
 	box2d_frame_free(&frame);
 }
 
-ZEND_METHOD(b2DynamicTree, __construct)
+
+ZEND_METHOD(b2LocalManifoldPoint, __construct)
 {
-	ZEND_PARSE_PARAMETERS_NONE();
-	zend_throw_error(NULL, "b2DynamicTree cannot be constructed");
+	zval *point = NULL;
+	double separation = 0.0;
+	zend_long id = 0;
+
+	ZEND_PARSE_PARAMETERS_START(0, 3)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_OBJECT_OF_CLASS(point, box2d_ce_b2Vec2)
+		Z_PARAM_DOUBLE(separation)
+		Z_PARAM_LONG(id)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (point == NULL) {
+		zval created_point;
+		if (box2d_new_default(box2d_ce_b2Vec2, &created_point) == FAILURE) {
+			return;
+		}
+		zend_update_property(box2d_ce_b2LocalManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("point"), &created_point);
+		zval_ptr_dtor(&created_point);
+	} else {
+		zend_update_property(box2d_ce_b2LocalManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("point"), point);
+	}
+
+	zend_update_property_double(box2d_ce_b2LocalManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("separation"), separation);
+
+	zend_update_property_long(box2d_ce_b2LocalManifoldPoint, Z_OBJ_P(ZEND_THIS), ZEND_STRL("id"), id);
+
+	b2LocalManifoldPoint native;
+	box2d_frame frame;
+	box2d_frame_init(&frame);
+	if (box2d_b2LocalManifoldPoint_from_zval(ZEND_THIS, &native, &frame) == FAILURE) {
+		box2d_frame_free(&frame);
+		return;
+	}
+	box2d_frame_free(&frame);
 }
+
+
+ZEND_METHOD(b2LocalManifold, __construct)
+{
+	zval *normal = NULL;
+	zval *points = NULL;
+	zend_long pointCount = 0;
+
+	ZEND_PARSE_PARAMETERS_START(0, 3)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_OBJECT_OF_CLASS(normal, box2d_ce_b2Vec2)
+		Z_PARAM_ARRAY(points)
+		Z_PARAM_LONG(pointCount)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (normal == NULL) {
+		zval created_normal;
+		if (box2d_new_default(box2d_ce_b2Vec2, &created_normal) == FAILURE) {
+			return;
+		}
+		zend_update_property(box2d_ce_b2LocalManifold, Z_OBJ_P(ZEND_THIS), ZEND_STRL("normal"), &created_normal);
+		zval_ptr_dtor(&created_normal);
+	} else {
+		zend_update_property(box2d_ce_b2LocalManifold, Z_OBJ_P(ZEND_THIS), ZEND_STRL("normal"), normal);
+	}
+
+	if (points == NULL) {
+		zval list;
+		array_init(&list);
+		zend_update_property(box2d_ce_b2LocalManifold, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), &list);
+		zval_ptr_dtor(&list);
+	} else {
+		zend_update_property(box2d_ce_b2LocalManifold, Z_OBJ_P(ZEND_THIS), ZEND_STRL("points"), points);
+	}
+
+	zend_update_property_long(box2d_ce_b2LocalManifold, Z_OBJ_P(ZEND_THIS), ZEND_STRL("pointCount"), pointCount);
+
+	b2LocalManifold native;
+	box2d_frame frame;
+	box2d_frame_init(&frame);
+	if (box2d_b2LocalManifold_from_zval(ZEND_THIS, &native, &frame) == FAILURE) {
+		box2d_frame_free(&frame);
+		return;
+	}
+	box2d_frame_free(&frame);
+}
+
 
 ZEND_METHOD(b2TreeStats, __construct)
 {
@@ -1329,6 +1496,55 @@ ZEND_METHOD(b2TreeStats, __construct)
 	}
 	box2d_frame_free(&frame);
 }
+
+
+ZEND_METHOD(b2BoxCastInput, __construct)
+{
+	zval *box = NULL;
+	zval *translation = NULL;
+	double maxFraction = 0.0;
+
+	ZEND_PARSE_PARAMETERS_START(0, 3)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_OBJECT_OF_CLASS(box, box2d_ce_b2AABB)
+		Z_PARAM_OBJECT_OF_CLASS(translation, box2d_ce_b2Vec2)
+		Z_PARAM_DOUBLE(maxFraction)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (box == NULL) {
+		zval created_box;
+		if (box2d_new_default(box2d_ce_b2AABB, &created_box) == FAILURE) {
+			return;
+		}
+		zend_update_property(box2d_ce_b2BoxCastInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("box"), &created_box);
+		zval_ptr_dtor(&created_box);
+	} else {
+		zend_update_property(box2d_ce_b2BoxCastInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("box"), box);
+	}
+
+	if (translation == NULL) {
+		zval created_translation;
+		if (box2d_new_default(box2d_ce_b2Vec2, &created_translation) == FAILURE) {
+			return;
+		}
+		zend_update_property(box2d_ce_b2BoxCastInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("translation"), &created_translation);
+		zval_ptr_dtor(&created_translation);
+	} else {
+		zend_update_property(box2d_ce_b2BoxCastInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("translation"), translation);
+	}
+
+	zend_update_property_double(box2d_ce_b2BoxCastInput, Z_OBJ_P(ZEND_THIS), ZEND_STRL("maxFraction"), maxFraction);
+
+	b2BoxCastInput native;
+	box2d_frame frame;
+	box2d_frame_init(&frame);
+	if (box2d_b2BoxCastInput_from_zval(ZEND_THIS, &native, &frame) == FAILURE) {
+		box2d_frame_free(&frame);
+		return;
+	}
+	box2d_frame_free(&frame);
+}
+
 
 ZEND_METHOD(b2PlaneResult, __construct)
 {
@@ -1377,6 +1593,7 @@ ZEND_METHOD(b2PlaneResult, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2CollisionPlane, __construct)
 {
 	zval *plane = NULL;
@@ -1419,26 +1636,27 @@ ZEND_METHOD(b2CollisionPlane, __construct)
 	box2d_frame_free(&frame);
 }
 
+
 ZEND_METHOD(b2PlaneSolverResult, __construct)
 {
-	zval *translation = NULL;
+	zval *delta = NULL;
 	zend_long iterationCount = 0;
 
 	ZEND_PARSE_PARAMETERS_START(0, 2)
 		Z_PARAM_OPTIONAL
-		Z_PARAM_OBJECT_OF_CLASS(translation, box2d_ce_b2Vec2)
+		Z_PARAM_OBJECT_OF_CLASS(delta, box2d_ce_b2Vec2)
 		Z_PARAM_LONG(iterationCount)
 	ZEND_PARSE_PARAMETERS_END();
 
-	if (translation == NULL) {
-		zval created_translation;
-		if (box2d_new_default(box2d_ce_b2Vec2, &created_translation) == FAILURE) {
+	if (delta == NULL) {
+		zval created_delta;
+		if (box2d_new_default(box2d_ce_b2Vec2, &created_delta) == FAILURE) {
 			return;
 		}
-		zend_update_property(box2d_ce_b2PlaneSolverResult, Z_OBJ_P(ZEND_THIS), ZEND_STRL("translation"), &created_translation);
-		zval_ptr_dtor(&created_translation);
+		zend_update_property(box2d_ce_b2PlaneSolverResult, Z_OBJ_P(ZEND_THIS), ZEND_STRL("delta"), &created_delta);
+		zval_ptr_dtor(&created_delta);
 	} else {
-		zend_update_property(box2d_ce_b2PlaneSolverResult, Z_OBJ_P(ZEND_THIS), ZEND_STRL("translation"), translation);
+		zend_update_property(box2d_ce_b2PlaneSolverResult, Z_OBJ_P(ZEND_THIS), ZEND_STRL("delta"), delta);
 	}
 
 	zend_update_property_long(box2d_ce_b2PlaneSolverResult, Z_OBJ_P(ZEND_THIS), ZEND_STRL("iterationCount"), iterationCount);
@@ -1453,8 +1671,16 @@ ZEND_METHOD(b2PlaneSolverResult, __construct)
 	box2d_frame_free(&frame);
 }
 
+
+ZEND_METHOD(b2DynamicTree, __construct)
+{
+	zend_throw_error(NULL, "b2DynamicTree cannot be constructed with new");
+}
+
+
 void box2d_register_collision(int module_number)
 {
+	(void) module_number;
 	box2d_ce_b2RayCastInput = register_class_b2RayCastInput();
 	box2d_class_is_value(box2d_ce_b2RayCastInput);
 	box2d_ce_b2ShapeProxy = register_class_b2ShapeProxy();
@@ -1477,6 +1703,10 @@ void box2d_register_collision(int module_number)
 	box2d_class_is_value(box2d_ce_b2ChainSegment);
 	box2d_ce_b2Hull = register_class_b2Hull();
 	box2d_class_is_value(box2d_ce_b2Hull);
+	box2d_ce_b2ChainData = register_class_b2ChainData();
+	box2d_class_is_value(box2d_ce_b2ChainData);
+	box2d_ce_b2ChainResult = register_class_b2ChainResult();
+	box2d_class_is_value(box2d_ce_b2ChainResult);
 	box2d_ce_b2SegmentDistanceResult = register_class_b2SegmentDistanceResult();
 	box2d_class_is_value(box2d_ce_b2SegmentDistanceResult);
 	box2d_ce_b2SimplexCache = register_class_b2SimplexCache();
@@ -1501,16 +1731,23 @@ void box2d_register_collision(int module_number)
 	box2d_class_is_value(box2d_ce_b2ManifoldPoint);
 	box2d_ce_b2Manifold = register_class_b2Manifold();
 	box2d_class_is_value(box2d_ce_b2Manifold);
-	box2d_ce_b2DynamicTree = register_class_b2DynamicTree();
-	box2d_class_is_tree(box2d_ce_b2DynamicTree);
+	box2d_ce_b2LocalManifoldPoint = register_class_b2LocalManifoldPoint();
+	box2d_class_is_value(box2d_ce_b2LocalManifoldPoint);
+	box2d_ce_b2LocalManifold = register_class_b2LocalManifold();
+	box2d_class_is_value(box2d_ce_b2LocalManifold);
 	box2d_ce_b2TreeStats = register_class_b2TreeStats();
 	box2d_class_is_value(box2d_ce_b2TreeStats);
+	box2d_ce_b2BoxCastInput = register_class_b2BoxCastInput();
+	box2d_class_is_value(box2d_ce_b2BoxCastInput);
 	box2d_ce_b2PlaneResult = register_class_b2PlaneResult();
 	box2d_class_is_value(box2d_ce_b2PlaneResult);
 	box2d_ce_b2CollisionPlane = register_class_b2CollisionPlane();
 	box2d_class_is_value(box2d_ce_b2CollisionPlane);
 	box2d_ce_b2PlaneSolverResult = register_class_b2PlaneSolverResult();
 	box2d_class_is_value(box2d_ce_b2PlaneSolverResult);
+	box2d_ce_b2DynamicTree = register_class_b2DynamicTree();
+	box2d_class_is_tree(box2d_ce_b2DynamicTree);
 	register_collision_symbols(module_number);
 	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);
+
 }

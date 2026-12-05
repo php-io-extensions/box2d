@@ -15,9 +15,7 @@ typedef struct box2d_task_handle {
 } box2d_task_handle;
 
 typedef struct box2d_task_range {
-	b2TaskCallback *task;
-	int start;
-	int end;
+	b2TaskCallbackFcn *task;
 	void *task_context;
 	box2d_task_handle *handle;
 	struct box2d_task_range *next;
@@ -51,7 +49,8 @@ static void *box2d_worker_main(void *argument)
 		}
 		pthread_mutex_unlock(&ctx->mu);
 
-		range->task(range->start, range->end, index, range->task_context);
+		(void) index;
+		range->task(range->task_context);
 
 		pthread_mutex_lock(&ctx->mu);
 		if (box2d_assert_tls.pending && !ctx->assert_pending) {
@@ -147,66 +146,30 @@ static void box2d_queue_range(box2d_world_ctx *ctx, box2d_task_range *range)
 	ctx->tasks_tail = range;
 }
 
-void *box2d_enqueue_task(b2TaskCallback *task, int item_count, int min_range, void *task_context, void *user_context)
+void *box2d_enqueue_task(b2TaskCallbackFcn *task, void *task_context, void *user_context)
 {
 	box2d_world_ctx *ctx = user_context;
 	box2d_task_handle *handle = calloc(1, sizeof(*handle));
-	int span = min_range < 1 ? 1 : min_range;
-	int parts = 0;
+	box2d_task_range *range;
 
 	if (handle == NULL) {
 		abort();
 	}
-	if (item_count > 0) {
-		if (item_count < span) {
-			parts = 1;
-		} else {
-			parts = item_count / span;
-			if (parts < 1) {
-				parts = 1;
-			}
-			if (parts > ctx->worker_count) {
-				parts = ctx->worker_count;
-			}
-		}
-	}
-	handle->outstanding = parts;
-	if (parts == 0) {
+	if (task == NULL) {
 		return handle;
 	}
 
-	int base = item_count / parts;
-	int remainder = item_count % parts;
-	int cursor = 0;
-	box2d_task_range *ranges = NULL;
-	box2d_task_range *tail = NULL;
-
-	for (int i = 0; i < parts; i++) {
-		int length = base + (i < remainder ? 1 : 0);
-		box2d_task_range *range = calloc(1, sizeof(*range));
-		if (range == NULL) {
-			abort();
-		}
-		range->task = task;
-		range->start = cursor;
-		range->end = cursor + length;
-		range->task_context = task_context;
-		range->handle = handle;
-		cursor += length;
-		if (tail == NULL) {
-			ranges = range;
-		} else {
-			tail->next = range;
-		}
-		tail = range;
+	range = calloc(1, sizeof(*range));
+	if (range == NULL) {
+		abort();
 	}
+	range->task = task;
+	range->task_context = task_context;
+	range->handle = handle;
+	handle->outstanding = 1;
 
 	pthread_mutex_lock(&ctx->mu);
-	for (box2d_task_range *range = ranges; range != NULL; ) {
-		box2d_task_range *next = range->next;
-		box2d_queue_range(ctx, range);
-		range = next;
-	}
+	box2d_queue_range(ctx, range);
 	pthread_cond_broadcast(&ctx->work_cv);
 	pthread_mutex_unlock(&ctx->mu);
 	return handle;

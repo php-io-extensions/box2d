@@ -28,7 +28,7 @@ guard against it.
 ## Security model
 
 ext-box2d runs a physics simulation in the PHP process. It reads no files, opens no sockets and
-links no system library: Box2D 3.1.1 is compiled into the module.
+links no system library: Box2D is compiled into the module from the vendored copy.
 
 - **Ids.** Every world, body, shape, chain and joint id is checked live (generation and index)
   before Box2D sees it; a dead id is a `ValueError`. A world id from another PHP thread is an

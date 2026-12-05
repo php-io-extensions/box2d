@@ -5,7 +5,7 @@ description: Every function, class and constant ext-box2d binds, by Box2D header
 resource: stubs/
 tags: [box2d, api]
 status: draft
-generated: { by: claude-opus/5.5, at: 2026-10-11T00:00:00Z }
+generated: { by: grok, at: 2026-12-05T00:00:00Z }
 sources:
   - id: stubs
     resource: stubs/
@@ -14,18 +14,22 @@ sources:
 
 # Counts
 
-base.h 7, id.h 10, math_functions.h 73, collision.h 72, types.h 17, box2d.h 313, values/macros 13 = 505 functions. 70 struct classes + `b2DynamicTree` handle + `b2AssertionError`. One stub per header.[^stubs]
+Nightly, Box2D main `4f5245d96d23c235d2a185cbeee1b0d3f4182322` (3.3.0): base.h 9, id.h 21, math_functions.h 98, collision.h 73, types.h 21, box2d.h 398 = 620 functions. 213 constants (macros + enums, including HexColor). 90 stub classes (87 structs + opaque `b2DynamicTree`, `b2Recording`, `b2Replay`) + `b2AssertionError`. One stub per header.[^stubs]
+
+Release-branch counts at v3.1.1 were 505 / 72 / 27.
 
 # Translations (only these)
 
 - Struct → `final class`, typed property per field, field order, ctor = C aggregate init (zero defaults, fresh nested). Ids are structs.
-- Fixed C array → list (output holds `count` entries; `colorCounts`, `indexA`, `indexB` full). Struct pointer lists → list props, count props kept.
+- Fixed C array → list (output holds `count` entries; `colorCounts` is 24, `indexA`/`indexB` full). Struct pointer lists → list props, count props kept.
 - `const T*` in → object. Scalar out → by-ref. In/out struct → updated in place. Input array+count → `array, int`. Output array+capacity → `?array &$list, int $capacity`, returns count.
 - `uint8_t* data, int count` → `string, int`. `uint64_t` → int, same bits.
 - Narrow ints range-checked → `ValueError`.
 - Callback + `void* context` → `callable` + `mixed $context` unchanged. Callback fields → `?Closure`.
 - Static consts → same-name functions returning fresh instances.
-- `b2DynamicTree` opaque; destroyed on free unless `b2DynamicTree_Destroy` ran; use after destroy → `ValueError`.
+- Opaque handles: `b2DynamicTree`, `b2Recording`, `b2Replay`; private constructors; destroyed on free unless the matching Destroy ran; use after destroy → `ValueError`.
+- WorldDef PHP drops `enqueueTask`/`finishTask`/`userTaskContext`; the binding still installs them when `workerCount > 1`.
+- `b2SetAllocator`, `b2SetAssertCallback`, `b2InternalAssert`, `b2SetLogCallback` are not bound.
 
 Callback signatures: the stubs.[^stubs]
 

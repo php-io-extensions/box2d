@@ -21,52 +21,6 @@ static zend_result box2d_u32_arg(zend_long value, uint32_t *out, const char *whe
 	return SUCCESS;
 }
 
-static zend_result box2d_finish_call(void)
-{
-	box2d_assert_check();
-	if (EG(exception)) {
-		return FAILURE;
-	}
-	return SUCCESS;
-}
-
-ZEND_FUNCTION(b2GetByteCount)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-
-	int count = b2GetByteCount();
-	if (box2d_finish_call() == FAILURE) {
-		RETURN_THROWS();
-	}
-	RETURN_LONG(count);
-}
-
-ZEND_FUNCTION(b2GetTicks)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-
-	uint64_t ticks = b2GetTicks();
-	if (box2d_finish_call() == FAILURE) {
-		RETURN_THROWS();
-	}
-	RETURN_LONG((zend_long) ticks);
-}
-
-ZEND_FUNCTION(b2GetMilliseconds)
-{
-	zend_long ticks;
-
-	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_LONG(ticks)
-	ZEND_PARSE_PARAMETERS_END();
-
-	float milliseconds = b2GetMilliseconds((uint64_t) ticks);
-	if (box2d_finish_call() == FAILURE) {
-		RETURN_THROWS();
-	}
-	RETURN_DOUBLE(milliseconds);
-}
-
 ZEND_FUNCTION(b2GetMillisecondsAndReset)
 {
 	zval *ticks_zv;
@@ -78,21 +32,12 @@ ZEND_FUNCTION(b2GetMillisecondsAndReset)
 	ZVAL_DEREF(ticks_zv);
 	uint64_t ticks = (uint64_t) zval_get_long(ticks_zv);
 	float milliseconds = b2GetMillisecondsAndReset(&ticks);
-	if (box2d_finish_call() == FAILURE) {
+	box2d_assert_check();
+	if (EG(exception)) {
 		RETURN_THROWS();
 	}
 	ZVAL_LONG(ticks_zv, (zend_long) ticks);
 	RETURN_DOUBLE(milliseconds);
-}
-
-ZEND_FUNCTION(b2Yield)
-{
-	ZEND_PARSE_PARAMETERS_NONE();
-
-	b2Yield();
-	if (box2d_finish_call() == FAILURE) {
-		RETURN_THROWS();
-	}
 }
 
 ZEND_FUNCTION(b2Hash)
@@ -117,7 +62,8 @@ ZEND_FUNCTION(b2Hash)
 	}
 
 	uint32_t result = b2Hash(hash, (const uint8_t *) ZSTR_VAL(data), (int) count_in);
-	if (box2d_finish_call() == FAILURE) {
+	box2d_assert_check();
+	if (EG(exception)) {
 		RETURN_THROWS();
 	}
 	RETURN_LONG(result);

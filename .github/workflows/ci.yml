@@ -28,7 +28,7 @@ jobs:
           phpts: ${{ matrix.ts == 'zts' && 'ts' || 'nts' }}
 
       - name: Build
-        # Box2D 3.1.1 is vendored under lib/box2d/ and compiled into the module.
+        # Box2D is vendored under lib/box2d/ (nightly: upstream main) and compiled into the module.
         run: |
           phpize
           ./configure --enable-box2d

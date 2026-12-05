@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-it('reports Box2D 3.1.1', function (): void {
+it('reports Box2D 3.3.0', function (): void {
     $version = b2GetVersion();
 
     expect($version)->toBeInstanceOf(b2Version::class)
         ->and($version->major)->toBe(3)
-        ->and($version->minor)->toBe(1)
-        ->and($version->revision)->toBe(1);
+        ->and($version->minor)->toBe(3)
+        ->and($version->revision)->toBe(0);
 });
 
 it('prints the extension version, the Box2D version, and the upstream commit', function (): void {
@@ -17,6 +17,6 @@ it('prints the extension version, the Box2D version, and the upstream commit', f
     $info = ob_get_clean();
 
     expect($info)->toContain('0.11.0')
-        ->and($info)->toContain('3.1.1')
-        ->and($info)->toContain('8c661469c9507d3ad6fbd2fea3f1aa71669c2fe3');
+        ->and($info)->toContain('3.3.0')
+        ->and($info)->toContain('4f5245d96d23c235d2a185cbeee1b0d3f4182322');
 });

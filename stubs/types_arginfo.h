@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: a8f24d63b22580cd1e9f9b2d0df2b6cc43fd9083 */
+ * Stub hash: 2ef199a1dd113b190f74f348756941ef91ef74bd */
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultWorldDef, 0, 0, b2WorldDef, 0)
 ZEND_END_ARG_INFO()
@@ -8,6 +8,11 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultBodyDef, 0, 0, b2BodyDef
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultFilter, 0, 0, b2Filter, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2ShouldFiltersCollide, 0, 2, _IS_BOOL, 0)
+	ZEND_ARG_OBJ_INFO(0, filterA, b2Filter, 0)
+	ZEND_ARG_OBJ_INFO(0, filterB, b2Filter, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultQueryFilter, 0, 0, b2QueryFilter, 0)
@@ -25,13 +30,16 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultDistanceJointDef, 0, 0, b2DistanceJointDef, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultFilterJointDef, 0, 0, b2FilterJointDef, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultMotorJointDef, 0, 0, b2MotorJointDef, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultMouseJointDef, 0, 0, b2MouseJointDef, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultMoverJointDef, 0, 0, b2MoverJointDef, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultFilterJointDef, 0, 0, b2FilterJointDef, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultPogoJointDef, 0, 0, b2PogoJointDef, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultPrismaticJointDef, 0, 0, b2PrismaticJointDef, 0)
@@ -43,13 +51,34 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultWeldJointDef, 0, 0, b2WeldJointDef, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultMotionLockJointDef, 0, 0, b2MotionLockJointDef, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultWheelJointDef, 0, 0, b2WheelJointDef, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultExplosionDef, 0, 0, b2ExplosionDef, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2GetGraphColor, 0, 1, b2HexColor, 0)
+	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DefaultDebugDraw, 0, 0, b2DebugDraw, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Task___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, fcn, Closure, 1, "null")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, context, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, type, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, deferred, _IS_BOOL, 0, "false")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2TaskBatch___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, tasks, IS_ARRAY, 0, "[]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, count, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, joinTasks, IS_ARRAY, 0, "[]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, joinCount, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2RayResult___construct, 0, 0, 0)
@@ -62,13 +91,24 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2RayResult___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hit, _IS_BOOL, 0, "false")
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Capacity___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, staticShapeCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, dynamicShapeCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, staticBodyCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, dynamicBodyCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, contactCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, arenaByteCount, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2WorldDef___construct, 0, 0, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, gravity, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, restitutionThreshold, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, restitutionIterations, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableRestitutionPropagation, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hitEventThreshold, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, contactHertz, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, contactDampingRatio, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxContactPushSpeed, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, contactSpeed, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maximumLinearSpeed, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, frictionCallback, Closure, 1, "null")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, restitutionCallback, Closure, 1, "null")
@@ -76,6 +116,7 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2WorldDef___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableContinuous, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, workerCount, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, capacity, b2Capacity, 0, "new b2Capacity()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
@@ -89,14 +130,16 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2BodyDef___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, angularDamping, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, gravityScale, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, sleepThreshold, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, safetyFactor, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, name, IS_STRING, 1, "null")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, fixedRotation, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableSleep, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, isAwake, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, fixedRotation, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, isBullet, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, isEnabled, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, allowFastRotation, _IS_BOOL, 0, "false")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableContactRecycling, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
@@ -125,6 +168,7 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ShapeDef___construct, 0, 0, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, material, b2SurfaceMaterial, 0, "new b2SurfaceMaterial()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, density, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, filter, b2Filter, 0, "new b2Filter()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableCustomFiltering, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, isSensor, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableSensorEvents, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableContactEvents, _IS_BOOL, 0, "false")
@@ -138,7 +182,9 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ChainDef___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, points, IS_ARRAY, 0, "[]")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, count, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, pointCount, IS_LONG, 0, "0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, ghost1, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, ghost2, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, materials, IS_ARRAY, 0, "[]")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, materialCount, IS_LONG, 0, "0")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, filter, b2Filter, 0, "new b2Filter()")
@@ -152,19 +198,20 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Profile___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, pairs, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, collide, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, solve, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, mergeIslands, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, prepareStages, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, solveConstraints, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, solverSetup, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, constraints, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, prepareConstraints, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, integrateVelocities, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, warmStart, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, solveImpulses, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, integratePositions, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, relaxImpulses, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, applyRestitution, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, restitution, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, storeImpulses, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, splitIslands, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, transforms, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, sensorHits, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, jointEvents, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hitEvents, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, refit, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, bullets, IS_DOUBLE, 0, "0.0")
@@ -173,6 +220,7 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Profile___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Counters___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, byteCount, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, bodyCount, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, shapeCount, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, contactCount, IS_LONG, 0, "0")
@@ -181,18 +229,33 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Counters___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, stackUsed, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, staticTreeHeight, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, treeHeight, IS_LONG, 0, "0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, byteCount, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, taskCount, IS_LONG, 0, "0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, colorCounts, IS_ARRAY, 0, "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enqueueCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, colorCounts, IS_ARRAY, 0, "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, awakeContactCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, recycledContactCount, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2JointDef___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdA, b2BodyId, 0, "new b2BodyId()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdB, b2BodyId, 0, "new b2BodyId()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localFrameA, b2Transform, 0, "new b2Transform()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localFrameB, b2Transform, 0, "new b2Transform()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, forceThreshold, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, torqueThreshold, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, constraintHertz, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, constraintDampingRatio, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawScale, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, collideConnected, _IS_BOOL, 0, "false")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2DistanceJointDef___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdA, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdB, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorA, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorB, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, length, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableSpring, _IS_BOOL, 0, "false")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, lowerSpringForce, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, upperSpringForce, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hertz, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, dampingRatio, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableLimit, _IS_BOOL, 0, "false")
@@ -201,108 +264,98 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2DistanceJointDef___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableMotor, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxMotorForce, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, motorSpeed, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, collideConnected, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2MotorJointDef___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdA, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdB, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, linearOffset, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, angularOffset, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxForce, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxTorque, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, correctionFactor, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, collideConnected, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2MouseJointDef___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdA, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdB, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, target, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hertz, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, dampingRatio, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxForce, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, collideConnected, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2FilterJointDef___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdA, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdB, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2MotorJointDef___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, linearVelocity, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxVelocityForce, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, angularVelocity, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxVelocityTorque, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, linearHertz, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, linearDampingRatio, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxSpringForce, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, angularHertz, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, angularDampingRatio, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxSpringTorque, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2MoverJointDef___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, linearVelocity, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, maxVelocityForce, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2PogoJointDef___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, normal, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hertz, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, dampingRatio, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, restLength, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxTensionForce, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxCompressionForce, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, impulse, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, velocity, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2PrismaticJointDef___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdA, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdB, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorA, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorB, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAxisA, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, referenceAngle, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, targetTranslation, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableSpring, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hertz, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, dampingRatio, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, targetTranslation, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableLimit, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, lowerTranslation, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, upperTranslation, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableMotor, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxMotorForce, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, motorSpeed, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, collideConnected, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2RevoluteJointDef___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdA, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdB, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorA, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorB, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, referenceAngle, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, targetAngle, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableSpring, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hertz, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, dampingRatio, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxSpringTorque, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableLimit, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, lowerAngle, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, upperAngle, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableMotor, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxMotorTorque, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, motorSpeed, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawSize, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, collideConnected, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2WeldJointDef___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdA, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdB, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorA, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorB, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, referenceAngle, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, linearHertz, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, angularHertz, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, linearDampingRatio, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, angularDampingRatio, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, collideConnected, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2MotionLockJointDef___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, lockLinearX, _IS_BOOL, 0, "false")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, lockLinearY, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2WheelJointDef___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdA, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyIdB, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorA, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAnchorB, b2Vec2, 0, "new b2Vec2()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, localAxisA, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, base, b2JointDef, 0, "new b2JointDef()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableSpring, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hertz, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, dampingRatio, IS_DOUBLE, 0, "0.0")
@@ -312,8 +365,6 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2WheelJointDef___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, enableMotor, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxMotorTorque, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, motorSpeed, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, collideConnected, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, internalValue, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
@@ -342,17 +393,15 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ContactBeginTouchEvent___construct, 0, 0, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, shapeIdA, b2ShapeId, 0, "new b2ShapeId()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, shapeIdB, b2ShapeId, 0, "new b2ShapeId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, manifold, b2Manifold, 0, "new b2Manifold()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, contactId, b2ContactId, 0, "new b2ContactId()")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ContactEndTouchEvent___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, shapeIdA, b2ShapeId, 0, "new b2ShapeId()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, shapeIdB, b2ShapeId, 0, "new b2ShapeId()")
-ZEND_END_ARG_INFO()
+#define arginfo_class_b2ContactEndTouchEvent___construct arginfo_class_b2ContactBeginTouchEvent___construct
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ContactHitEvent___construct, 0, 0, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, shapeIdA, b2ShapeId, 0, "new b2ShapeId()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, shapeIdB, b2ShapeId, 0, "new b2ShapeId()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, contactId, b2ContactId, 0, "new b2ContactId()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, point, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, normal, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, approachSpeed, IS_DOUBLE, 0, "0.0")
@@ -368,9 +417,9 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ContactEvents___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2BodyMoveEvent___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, transform, b2Transform, 0, "new b2Transform()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bodyId, b2BodyId, 0, "new b2BodyId()")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, fellAsleep, _IS_BOOL, 0, "false")
 ZEND_END_ARG_INFO()
 
@@ -379,7 +428,22 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2BodyEvents___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, moveCount, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_b2ContactData___construct arginfo_class_b2ContactBeginTouchEvent___construct
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2JointEvent___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, jointId, b2JointId, 0, "new b2JointId()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, userData, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2JointEvents___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, jointEvents, IS_ARRAY, 0, "[]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, count, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ContactData___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, contactId, b2ContactId, 0, "new b2ContactId()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, shapeIdA, b2ShapeId, 0, "new b2ShapeId()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, shapeIdB, b2ShapeId, 0, "new b2ShapeId()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, manifold, b2Manifold, 0, "new b2Manifold()")
+ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2DebugDraw___construct, 0, 0, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawPolygonFcn, Closure, 1, "null")
@@ -387,46 +451,87 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2DebugDraw___construct, 0, 0, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawCircleFcn, Closure, 1, "null")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawSolidCircleFcn, Closure, 1, "null")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawSolidCapsuleFcn, Closure, 1, "null")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawSegmentFcn, Closure, 1, "null")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawLineFcn, Closure, 1, "null")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawTransformFcn, Closure, 1, "null")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawPointFcn, Closure, 1, "null")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawStringFcn, Closure, 1, "null")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, DrawBoundsFcn, Closure, 1, "null")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, drawingBounds, b2AABB, 0, "new b2AABB()")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, useDrawingBounds, _IS_BOOL, 0, "false")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, forceScale, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, jointScale, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawContacts, _IS_BOOL, 0, "false")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawAnchorA, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawShapes, _IS_BOOL, 0, "false")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawChainNormals, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawJoints, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawJointExtras, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawBounds, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawMass, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawBodyNames, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawContacts, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawGraphColors, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawContactNormals, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawContactImpulses, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawContactFeatures, _IS_BOOL, 0, "false")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawFrictionImpulses, _IS_BOOL, 0, "false")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawContactNormals, _IS_BOOL, 0, "false")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawContactForces, _IS_BOOL, 0, "false")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawFrictionForces, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, drawIslands, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, context, IS_MIXED, 0, "null")
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ReplayInfo___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, frameCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, workerCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, timeStep, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, subStepCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, lengthScale, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, bounds, b2AABB, 0, "new b2AABB()")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ReplayQueryInfo___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, type, IS_LONG, 0, "0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, filter, b2QueryFilter, 0, "new b2QueryFilter()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, aabb, b2AABB, 0, "new b2AABB()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, origin, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, translation, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, hitCount, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ReplayQueryHit___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, shapeId, b2ShapeId, 0, "new b2ShapeId()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, point, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, normal, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, fraction, IS_DOUBLE, 0, "0.0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Replay___construct, 0, 0, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_class_b2Recording___construct arginfo_class_b2Replay___construct
+
 ZEND_FUNCTION(b2DefaultWorldDef);
 ZEND_FUNCTION(b2DefaultBodyDef);
 ZEND_FUNCTION(b2DefaultFilter);
+ZEND_FUNCTION(b2ShouldFiltersCollide);
 ZEND_FUNCTION(b2DefaultQueryFilter);
 ZEND_FUNCTION(b2DefaultSurfaceMaterial);
 ZEND_FUNCTION(b2DefaultShapeDef);
 ZEND_FUNCTION(b2DefaultChainDef);
 ZEND_FUNCTION(b2DefaultDistanceJointDef);
-ZEND_FUNCTION(b2DefaultMotorJointDef);
-ZEND_FUNCTION(b2DefaultMouseJointDef);
 ZEND_FUNCTION(b2DefaultFilterJointDef);
+ZEND_FUNCTION(b2DefaultMotorJointDef);
+ZEND_FUNCTION(b2DefaultMoverJointDef);
+ZEND_FUNCTION(b2DefaultPogoJointDef);
 ZEND_FUNCTION(b2DefaultPrismaticJointDef);
 ZEND_FUNCTION(b2DefaultRevoluteJointDef);
 ZEND_FUNCTION(b2DefaultWeldJointDef);
+ZEND_FUNCTION(b2DefaultMotionLockJointDef);
 ZEND_FUNCTION(b2DefaultWheelJointDef);
 ZEND_FUNCTION(b2DefaultExplosionDef);
+ZEND_FUNCTION(b2GetGraphColor);
 ZEND_FUNCTION(b2DefaultDebugDraw);
+ZEND_METHOD(b2Task, __construct);
+ZEND_METHOD(b2TaskBatch, __construct);
 ZEND_METHOD(b2RayResult, __construct);
+ZEND_METHOD(b2Capacity, __construct);
 ZEND_METHOD(b2WorldDef, __construct);
 ZEND_METHOD(b2BodyDef, __construct);
 ZEND_METHOD(b2Filter, __construct);
@@ -436,13 +541,16 @@ ZEND_METHOD(b2ShapeDef, __construct);
 ZEND_METHOD(b2ChainDef, __construct);
 ZEND_METHOD(b2Profile, __construct);
 ZEND_METHOD(b2Counters, __construct);
+ZEND_METHOD(b2JointDef, __construct);
 ZEND_METHOD(b2DistanceJointDef, __construct);
-ZEND_METHOD(b2MotorJointDef, __construct);
-ZEND_METHOD(b2MouseJointDef, __construct);
 ZEND_METHOD(b2FilterJointDef, __construct);
+ZEND_METHOD(b2MotorJointDef, __construct);
+ZEND_METHOD(b2MoverJointDef, __construct);
+ZEND_METHOD(b2PogoJointDef, __construct);
 ZEND_METHOD(b2PrismaticJointDef, __construct);
 ZEND_METHOD(b2RevoluteJointDef, __construct);
 ZEND_METHOD(b2WeldJointDef, __construct);
+ZEND_METHOD(b2MotionLockJointDef, __construct);
 ZEND_METHOD(b2WheelJointDef, __construct);
 ZEND_METHOD(b2ExplosionDef, __construct);
 ZEND_METHOD(b2SensorBeginTouchEvent, __construct);
@@ -454,32 +562,58 @@ ZEND_METHOD(b2ContactHitEvent, __construct);
 ZEND_METHOD(b2ContactEvents, __construct);
 ZEND_METHOD(b2BodyMoveEvent, __construct);
 ZEND_METHOD(b2BodyEvents, __construct);
+ZEND_METHOD(b2JointEvent, __construct);
+ZEND_METHOD(b2JointEvents, __construct);
 ZEND_METHOD(b2ContactData, __construct);
 ZEND_METHOD(b2DebugDraw, __construct);
+ZEND_METHOD(b2ReplayInfo, __construct);
+ZEND_METHOD(b2ReplayQueryInfo, __construct);
+ZEND_METHOD(b2ReplayQueryHit, __construct);
+ZEND_METHOD(b2Replay, __construct);
+ZEND_METHOD(b2Recording, __construct);
 
 static const zend_function_entry ext_functions[] = {
 	ZEND_FE(b2DefaultWorldDef, arginfo_b2DefaultWorldDef)
 	ZEND_FE(b2DefaultBodyDef, arginfo_b2DefaultBodyDef)
 	ZEND_FE(b2DefaultFilter, arginfo_b2DefaultFilter)
+	ZEND_FE(b2ShouldFiltersCollide, arginfo_b2ShouldFiltersCollide)
 	ZEND_FE(b2DefaultQueryFilter, arginfo_b2DefaultQueryFilter)
 	ZEND_FE(b2DefaultSurfaceMaterial, arginfo_b2DefaultSurfaceMaterial)
 	ZEND_FE(b2DefaultShapeDef, arginfo_b2DefaultShapeDef)
 	ZEND_FE(b2DefaultChainDef, arginfo_b2DefaultChainDef)
 	ZEND_FE(b2DefaultDistanceJointDef, arginfo_b2DefaultDistanceJointDef)
-	ZEND_FE(b2DefaultMotorJointDef, arginfo_b2DefaultMotorJointDef)
-	ZEND_FE(b2DefaultMouseJointDef, arginfo_b2DefaultMouseJointDef)
 	ZEND_FE(b2DefaultFilterJointDef, arginfo_b2DefaultFilterJointDef)
+	ZEND_FE(b2DefaultMotorJointDef, arginfo_b2DefaultMotorJointDef)
+	ZEND_FE(b2DefaultMoverJointDef, arginfo_b2DefaultMoverJointDef)
+	ZEND_FE(b2DefaultPogoJointDef, arginfo_b2DefaultPogoJointDef)
 	ZEND_FE(b2DefaultPrismaticJointDef, arginfo_b2DefaultPrismaticJointDef)
 	ZEND_FE(b2DefaultRevoluteJointDef, arginfo_b2DefaultRevoluteJointDef)
 	ZEND_FE(b2DefaultWeldJointDef, arginfo_b2DefaultWeldJointDef)
+	ZEND_FE(b2DefaultMotionLockJointDef, arginfo_b2DefaultMotionLockJointDef)
 	ZEND_FE(b2DefaultWheelJointDef, arginfo_b2DefaultWheelJointDef)
 	ZEND_FE(b2DefaultExplosionDef, arginfo_b2DefaultExplosionDef)
+	ZEND_FE(b2GetGraphColor, arginfo_b2GetGraphColor)
 	ZEND_FE(b2DefaultDebugDraw, arginfo_b2DefaultDebugDraw)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2Task_methods[] = {
+	ZEND_ME(b2Task, __construct, arginfo_class_b2Task___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2TaskBatch_methods[] = {
+	ZEND_ME(b2TaskBatch, __construct, arginfo_class_b2TaskBatch___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
 static const zend_function_entry class_b2RayResult_methods[] = {
 	ZEND_ME(b2RayResult, __construct, arginfo_class_b2RayResult___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2Capacity_methods[] = {
+	ZEND_ME(b2Capacity, __construct, arginfo_class_b2Capacity___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -528,8 +662,18 @@ static const zend_function_entry class_b2Counters_methods[] = {
 	ZEND_FE_END
 };
 
+static const zend_function_entry class_b2JointDef_methods[] = {
+	ZEND_ME(b2JointDef, __construct, arginfo_class_b2JointDef___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
 static const zend_function_entry class_b2DistanceJointDef_methods[] = {
 	ZEND_ME(b2DistanceJointDef, __construct, arginfo_class_b2DistanceJointDef___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2FilterJointDef_methods[] = {
+	ZEND_ME(b2FilterJointDef, __construct, arginfo_class_b2FilterJointDef___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -538,13 +682,13 @@ static const zend_function_entry class_b2MotorJointDef_methods[] = {
 	ZEND_FE_END
 };
 
-static const zend_function_entry class_b2MouseJointDef_methods[] = {
-	ZEND_ME(b2MouseJointDef, __construct, arginfo_class_b2MouseJointDef___construct, ZEND_ACC_PUBLIC)
+static const zend_function_entry class_b2MoverJointDef_methods[] = {
+	ZEND_ME(b2MoverJointDef, __construct, arginfo_class_b2MoverJointDef___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
-static const zend_function_entry class_b2FilterJointDef_methods[] = {
-	ZEND_ME(b2FilterJointDef, __construct, arginfo_class_b2FilterJointDef___construct, ZEND_ACC_PUBLIC)
+static const zend_function_entry class_b2PogoJointDef_methods[] = {
+	ZEND_ME(b2PogoJointDef, __construct, arginfo_class_b2PogoJointDef___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -560,6 +704,11 @@ static const zend_function_entry class_b2RevoluteJointDef_methods[] = {
 
 static const zend_function_entry class_b2WeldJointDef_methods[] = {
 	ZEND_ME(b2WeldJointDef, __construct, arginfo_class_b2WeldJointDef___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2MotionLockJointDef_methods[] = {
+	ZEND_ME(b2MotionLockJointDef, __construct, arginfo_class_b2MotionLockJointDef___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -618,6 +767,16 @@ static const zend_function_entry class_b2BodyEvents_methods[] = {
 	ZEND_FE_END
 };
 
+static const zend_function_entry class_b2JointEvent_methods[] = {
+	ZEND_ME(b2JointEvent, __construct, arginfo_class_b2JointEvent___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2JointEvents_methods[] = {
+	ZEND_ME(b2JointEvents, __construct, arginfo_class_b2JointEvents___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
 static const zend_function_entry class_b2ContactData_methods[] = {
 	ZEND_ME(b2ContactData, __construct, arginfo_class_b2ContactData___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
@@ -628,10 +787,59 @@ static const zend_function_entry class_b2DebugDraw_methods[] = {
 	ZEND_FE_END
 };
 
+static const zend_function_entry class_b2ReplayInfo_methods[] = {
+	ZEND_ME(b2ReplayInfo, __construct, arginfo_class_b2ReplayInfo___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2ReplayQueryInfo_methods[] = {
+	ZEND_ME(b2ReplayQueryInfo, __construct, arginfo_class_b2ReplayQueryInfo___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2ReplayQueryHit_methods[] = {
+	ZEND_ME(b2ReplayQueryHit, __construct, arginfo_class_b2ReplayQueryHit___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2Replay_methods[] = {
+	ZEND_ME(b2Replay, __construct, arginfo_class_b2Replay___construct, ZEND_ACC_PRIVATE)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2Recording_methods[] = {
+	ZEND_ME(b2Recording, __construct, arginfo_class_b2Recording___construct, ZEND_ACC_PRIVATE)
+	ZEND_FE_END
+};
+
 static void register_types_symbols(int module_number)
 {
-	REGISTER_LONG_CONSTANT("B2_DEFAULT_MASK_BITS", (zend_long) B2_DEFAULT_MASK_BITS, CONST_PERSISTENT);
+	REGISTER_DOUBLE_CONSTANT("B2_HUGE", B2_HUGE, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_MAX_WORKERS", B2_MAX_WORKERS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_MAX_TASKS", B2_MAX_TASKS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_GRAPH_COLOR_COUNT", B2_GRAPH_COLOR_COUNT, CONST_PERSISTENT);
+	REGISTER_DOUBLE_CONSTANT("B2_LINEAR_SLOP", B2_LINEAR_SLOP, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_MAX_WORLDS", B2_MAX_WORLDS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_NAME_LENGTH", B2_NAME_LENGTH, CONST_PERSISTENT);
+	REGISTER_DOUBLE_CONSTANT("B2_MAX_ROTATION", B2_MAX_ROTATION, CONST_PERSISTENT);
+	REGISTER_DOUBLE_CONSTANT("B2_SPECULATIVE_DISTANCE", B2_SPECULATIVE_DISTANCE, CONST_PERSISTENT);
+	REGISTER_DOUBLE_CONSTANT("B2_CONTACT_RECYCLE_DISTANCE", B2_CONTACT_RECYCLE_DISTANCE, CONST_PERSISTENT);
+	REGISTER_DOUBLE_CONSTANT("B2_CONTACT_RECYCLE_COS_ANGLE", B2_CONTACT_RECYCLE_COS_ANGLE, CONST_PERSISTENT);
+	REGISTER_DOUBLE_CONSTANT("B2_MAX_AABB_MARGIN", B2_MAX_AABB_MARGIN, CONST_PERSISTENT);
+	REGISTER_DOUBLE_CONSTANT("B2_AABB_MARGIN_FRACTION", B2_AABB_MARGIN_FRACTION, CONST_PERSISTENT);
+	REGISTER_DOUBLE_CONSTANT("B2_TIME_TO_SLEEP", B2_TIME_TO_SLEEP, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_MAX_RESTITUTION_ITERATIONS", B2_MAX_RESTITUTION_ITERATIONS, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("B2_DEFAULT_CATEGORY_BITS", B2_DEFAULT_CATEGORY_BITS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("B2_DEFAULT_MASK_BITS", (zend_long) B2_DEFAULT_MASK_BITS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_taskPairs", b2_taskPairs, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_taskCollide", b2_taskCollide, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_taskTreeRebuild", b2_taskTreeRebuild, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_taskIslandSplit", b2_taskIslandSplit, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_taskSolver", b2_taskSolver, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_taskFinalize", b2_taskFinalize, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_taskContinuous", b2_taskContinuous, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_taskSensors", b2_taskSensors, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_taskTypeCount", b2_taskTypeCount, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_staticBody", b2_staticBody, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_kinematicBody", b2_kinematicBody, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_dynamicBody", b2_dynamicBody, CONST_PERSISTENT);
@@ -645,11 +853,234 @@ static void register_types_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("b2_distanceJoint", b2_distanceJoint, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_filterJoint", b2_filterJoint, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_motorJoint", b2_motorJoint, CONST_PERSISTENT);
-	REGISTER_LONG_CONSTANT("b2_mouseJoint", b2_mouseJoint, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_moverJoint", b2_moverJoint, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_pogoJoint", b2_pogoJoint, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_prismaticJoint", b2_prismaticJoint, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_revoluteJoint", b2_revoluteJoint, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_weldJoint", b2_weldJoint, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_wheelJoint", b2_wheelJoint, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_motionLockJoint", b2_motionLockJoint, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorAliceBlue", b2_colorAliceBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorAntiqueWhite", b2_colorAntiqueWhite, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorAqua", b2_colorAqua, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorAquamarine", b2_colorAquamarine, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorAzure", b2_colorAzure, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBeige", b2_colorBeige, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBisque", b2_colorBisque, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBlack", b2_colorBlack, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBlanchedAlmond", b2_colorBlanchedAlmond, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBlue", b2_colorBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBlueViolet", b2_colorBlueViolet, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBrown", b2_colorBrown, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBurlywood", b2_colorBurlywood, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorCadetBlue", b2_colorCadetBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorChartreuse", b2_colorChartreuse, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorChocolate", b2_colorChocolate, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorCoral", b2_colorCoral, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorCornflowerBlue", b2_colorCornflowerBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorCornsilk", b2_colorCornsilk, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorCrimson", b2_colorCrimson, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorCyan", b2_colorCyan, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkBlue", b2_colorDarkBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkCyan", b2_colorDarkCyan, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkGoldenRod", b2_colorDarkGoldenRod, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkGray", b2_colorDarkGray, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkGreen", b2_colorDarkGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkKhaki", b2_colorDarkKhaki, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkMagenta", b2_colorDarkMagenta, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkOliveGreen", b2_colorDarkOliveGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkOrange", b2_colorDarkOrange, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkOrchid", b2_colorDarkOrchid, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkRed", b2_colorDarkRed, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkSalmon", b2_colorDarkSalmon, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkSeaGreen", b2_colorDarkSeaGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkSlateBlue", b2_colorDarkSlateBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkSlateGray", b2_colorDarkSlateGray, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkTurquoise", b2_colorDarkTurquoise, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDarkViolet", b2_colorDarkViolet, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDeepPink", b2_colorDeepPink, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDeepSkyBlue", b2_colorDeepSkyBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDimGray", b2_colorDimGray, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorDodgerBlue", b2_colorDodgerBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorFireBrick", b2_colorFireBrick, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorFloralWhite", b2_colorFloralWhite, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorForestGreen", b2_colorForestGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorFuchsia", b2_colorFuchsia, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorGainsboro", b2_colorGainsboro, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorGhostWhite", b2_colorGhostWhite, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorGold", b2_colorGold, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorGoldenRod", b2_colorGoldenRod, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorGray", b2_colorGray, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorGreen", b2_colorGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorGreenYellow", b2_colorGreenYellow, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorHoneyDew", b2_colorHoneyDew, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorHotPink", b2_colorHotPink, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorIndianRed", b2_colorIndianRed, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorIndigo", b2_colorIndigo, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorIvory", b2_colorIvory, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorKhaki", b2_colorKhaki, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLavender", b2_colorLavender, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLavenderBlush", b2_colorLavenderBlush, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLawnGreen", b2_colorLawnGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLemonChiffon", b2_colorLemonChiffon, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightBlue", b2_colorLightBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightCoral", b2_colorLightCoral, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightCyan", b2_colorLightCyan, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightGoldenRodYellow", b2_colorLightGoldenRodYellow, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightGray", b2_colorLightGray, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightGreen", b2_colorLightGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightPink", b2_colorLightPink, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightSalmon", b2_colorLightSalmon, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightSeaGreen", b2_colorLightSeaGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightSkyBlue", b2_colorLightSkyBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightSlateGray", b2_colorLightSlateGray, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightSteelBlue", b2_colorLightSteelBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLightYellow", b2_colorLightYellow, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLime", b2_colorLime, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLimeGreen", b2_colorLimeGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorLinen", b2_colorLinen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMagenta", b2_colorMagenta, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMaroon", b2_colorMaroon, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMediumAquaMarine", b2_colorMediumAquaMarine, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMediumBlue", b2_colorMediumBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMediumOrchid", b2_colorMediumOrchid, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMediumPurple", b2_colorMediumPurple, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMediumSeaGreen", b2_colorMediumSeaGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMediumSlateBlue", b2_colorMediumSlateBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMediumSpringGreen", b2_colorMediumSpringGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMediumTurquoise", b2_colorMediumTurquoise, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMediumVioletRed", b2_colorMediumVioletRed, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMidnightBlue", b2_colorMidnightBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMintCream", b2_colorMintCream, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMistyRose", b2_colorMistyRose, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorMoccasin", b2_colorMoccasin, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorNavajoWhite", b2_colorNavajoWhite, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorNavy", b2_colorNavy, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorOldLace", b2_colorOldLace, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorOlive", b2_colorOlive, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorOliveDrab", b2_colorOliveDrab, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorOrange", b2_colorOrange, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorOrangeRed", b2_colorOrangeRed, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorOrchid", b2_colorOrchid, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPaleGoldenRod", b2_colorPaleGoldenRod, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPaleGreen", b2_colorPaleGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPaleTurquoise", b2_colorPaleTurquoise, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPaleVioletRed", b2_colorPaleVioletRed, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPapayaWhip", b2_colorPapayaWhip, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPeachPuff", b2_colorPeachPuff, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPeru", b2_colorPeru, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPink", b2_colorPink, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPlum", b2_colorPlum, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPowderBlue", b2_colorPowderBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorPurple", b2_colorPurple, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorRebeccaPurple", b2_colorRebeccaPurple, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorRed", b2_colorRed, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorRosyBrown", b2_colorRosyBrown, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorRoyalBlue", b2_colorRoyalBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSaddleBrown", b2_colorSaddleBrown, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSalmon", b2_colorSalmon, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSandyBrown", b2_colorSandyBrown, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSeaGreen", b2_colorSeaGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSeaShell", b2_colorSeaShell, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSienna", b2_colorSienna, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSilver", b2_colorSilver, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSkyBlue", b2_colorSkyBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSlateBlue", b2_colorSlateBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSlateGray", b2_colorSlateGray, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSnow", b2_colorSnow, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSpringGreen", b2_colorSpringGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorSteelBlue", b2_colorSteelBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorTan", b2_colorTan, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorTeal", b2_colorTeal, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorThistle", b2_colorThistle, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorTomato", b2_colorTomato, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorTurquoise", b2_colorTurquoise, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorViolet", b2_colorViolet, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorWheat", b2_colorWheat, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorWhite", b2_colorWhite, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorWhiteSmoke", b2_colorWhiteSmoke, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorYellow", b2_colorYellow, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorYellowGreen", b2_colorYellowGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBox2DRed", b2_colorBox2DRed, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBox2DBlue", b2_colorBox2DBlue, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBox2DGreen", b2_colorBox2DGreen, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_colorBox2DYellow", b2_colorBox2DYellow, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_replayQueryOverlapAABB", b2_replayQueryOverlapAABB, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_replayQueryOverlapShape", b2_replayQueryOverlapShape, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_replayQueryCastRay", b2_replayQueryCastRay, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_replayQueryCastShape", b2_replayQueryCastShape, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_replayQueryCollideMover", b2_replayQueryCollideMover, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_replayQueryCastRayClosest", b2_replayQueryCastRayClosest, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_replayQueryCastMover", b2_replayQueryCastMover, CONST_PERSISTENT);
+}
+
+static zend_class_entry *register_class_b2Task(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2Task", class_b2Task_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_fcn_default_value;
+	ZVAL_NULL(&property_fcn_default_value);
+	zend_string *property_fcn_name = zend_string_init("fcn", sizeof("fcn") - 1, 1);
+	zend_string *property_fcn_class_Closure = zend_string_init("Closure", sizeof("Closure")-1, 1);
+	zend_declare_typed_property(class_entry, property_fcn_name, &property_fcn_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_fcn_class_Closure, 0, MAY_BE_NULL));
+	zend_string_release(property_fcn_name);
+
+	zval property_context_default_value;
+	ZVAL_LONG(&property_context_default_value, 0);
+	zend_string *property_context_name = zend_string_init("context", sizeof("context") - 1, 1);
+	zend_declare_typed_property(class_entry, property_context_name, &property_context_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_context_name);
+
+	zval property_type_default_value;
+	ZVAL_LONG(&property_type_default_value, 0);
+	zend_string *property_type_name = zend_string_init("type", sizeof("type") - 1, 1);
+	zend_declare_typed_property(class_entry, property_type_name, &property_type_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_type_name);
+
+	zval property_deferred_default_value;
+	ZVAL_FALSE(&property_deferred_default_value);
+	zend_string *property_deferred_name = zend_string_init("deferred", sizeof("deferred") - 1, 1);
+	zend_declare_typed_property(class_entry, property_deferred_name, &property_deferred_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_deferred_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2TaskBatch(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2TaskBatch", class_b2TaskBatch_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_tasks_default_value;
+	ZVAL_EMPTY_ARRAY(&property_tasks_default_value);
+	zend_string *property_tasks_name = zend_string_init("tasks", sizeof("tasks") - 1, 1);
+	zend_declare_typed_property(class_entry, property_tasks_name, &property_tasks_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_tasks_name);
+
+	zval property_count_default_value;
+	ZVAL_LONG(&property_count_default_value, 0);
+	zend_string *property_count_name = zend_string_init("count", sizeof("count") - 1, 1);
+	zend_declare_typed_property(class_entry, property_count_name, &property_count_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_count_name);
+
+	zval property_joinTasks_default_value;
+	ZVAL_EMPTY_ARRAY(&property_joinTasks_default_value);
+	zend_string *property_joinTasks_name = zend_string_init("joinTasks", sizeof("joinTasks") - 1, 1);
+	zend_declare_typed_property(class_entry, property_joinTasks_name, &property_joinTasks_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_joinTasks_name);
+
+	zval property_joinCount_default_value;
+	ZVAL_LONG(&property_joinCount_default_value, 0);
+	zend_string *property_joinCount_name = zend_string_init("joinCount", sizeof("joinCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_joinCount_name, &property_joinCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_joinCount_name);
+
+	return class_entry;
 }
 
 static zend_class_entry *register_class_b2RayResult(void)
@@ -707,6 +1138,52 @@ static zend_class_entry *register_class_b2RayResult(void)
 	return class_entry;
 }
 
+static zend_class_entry *register_class_b2Capacity(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2Capacity", class_b2Capacity_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_staticShapeCount_default_value;
+	ZVAL_LONG(&property_staticShapeCount_default_value, 0);
+	zend_string *property_staticShapeCount_name = zend_string_init("staticShapeCount", sizeof("staticShapeCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_staticShapeCount_name, &property_staticShapeCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_staticShapeCount_name);
+
+	zval property_dynamicShapeCount_default_value;
+	ZVAL_LONG(&property_dynamicShapeCount_default_value, 0);
+	zend_string *property_dynamicShapeCount_name = zend_string_init("dynamicShapeCount", sizeof("dynamicShapeCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_dynamicShapeCount_name, &property_dynamicShapeCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_dynamicShapeCount_name);
+
+	zval property_staticBodyCount_default_value;
+	ZVAL_LONG(&property_staticBodyCount_default_value, 0);
+	zend_string *property_staticBodyCount_name = zend_string_init("staticBodyCount", sizeof("staticBodyCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_staticBodyCount_name, &property_staticBodyCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_staticBodyCount_name);
+
+	zval property_dynamicBodyCount_default_value;
+	ZVAL_LONG(&property_dynamicBodyCount_default_value, 0);
+	zend_string *property_dynamicBodyCount_name = zend_string_init("dynamicBodyCount", sizeof("dynamicBodyCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_dynamicBodyCount_name, &property_dynamicBodyCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_dynamicBodyCount_name);
+
+	zval property_contactCount_default_value;
+	ZVAL_LONG(&property_contactCount_default_value, 0);
+	zend_string *property_contactCount_name = zend_string_init("contactCount", sizeof("contactCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_contactCount_name, &property_contactCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_contactCount_name);
+
+	zval property_arenaByteCount_default_value;
+	ZVAL_LONG(&property_arenaByteCount_default_value, 0);
+	zend_string *property_arenaByteCount_name = zend_string_init("arenaByteCount", sizeof("arenaByteCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_arenaByteCount_name, &property_arenaByteCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_arenaByteCount_name);
+
+	return class_entry;
+}
+
 static zend_class_entry *register_class_b2WorldDef(void)
 {
 	zend_class_entry ce, *class_entry;
@@ -727,6 +1204,18 @@ static zend_class_entry *register_class_b2WorldDef(void)
 	zend_declare_typed_property(class_entry, property_restitutionThreshold_name, &property_restitutionThreshold_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_restitutionThreshold_name);
 
+	zval property_restitutionIterations_default_value;
+	ZVAL_LONG(&property_restitutionIterations_default_value, 0);
+	zend_string *property_restitutionIterations_name = zend_string_init("restitutionIterations", sizeof("restitutionIterations") - 1, 1);
+	zend_declare_typed_property(class_entry, property_restitutionIterations_name, &property_restitutionIterations_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_restitutionIterations_name);
+
+	zval property_enableRestitutionPropagation_default_value;
+	ZVAL_FALSE(&property_enableRestitutionPropagation_default_value);
+	zend_string *property_enableRestitutionPropagation_name = zend_string_init("enableRestitutionPropagation", sizeof("enableRestitutionPropagation") - 1, 1);
+	zend_declare_typed_property(class_entry, property_enableRestitutionPropagation_name, &property_enableRestitutionPropagation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_enableRestitutionPropagation_name);
+
 	zval property_hitEventThreshold_default_value;
 	ZVAL_DOUBLE(&property_hitEventThreshold_default_value, 0.0);
 	zend_string *property_hitEventThreshold_name = zend_string_init("hitEventThreshold", sizeof("hitEventThreshold") - 1, 1);
@@ -745,11 +1234,11 @@ static zend_class_entry *register_class_b2WorldDef(void)
 	zend_declare_typed_property(class_entry, property_contactDampingRatio_name, &property_contactDampingRatio_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_contactDampingRatio_name);
 
-	zval property_maxContactPushSpeed_default_value;
-	ZVAL_DOUBLE(&property_maxContactPushSpeed_default_value, 0.0);
-	zend_string *property_maxContactPushSpeed_name = zend_string_init("maxContactPushSpeed", sizeof("maxContactPushSpeed") - 1, 1);
-	zend_declare_typed_property(class_entry, property_maxContactPushSpeed_name, &property_maxContactPushSpeed_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_maxContactPushSpeed_name);
+	zval property_contactSpeed_default_value;
+	ZVAL_DOUBLE(&property_contactSpeed_default_value, 0.0);
+	zend_string *property_contactSpeed_name = zend_string_init("contactSpeed", sizeof("contactSpeed") - 1, 1);
+	zend_declare_typed_property(class_entry, property_contactSpeed_name, &property_contactSpeed_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_contactSpeed_name);
 
 	zval property_maximumLinearSpeed_default_value;
 	ZVAL_DOUBLE(&property_maximumLinearSpeed_default_value, 0.0);
@@ -794,6 +1283,13 @@ static zend_class_entry *register_class_b2WorldDef(void)
 	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
 	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_userData_name);
+
+	zval property_capacity_default_value;
+	ZVAL_UNDEF(&property_capacity_default_value);
+	zend_string *property_capacity_name = zend_string_init("capacity", sizeof("capacity") - 1, 1);
+	zend_string *property_capacity_class_b2Capacity = zend_string_init("b2Capacity", sizeof("b2Capacity")-1, 1);
+	zend_declare_typed_property(class_entry, property_capacity_name, &property_capacity_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_capacity_class_b2Capacity, 0, 0));
+	zend_string_release(property_capacity_name);
 
 	zval property_internalValue_default_value;
 	ZVAL_LONG(&property_internalValue_default_value, 0);
@@ -868,6 +1364,12 @@ static zend_class_entry *register_class_b2BodyDef(void)
 	zend_declare_typed_property(class_entry, property_sleepThreshold_name, &property_sleepThreshold_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_sleepThreshold_name);
 
+	zval property_safetyFactor_default_value;
+	ZVAL_DOUBLE(&property_safetyFactor_default_value, 0.0);
+	zend_string *property_safetyFactor_name = zend_string_init("safetyFactor", sizeof("safetyFactor") - 1, 1);
+	zend_declare_typed_property(class_entry, property_safetyFactor_name, &property_safetyFactor_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_safetyFactor_name);
+
 	zval property_name_default_value;
 	ZVAL_NULL(&property_name_default_value);
 	zend_string *property_name_name = zend_string_init("name", sizeof("name") - 1, 1);
@@ -880,6 +1382,12 @@ static zend_class_entry *register_class_b2BodyDef(void)
 	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_userData_name);
 
+	zval property_fixedRotation_default_value;
+	ZVAL_FALSE(&property_fixedRotation_default_value);
+	zend_string *property_fixedRotation_name = zend_string_init("fixedRotation", sizeof("fixedRotation") - 1, 1);
+	zend_declare_typed_property(class_entry, property_fixedRotation_name, &property_fixedRotation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_fixedRotation_name);
+
 	zval property_enableSleep_default_value;
 	ZVAL_FALSE(&property_enableSleep_default_value);
 	zend_string *property_enableSleep_name = zend_string_init("enableSleep", sizeof("enableSleep") - 1, 1);
@@ -891,12 +1399,6 @@ static zend_class_entry *register_class_b2BodyDef(void)
 	zend_string *property_isAwake_name = zend_string_init("isAwake", sizeof("isAwake") - 1, 1);
 	zend_declare_typed_property(class_entry, property_isAwake_name, &property_isAwake_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
 	zend_string_release(property_isAwake_name);
-
-	zval property_fixedRotation_default_value;
-	ZVAL_FALSE(&property_fixedRotation_default_value);
-	zend_string *property_fixedRotation_name = zend_string_init("fixedRotation", sizeof("fixedRotation") - 1, 1);
-	zend_declare_typed_property(class_entry, property_fixedRotation_name, &property_fixedRotation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_fixedRotation_name);
 
 	zval property_isBullet_default_value;
 	ZVAL_FALSE(&property_isBullet_default_value);
@@ -915,6 +1417,12 @@ static zend_class_entry *register_class_b2BodyDef(void)
 	zend_string *property_allowFastRotation_name = zend_string_init("allowFastRotation", sizeof("allowFastRotation") - 1, 1);
 	zend_declare_typed_property(class_entry, property_allowFastRotation_name, &property_allowFastRotation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
 	zend_string_release(property_allowFastRotation_name);
+
+	zval property_enableContactRecycling_default_value;
+	ZVAL_FALSE(&property_enableContactRecycling_default_value);
+	zend_string *property_enableContactRecycling_name = zend_string_init("enableContactRecycling", sizeof("enableContactRecycling") - 1, 1);
+	zend_declare_typed_property(class_entry, property_enableContactRecycling_name, &property_enableContactRecycling_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_enableContactRecycling_name);
 
 	zval property_internalValue_default_value;
 	ZVAL_LONG(&property_internalValue_default_value, 0);
@@ -1054,6 +1562,12 @@ static zend_class_entry *register_class_b2ShapeDef(void)
 	zend_declare_typed_property(class_entry, property_filter_name, &property_filter_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_filter_class_b2Filter, 0, 0));
 	zend_string_release(property_filter_name);
 
+	zval property_enableCustomFiltering_default_value;
+	ZVAL_FALSE(&property_enableCustomFiltering_default_value);
+	zend_string *property_enableCustomFiltering_name = zend_string_init("enableCustomFiltering", sizeof("enableCustomFiltering") - 1, 1);
+	zend_declare_typed_property(class_entry, property_enableCustomFiltering_name, &property_enableCustomFiltering_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_enableCustomFiltering_name);
+
 	zval property_isSensor_default_value;
 	ZVAL_FALSE(&property_isSensor_default_value);
 	zend_string *property_isSensor_name = zend_string_init("isSensor", sizeof("isSensor") - 1, 1);
@@ -1124,11 +1638,25 @@ static zend_class_entry *register_class_b2ChainDef(void)
 	zend_declare_typed_property(class_entry, property_points_name, &property_points_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
 	zend_string_release(property_points_name);
 
-	zval property_count_default_value;
-	ZVAL_LONG(&property_count_default_value, 0);
-	zend_string *property_count_name = zend_string_init("count", sizeof("count") - 1, 1);
-	zend_declare_typed_property(class_entry, property_count_name, &property_count_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_count_name);
+	zval property_pointCount_default_value;
+	ZVAL_LONG(&property_pointCount_default_value, 0);
+	zend_string *property_pointCount_name = zend_string_init("pointCount", sizeof("pointCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_pointCount_name, &property_pointCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_pointCount_name);
+
+	zval property_ghost1_default_value;
+	ZVAL_UNDEF(&property_ghost1_default_value);
+	zend_string *property_ghost1_name = zend_string_init("ghost1", sizeof("ghost1") - 1, 1);
+	zend_string *property_ghost1_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_ghost1_name, &property_ghost1_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_ghost1_class_b2Vec2, 0, 0));
+	zend_string_release(property_ghost1_name);
+
+	zval property_ghost2_default_value;
+	ZVAL_UNDEF(&property_ghost2_default_value);
+	zend_string *property_ghost2_name = zend_string_init("ghost2", sizeof("ghost2") - 1, 1);
+	zend_string *property_ghost2_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_ghost2_name, &property_ghost2_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_ghost2_class_b2Vec2, 0, 0));
+	zend_string_release(property_ghost2_name);
 
 	zval property_materials_default_value;
 	ZVAL_EMPTY_ARRAY(&property_materials_default_value);
@@ -1201,23 +1729,17 @@ static zend_class_entry *register_class_b2Profile(void)
 	zend_declare_typed_property(class_entry, property_solve_name, &property_solve_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_solve_name);
 
-	zval property_mergeIslands_default_value;
-	ZVAL_DOUBLE(&property_mergeIslands_default_value, 0.0);
-	zend_string *property_mergeIslands_name = zend_string_init("mergeIslands", sizeof("mergeIslands") - 1, 1);
-	zend_declare_typed_property(class_entry, property_mergeIslands_name, &property_mergeIslands_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_mergeIslands_name);
+	zval property_solverSetup_default_value;
+	ZVAL_DOUBLE(&property_solverSetup_default_value, 0.0);
+	zend_string *property_solverSetup_name = zend_string_init("solverSetup", sizeof("solverSetup") - 1, 1);
+	zend_declare_typed_property(class_entry, property_solverSetup_name, &property_solverSetup_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_solverSetup_name);
 
-	zval property_prepareStages_default_value;
-	ZVAL_DOUBLE(&property_prepareStages_default_value, 0.0);
-	zend_string *property_prepareStages_name = zend_string_init("prepareStages", sizeof("prepareStages") - 1, 1);
-	zend_declare_typed_property(class_entry, property_prepareStages_name, &property_prepareStages_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_prepareStages_name);
-
-	zval property_solveConstraints_default_value;
-	ZVAL_DOUBLE(&property_solveConstraints_default_value, 0.0);
-	zend_string *property_solveConstraints_name = zend_string_init("solveConstraints", sizeof("solveConstraints") - 1, 1);
-	zend_declare_typed_property(class_entry, property_solveConstraints_name, &property_solveConstraints_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_solveConstraints_name);
+	zval property_constraints_default_value;
+	ZVAL_DOUBLE(&property_constraints_default_value, 0.0);
+	zend_string *property_constraints_name = zend_string_init("constraints", sizeof("constraints") - 1, 1);
+	zend_declare_typed_property(class_entry, property_constraints_name, &property_constraints_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_constraints_name);
 
 	zval property_prepareConstraints_default_value;
 	ZVAL_DOUBLE(&property_prepareConstraints_default_value, 0.0);
@@ -1255,11 +1777,11 @@ static zend_class_entry *register_class_b2Profile(void)
 	zend_declare_typed_property(class_entry, property_relaxImpulses_name, &property_relaxImpulses_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_relaxImpulses_name);
 
-	zval property_applyRestitution_default_value;
-	ZVAL_DOUBLE(&property_applyRestitution_default_value, 0.0);
-	zend_string *property_applyRestitution_name = zend_string_init("applyRestitution", sizeof("applyRestitution") - 1, 1);
-	zend_declare_typed_property(class_entry, property_applyRestitution_name, &property_applyRestitution_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_applyRestitution_name);
+	zval property_restitution_default_value;
+	ZVAL_DOUBLE(&property_restitution_default_value, 0.0);
+	zend_string *property_restitution_name = zend_string_init("restitution", sizeof("restitution") - 1, 1);
+	zend_declare_typed_property(class_entry, property_restitution_name, &property_restitution_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_restitution_name);
 
 	zval property_storeImpulses_default_value;
 	ZVAL_DOUBLE(&property_storeImpulses_default_value, 0.0);
@@ -1278,6 +1800,18 @@ static zend_class_entry *register_class_b2Profile(void)
 	zend_string *property_transforms_name = zend_string_init("transforms", sizeof("transforms") - 1, 1);
 	zend_declare_typed_property(class_entry, property_transforms_name, &property_transforms_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_transforms_name);
+
+	zval property_sensorHits_default_value;
+	ZVAL_DOUBLE(&property_sensorHits_default_value, 0.0);
+	zend_string *property_sensorHits_name = zend_string_init("sensorHits", sizeof("sensorHits") - 1, 1);
+	zend_declare_typed_property(class_entry, property_sensorHits_name, &property_sensorHits_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_sensorHits_name);
+
+	zval property_jointEvents_default_value;
+	ZVAL_DOUBLE(&property_jointEvents_default_value, 0.0);
+	zend_string *property_jointEvents_name = zend_string_init("jointEvents", sizeof("jointEvents") - 1, 1);
+	zend_declare_typed_property(class_entry, property_jointEvents_name, &property_jointEvents_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_jointEvents_name);
 
 	zval property_hitEvents_default_value;
 	ZVAL_DOUBLE(&property_hitEvents_default_value, 0.0);
@@ -1318,6 +1852,12 @@ static zend_class_entry *register_class_b2Counters(void)
 
 	INIT_CLASS_ENTRY(ce, "b2Counters", class_b2Counters_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_byteCount_default_value;
+	ZVAL_LONG(&property_byteCount_default_value, 0);
+	zend_string *property_byteCount_name = zend_string_init("byteCount", sizeof("byteCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_byteCount_name, &property_byteCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_byteCount_name);
 
 	zval property_bodyCount_default_value;
 	ZVAL_LONG(&property_bodyCount_default_value, 0);
@@ -1367,17 +1907,17 @@ static zend_class_entry *register_class_b2Counters(void)
 	zend_declare_typed_property(class_entry, property_treeHeight_name, &property_treeHeight_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_treeHeight_name);
 
-	zval property_byteCount_default_value;
-	ZVAL_LONG(&property_byteCount_default_value, 0);
-	zend_string *property_byteCount_name = zend_string_init("byteCount", sizeof("byteCount") - 1, 1);
-	zend_declare_typed_property(class_entry, property_byteCount_name, &property_byteCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_byteCount_name);
-
 	zval property_taskCount_default_value;
 	ZVAL_LONG(&property_taskCount_default_value, 0);
 	zend_string *property_taskCount_name = zend_string_init("taskCount", sizeof("taskCount") - 1, 1);
 	zend_declare_typed_property(class_entry, property_taskCount_name, &property_taskCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_taskCount_name);
+
+	zval property_enqueueCount_default_value;
+	ZVAL_LONG(&property_enqueueCount_default_value, 0);
+	zend_string *property_enqueueCount_name = zend_string_init("enqueueCount", sizeof("enqueueCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_enqueueCount_name, &property_enqueueCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_enqueueCount_name);
 
 	zval property_colorCounts_default_value;
 	ZVAL_EMPTY_ARRAY(&property_colorCounts_default_value);
@@ -1385,15 +1925,33 @@ static zend_class_entry *register_class_b2Counters(void)
 	zend_declare_typed_property(class_entry, property_colorCounts_name, &property_colorCounts_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
 	zend_string_release(property_colorCounts_name);
 
+	zval property_awakeContactCount_default_value;
+	ZVAL_LONG(&property_awakeContactCount_default_value, 0);
+	zend_string *property_awakeContactCount_name = zend_string_init("awakeContactCount", sizeof("awakeContactCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_awakeContactCount_name, &property_awakeContactCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_awakeContactCount_name);
+
+	zval property_recycledContactCount_default_value;
+	ZVAL_LONG(&property_recycledContactCount_default_value, 0);
+	zend_string *property_recycledContactCount_name = zend_string_init("recycledContactCount", sizeof("recycledContactCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_recycledContactCount_name, &property_recycledContactCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_recycledContactCount_name);
+
 	return class_entry;
 }
 
-static zend_class_entry *register_class_b2DistanceJointDef(void)
+static zend_class_entry *register_class_b2JointDef(void)
 {
 	zend_class_entry ce, *class_entry;
 
-	INIT_CLASS_ENTRY(ce, "b2DistanceJointDef", class_b2DistanceJointDef_methods);
+	INIT_CLASS_ENTRY(ce, "b2JointDef", class_b2JointDef_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_userData_default_value;
+	ZVAL_LONG(&property_userData_default_value, 0);
+	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
+	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_userData_name);
 
 	zval property_bodyIdA_default_value;
 	ZVAL_UNDEF(&property_bodyIdA_default_value);
@@ -1409,19 +1967,72 @@ static zend_class_entry *register_class_b2DistanceJointDef(void)
 	zend_declare_typed_property(class_entry, property_bodyIdB_name, &property_bodyIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdB_class_b2BodyId, 0, 0));
 	zend_string_release(property_bodyIdB_name);
 
-	zval property_localAnchorA_default_value;
-	ZVAL_UNDEF(&property_localAnchorA_default_value);
-	zend_string *property_localAnchorA_name = zend_string_init("localAnchorA", sizeof("localAnchorA") - 1, 1);
-	zend_string *property_localAnchorA_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorA_name, &property_localAnchorA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorA_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorA_name);
+	zval property_localFrameA_default_value;
+	ZVAL_UNDEF(&property_localFrameA_default_value);
+	zend_string *property_localFrameA_name = zend_string_init("localFrameA", sizeof("localFrameA") - 1, 1);
+	zend_string *property_localFrameA_class_b2Transform = zend_string_init("b2Transform", sizeof("b2Transform")-1, 1);
+	zend_declare_typed_property(class_entry, property_localFrameA_name, &property_localFrameA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localFrameA_class_b2Transform, 0, 0));
+	zend_string_release(property_localFrameA_name);
 
-	zval property_localAnchorB_default_value;
-	ZVAL_UNDEF(&property_localAnchorB_default_value);
-	zend_string *property_localAnchorB_name = zend_string_init("localAnchorB", sizeof("localAnchorB") - 1, 1);
-	zend_string *property_localAnchorB_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorB_name, &property_localAnchorB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorB_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorB_name);
+	zval property_localFrameB_default_value;
+	ZVAL_UNDEF(&property_localFrameB_default_value);
+	zend_string *property_localFrameB_name = zend_string_init("localFrameB", sizeof("localFrameB") - 1, 1);
+	zend_string *property_localFrameB_class_b2Transform = zend_string_init("b2Transform", sizeof("b2Transform")-1, 1);
+	zend_declare_typed_property(class_entry, property_localFrameB_name, &property_localFrameB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localFrameB_class_b2Transform, 0, 0));
+	zend_string_release(property_localFrameB_name);
+
+	zval property_forceThreshold_default_value;
+	ZVAL_DOUBLE(&property_forceThreshold_default_value, 0.0);
+	zend_string *property_forceThreshold_name = zend_string_init("forceThreshold", sizeof("forceThreshold") - 1, 1);
+	zend_declare_typed_property(class_entry, property_forceThreshold_name, &property_forceThreshold_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_forceThreshold_name);
+
+	zval property_torqueThreshold_default_value;
+	ZVAL_DOUBLE(&property_torqueThreshold_default_value, 0.0);
+	zend_string *property_torqueThreshold_name = zend_string_init("torqueThreshold", sizeof("torqueThreshold") - 1, 1);
+	zend_declare_typed_property(class_entry, property_torqueThreshold_name, &property_torqueThreshold_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_torqueThreshold_name);
+
+	zval property_constraintHertz_default_value;
+	ZVAL_DOUBLE(&property_constraintHertz_default_value, 0.0);
+	zend_string *property_constraintHertz_name = zend_string_init("constraintHertz", sizeof("constraintHertz") - 1, 1);
+	zend_declare_typed_property(class_entry, property_constraintHertz_name, &property_constraintHertz_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_constraintHertz_name);
+
+	zval property_constraintDampingRatio_default_value;
+	ZVAL_DOUBLE(&property_constraintDampingRatio_default_value, 0.0);
+	zend_string *property_constraintDampingRatio_name = zend_string_init("constraintDampingRatio", sizeof("constraintDampingRatio") - 1, 1);
+	zend_declare_typed_property(class_entry, property_constraintDampingRatio_name, &property_constraintDampingRatio_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_constraintDampingRatio_name);
+
+	zval property_drawScale_default_value;
+	ZVAL_DOUBLE(&property_drawScale_default_value, 0.0);
+	zend_string *property_drawScale_name = zend_string_init("drawScale", sizeof("drawScale") - 1, 1);
+	zend_declare_typed_property(class_entry, property_drawScale_name, &property_drawScale_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_drawScale_name);
+
+	zval property_collideConnected_default_value;
+	ZVAL_FALSE(&property_collideConnected_default_value);
+	zend_string *property_collideConnected_name = zend_string_init("collideConnected", sizeof("collideConnected") - 1, 1);
+	zend_declare_typed_property(class_entry, property_collideConnected_name, &property_collideConnected_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_collideConnected_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2DistanceJointDef(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2DistanceJointDef", class_b2DistanceJointDef_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
 
 	zval property_length_default_value;
 	ZVAL_DOUBLE(&property_length_default_value, 0.0);
@@ -1434,6 +2045,18 @@ static zend_class_entry *register_class_b2DistanceJointDef(void)
 	zend_string *property_enableSpring_name = zend_string_init("enableSpring", sizeof("enableSpring") - 1, 1);
 	zend_declare_typed_property(class_entry, property_enableSpring_name, &property_enableSpring_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
 	zend_string_release(property_enableSpring_name);
+
+	zval property_lowerSpringForce_default_value;
+	ZVAL_DOUBLE(&property_lowerSpringForce_default_value, 0.0);
+	zend_string *property_lowerSpringForce_name = zend_string_init("lowerSpringForce", sizeof("lowerSpringForce") - 1, 1);
+	zend_declare_typed_property(class_entry, property_lowerSpringForce_name, &property_lowerSpringForce_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_lowerSpringForce_name);
+
+	zval property_upperSpringForce_default_value;
+	ZVAL_DOUBLE(&property_upperSpringForce_default_value, 0.0);
+	zend_string *property_upperSpringForce_name = zend_string_init("upperSpringForce", sizeof("upperSpringForce") - 1, 1);
+	zend_declare_typed_property(class_entry, property_upperSpringForce_name, &property_upperSpringForce_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_upperSpringForce_name);
 
 	zval property_hertz_default_value;
 	ZVAL_DOUBLE(&property_hertz_default_value, 0.0);
@@ -1483,17 +2106,28 @@ static zend_class_entry *register_class_b2DistanceJointDef(void)
 	zend_declare_typed_property(class_entry, property_motorSpeed_name, &property_motorSpeed_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_motorSpeed_name);
 
-	zval property_collideConnected_default_value;
-	ZVAL_FALSE(&property_collideConnected_default_value);
-	zend_string *property_collideConnected_name = zend_string_init("collideConnected", sizeof("collideConnected") - 1, 1);
-	zend_declare_typed_property(class_entry, property_collideConnected_name, &property_collideConnected_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_collideConnected_name);
+	zval property_internalValue_default_value;
+	ZVAL_LONG(&property_internalValue_default_value, 0);
+	zend_string *property_internalValue_name = zend_string_init("internalValue", sizeof("internalValue") - 1, 1);
+	zend_declare_typed_property(class_entry, property_internalValue_name, &property_internalValue_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_internalValue_name);
 
-	zval property_userData_default_value;
-	ZVAL_LONG(&property_userData_default_value, 0);
-	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
-	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_userData_name);
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2FilterJointDef(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2FilterJointDef", class_b2FilterJointDef_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
 
 	zval property_internalValue_default_value;
 	ZVAL_LONG(&property_internalValue_default_value, 0);
@@ -1511,62 +2145,73 @@ static zend_class_entry *register_class_b2MotorJointDef(void)
 	INIT_CLASS_ENTRY(ce, "b2MotorJointDef", class_b2MotorJointDef_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
-	zval property_bodyIdA_default_value;
-	ZVAL_UNDEF(&property_bodyIdA_default_value);
-	zend_string *property_bodyIdA_name = zend_string_init("bodyIdA", sizeof("bodyIdA") - 1, 1);
-	zend_string *property_bodyIdA_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdA_name, &property_bodyIdA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdA_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdA_name);
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
 
-	zval property_bodyIdB_default_value;
-	ZVAL_UNDEF(&property_bodyIdB_default_value);
-	zend_string *property_bodyIdB_name = zend_string_init("bodyIdB", sizeof("bodyIdB") - 1, 1);
-	zend_string *property_bodyIdB_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdB_name, &property_bodyIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdB_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdB_name);
+	zval property_linearVelocity_default_value;
+	ZVAL_UNDEF(&property_linearVelocity_default_value);
+	zend_string *property_linearVelocity_name = zend_string_init("linearVelocity", sizeof("linearVelocity") - 1, 1);
+	zend_string *property_linearVelocity_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_linearVelocity_name, &property_linearVelocity_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_linearVelocity_class_b2Vec2, 0, 0));
+	zend_string_release(property_linearVelocity_name);
 
-	zval property_linearOffset_default_value;
-	ZVAL_UNDEF(&property_linearOffset_default_value);
-	zend_string *property_linearOffset_name = zend_string_init("linearOffset", sizeof("linearOffset") - 1, 1);
-	zend_string *property_linearOffset_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_linearOffset_name, &property_linearOffset_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_linearOffset_class_b2Vec2, 0, 0));
-	zend_string_release(property_linearOffset_name);
+	zval property_maxVelocityForce_default_value;
+	ZVAL_DOUBLE(&property_maxVelocityForce_default_value, 0.0);
+	zend_string *property_maxVelocityForce_name = zend_string_init("maxVelocityForce", sizeof("maxVelocityForce") - 1, 1);
+	zend_declare_typed_property(class_entry, property_maxVelocityForce_name, &property_maxVelocityForce_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_maxVelocityForce_name);
 
-	zval property_angularOffset_default_value;
-	ZVAL_DOUBLE(&property_angularOffset_default_value, 0.0);
-	zend_string *property_angularOffset_name = zend_string_init("angularOffset", sizeof("angularOffset") - 1, 1);
-	zend_declare_typed_property(class_entry, property_angularOffset_name, &property_angularOffset_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_angularOffset_name);
+	zval property_angularVelocity_default_value;
+	ZVAL_DOUBLE(&property_angularVelocity_default_value, 0.0);
+	zend_string *property_angularVelocity_name = zend_string_init("angularVelocity", sizeof("angularVelocity") - 1, 1);
+	zend_declare_typed_property(class_entry, property_angularVelocity_name, &property_angularVelocity_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_angularVelocity_name);
 
-	zval property_maxForce_default_value;
-	ZVAL_DOUBLE(&property_maxForce_default_value, 0.0);
-	zend_string *property_maxForce_name = zend_string_init("maxForce", sizeof("maxForce") - 1, 1);
-	zend_declare_typed_property(class_entry, property_maxForce_name, &property_maxForce_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_maxForce_name);
+	zval property_maxVelocityTorque_default_value;
+	ZVAL_DOUBLE(&property_maxVelocityTorque_default_value, 0.0);
+	zend_string *property_maxVelocityTorque_name = zend_string_init("maxVelocityTorque", sizeof("maxVelocityTorque") - 1, 1);
+	zend_declare_typed_property(class_entry, property_maxVelocityTorque_name, &property_maxVelocityTorque_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_maxVelocityTorque_name);
 
-	zval property_maxTorque_default_value;
-	ZVAL_DOUBLE(&property_maxTorque_default_value, 0.0);
-	zend_string *property_maxTorque_name = zend_string_init("maxTorque", sizeof("maxTorque") - 1, 1);
-	zend_declare_typed_property(class_entry, property_maxTorque_name, &property_maxTorque_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_maxTorque_name);
+	zval property_linearHertz_default_value;
+	ZVAL_DOUBLE(&property_linearHertz_default_value, 0.0);
+	zend_string *property_linearHertz_name = zend_string_init("linearHertz", sizeof("linearHertz") - 1, 1);
+	zend_declare_typed_property(class_entry, property_linearHertz_name, &property_linearHertz_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_linearHertz_name);
 
-	zval property_correctionFactor_default_value;
-	ZVAL_DOUBLE(&property_correctionFactor_default_value, 0.0);
-	zend_string *property_correctionFactor_name = zend_string_init("correctionFactor", sizeof("correctionFactor") - 1, 1);
-	zend_declare_typed_property(class_entry, property_correctionFactor_name, &property_correctionFactor_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_correctionFactor_name);
+	zval property_linearDampingRatio_default_value;
+	ZVAL_DOUBLE(&property_linearDampingRatio_default_value, 0.0);
+	zend_string *property_linearDampingRatio_name = zend_string_init("linearDampingRatio", sizeof("linearDampingRatio") - 1, 1);
+	zend_declare_typed_property(class_entry, property_linearDampingRatio_name, &property_linearDampingRatio_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_linearDampingRatio_name);
 
-	zval property_collideConnected_default_value;
-	ZVAL_FALSE(&property_collideConnected_default_value);
-	zend_string *property_collideConnected_name = zend_string_init("collideConnected", sizeof("collideConnected") - 1, 1);
-	zend_declare_typed_property(class_entry, property_collideConnected_name, &property_collideConnected_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_collideConnected_name);
+	zval property_maxSpringForce_default_value;
+	ZVAL_DOUBLE(&property_maxSpringForce_default_value, 0.0);
+	zend_string *property_maxSpringForce_name = zend_string_init("maxSpringForce", sizeof("maxSpringForce") - 1, 1);
+	zend_declare_typed_property(class_entry, property_maxSpringForce_name, &property_maxSpringForce_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_maxSpringForce_name);
 
-	zval property_userData_default_value;
-	ZVAL_LONG(&property_userData_default_value, 0);
-	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
-	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_userData_name);
+	zval property_angularHertz_default_value;
+	ZVAL_DOUBLE(&property_angularHertz_default_value, 0.0);
+	zend_string *property_angularHertz_name = zend_string_init("angularHertz", sizeof("angularHertz") - 1, 1);
+	zend_declare_typed_property(class_entry, property_angularHertz_name, &property_angularHertz_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_angularHertz_name);
+
+	zval property_angularDampingRatio_default_value;
+	ZVAL_DOUBLE(&property_angularDampingRatio_default_value, 0.0);
+	zend_string *property_angularDampingRatio_name = zend_string_init("angularDampingRatio", sizeof("angularDampingRatio") - 1, 1);
+	zend_declare_typed_property(class_entry, property_angularDampingRatio_name, &property_angularDampingRatio_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_angularDampingRatio_name);
+
+	zval property_maxSpringTorque_default_value;
+	ZVAL_DOUBLE(&property_maxSpringTorque_default_value, 0.0);
+	zend_string *property_maxSpringTorque_name = zend_string_init("maxSpringTorque", sizeof("maxSpringTorque") - 1, 1);
+	zend_declare_typed_property(class_entry, property_maxSpringTorque_name, &property_maxSpringTorque_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_maxSpringTorque_name);
 
 	zval property_internalValue_default_value;
 	ZVAL_LONG(&property_internalValue_default_value, 0);
@@ -1577,33 +2222,63 @@ static zend_class_entry *register_class_b2MotorJointDef(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_b2MouseJointDef(void)
+static zend_class_entry *register_class_b2MoverJointDef(void)
 {
 	zend_class_entry ce, *class_entry;
 
-	INIT_CLASS_ENTRY(ce, "b2MouseJointDef", class_b2MouseJointDef_methods);
+	INIT_CLASS_ENTRY(ce, "b2MoverJointDef", class_b2MoverJointDef_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
-	zval property_bodyIdA_default_value;
-	ZVAL_UNDEF(&property_bodyIdA_default_value);
-	zend_string *property_bodyIdA_name = zend_string_init("bodyIdA", sizeof("bodyIdA") - 1, 1);
-	zend_string *property_bodyIdA_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdA_name, &property_bodyIdA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdA_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdA_name);
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
 
-	zval property_bodyIdB_default_value;
-	ZVAL_UNDEF(&property_bodyIdB_default_value);
-	zend_string *property_bodyIdB_name = zend_string_init("bodyIdB", sizeof("bodyIdB") - 1, 1);
-	zend_string *property_bodyIdB_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdB_name, &property_bodyIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdB_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdB_name);
+	zval property_linearVelocity_default_value;
+	ZVAL_UNDEF(&property_linearVelocity_default_value);
+	zend_string *property_linearVelocity_name = zend_string_init("linearVelocity", sizeof("linearVelocity") - 1, 1);
+	zend_string *property_linearVelocity_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_linearVelocity_name, &property_linearVelocity_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_linearVelocity_class_b2Vec2, 0, 0));
+	zend_string_release(property_linearVelocity_name);
 
-	zval property_target_default_value;
-	ZVAL_UNDEF(&property_target_default_value);
-	zend_string *property_target_name = zend_string_init("target", sizeof("target") - 1, 1);
-	zend_string *property_target_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_target_name, &property_target_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_target_class_b2Vec2, 0, 0));
-	zend_string_release(property_target_name);
+	zval property_maxVelocityForce_default_value;
+	ZVAL_UNDEF(&property_maxVelocityForce_default_value);
+	zend_string *property_maxVelocityForce_name = zend_string_init("maxVelocityForce", sizeof("maxVelocityForce") - 1, 1);
+	zend_string *property_maxVelocityForce_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_maxVelocityForce_name, &property_maxVelocityForce_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_maxVelocityForce_class_b2Vec2, 0, 0));
+	zend_string_release(property_maxVelocityForce_name);
+
+	zval property_internalValue_default_value;
+	ZVAL_LONG(&property_internalValue_default_value, 0);
+	zend_string *property_internalValue_name = zend_string_init("internalValue", sizeof("internalValue") - 1, 1);
+	zend_declare_typed_property(class_entry, property_internalValue_name, &property_internalValue_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_internalValue_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2PogoJointDef(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2PogoJointDef", class_b2PogoJointDef_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
+
+	zval property_normal_default_value;
+	ZVAL_UNDEF(&property_normal_default_value);
+	zend_string *property_normal_name = zend_string_init("normal", sizeof("normal") - 1, 1);
+	zend_string *property_normal_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_normal_name, &property_normal_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_normal_class_b2Vec2, 0, 0));
+	zend_string_release(property_normal_name);
 
 	zval property_hertz_default_value;
 	ZVAL_DOUBLE(&property_hertz_default_value, 0.0);
@@ -1617,59 +2292,35 @@ static zend_class_entry *register_class_b2MouseJointDef(void)
 	zend_declare_typed_property(class_entry, property_dampingRatio_name, &property_dampingRatio_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_dampingRatio_name);
 
-	zval property_maxForce_default_value;
-	ZVAL_DOUBLE(&property_maxForce_default_value, 0.0);
-	zend_string *property_maxForce_name = zend_string_init("maxForce", sizeof("maxForce") - 1, 1);
-	zend_declare_typed_property(class_entry, property_maxForce_name, &property_maxForce_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_maxForce_name);
+	zval property_restLength_default_value;
+	ZVAL_DOUBLE(&property_restLength_default_value, 0.0);
+	zend_string *property_restLength_name = zend_string_init("restLength", sizeof("restLength") - 1, 1);
+	zend_declare_typed_property(class_entry, property_restLength_name, &property_restLength_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_restLength_name);
 
-	zval property_collideConnected_default_value;
-	ZVAL_FALSE(&property_collideConnected_default_value);
-	zend_string *property_collideConnected_name = zend_string_init("collideConnected", sizeof("collideConnected") - 1, 1);
-	zend_declare_typed_property(class_entry, property_collideConnected_name, &property_collideConnected_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_collideConnected_name);
+	zval property_maxTensionForce_default_value;
+	ZVAL_DOUBLE(&property_maxTensionForce_default_value, 0.0);
+	zend_string *property_maxTensionForce_name = zend_string_init("maxTensionForce", sizeof("maxTensionForce") - 1, 1);
+	zend_declare_typed_property(class_entry, property_maxTensionForce_name, &property_maxTensionForce_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_maxTensionForce_name);
 
-	zval property_userData_default_value;
-	ZVAL_LONG(&property_userData_default_value, 0);
-	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
-	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_userData_name);
+	zval property_maxCompressionForce_default_value;
+	ZVAL_DOUBLE(&property_maxCompressionForce_default_value, 0.0);
+	zend_string *property_maxCompressionForce_name = zend_string_init("maxCompressionForce", sizeof("maxCompressionForce") - 1, 1);
+	zend_declare_typed_property(class_entry, property_maxCompressionForce_name, &property_maxCompressionForce_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_maxCompressionForce_name);
 
-	zval property_internalValue_default_value;
-	ZVAL_LONG(&property_internalValue_default_value, 0);
-	zend_string *property_internalValue_name = zend_string_init("internalValue", sizeof("internalValue") - 1, 1);
-	zend_declare_typed_property(class_entry, property_internalValue_name, &property_internalValue_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_internalValue_name);
+	zval property_impulse_default_value;
+	ZVAL_DOUBLE(&property_impulse_default_value, 0.0);
+	zend_string *property_impulse_name = zend_string_init("impulse", sizeof("impulse") - 1, 1);
+	zend_declare_typed_property(class_entry, property_impulse_name, &property_impulse_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_impulse_name);
 
-	return class_entry;
-}
-
-static zend_class_entry *register_class_b2FilterJointDef(void)
-{
-	zend_class_entry ce, *class_entry;
-
-	INIT_CLASS_ENTRY(ce, "b2FilterJointDef", class_b2FilterJointDef_methods);
-	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
-
-	zval property_bodyIdA_default_value;
-	ZVAL_UNDEF(&property_bodyIdA_default_value);
-	zend_string *property_bodyIdA_name = zend_string_init("bodyIdA", sizeof("bodyIdA") - 1, 1);
-	zend_string *property_bodyIdA_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdA_name, &property_bodyIdA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdA_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdA_name);
-
-	zval property_bodyIdB_default_value;
-	ZVAL_UNDEF(&property_bodyIdB_default_value);
-	zend_string *property_bodyIdB_name = zend_string_init("bodyIdB", sizeof("bodyIdB") - 1, 1);
-	zend_string *property_bodyIdB_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdB_name, &property_bodyIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdB_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdB_name);
-
-	zval property_userData_default_value;
-	ZVAL_LONG(&property_userData_default_value, 0);
-	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
-	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_userData_name);
+	zval property_velocity_default_value;
+	ZVAL_DOUBLE(&property_velocity_default_value, 0.0);
+	zend_string *property_velocity_name = zend_string_init("velocity", sizeof("velocity") - 1, 1);
+	zend_declare_typed_property(class_entry, property_velocity_name, &property_velocity_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_velocity_name);
 
 	zval property_internalValue_default_value;
 	ZVAL_LONG(&property_internalValue_default_value, 0);
@@ -1687,52 +2338,12 @@ static zend_class_entry *register_class_b2PrismaticJointDef(void)
 	INIT_CLASS_ENTRY(ce, "b2PrismaticJointDef", class_b2PrismaticJointDef_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
-	zval property_bodyIdA_default_value;
-	ZVAL_UNDEF(&property_bodyIdA_default_value);
-	zend_string *property_bodyIdA_name = zend_string_init("bodyIdA", sizeof("bodyIdA") - 1, 1);
-	zend_string *property_bodyIdA_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdA_name, &property_bodyIdA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdA_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdA_name);
-
-	zval property_bodyIdB_default_value;
-	ZVAL_UNDEF(&property_bodyIdB_default_value);
-	zend_string *property_bodyIdB_name = zend_string_init("bodyIdB", sizeof("bodyIdB") - 1, 1);
-	zend_string *property_bodyIdB_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdB_name, &property_bodyIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdB_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdB_name);
-
-	zval property_localAnchorA_default_value;
-	ZVAL_UNDEF(&property_localAnchorA_default_value);
-	zend_string *property_localAnchorA_name = zend_string_init("localAnchorA", sizeof("localAnchorA") - 1, 1);
-	zend_string *property_localAnchorA_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorA_name, &property_localAnchorA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorA_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorA_name);
-
-	zval property_localAnchorB_default_value;
-	ZVAL_UNDEF(&property_localAnchorB_default_value);
-	zend_string *property_localAnchorB_name = zend_string_init("localAnchorB", sizeof("localAnchorB") - 1, 1);
-	zend_string *property_localAnchorB_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorB_name, &property_localAnchorB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorB_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorB_name);
-
-	zval property_localAxisA_default_value;
-	ZVAL_UNDEF(&property_localAxisA_default_value);
-	zend_string *property_localAxisA_name = zend_string_init("localAxisA", sizeof("localAxisA") - 1, 1);
-	zend_string *property_localAxisA_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAxisA_name, &property_localAxisA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAxisA_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAxisA_name);
-
-	zval property_referenceAngle_default_value;
-	ZVAL_DOUBLE(&property_referenceAngle_default_value, 0.0);
-	zend_string *property_referenceAngle_name = zend_string_init("referenceAngle", sizeof("referenceAngle") - 1, 1);
-	zend_declare_typed_property(class_entry, property_referenceAngle_name, &property_referenceAngle_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_referenceAngle_name);
-
-	zval property_targetTranslation_default_value;
-	ZVAL_DOUBLE(&property_targetTranslation_default_value, 0.0);
-	zend_string *property_targetTranslation_name = zend_string_init("targetTranslation", sizeof("targetTranslation") - 1, 1);
-	zend_declare_typed_property(class_entry, property_targetTranslation_name, &property_targetTranslation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_targetTranslation_name);
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
 
 	zval property_enableSpring_default_value;
 	ZVAL_FALSE(&property_enableSpring_default_value);
@@ -1751,6 +2362,12 @@ static zend_class_entry *register_class_b2PrismaticJointDef(void)
 	zend_string *property_dampingRatio_name = zend_string_init("dampingRatio", sizeof("dampingRatio") - 1, 1);
 	zend_declare_typed_property(class_entry, property_dampingRatio_name, &property_dampingRatio_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_dampingRatio_name);
+
+	zval property_targetTranslation_default_value;
+	ZVAL_DOUBLE(&property_targetTranslation_default_value, 0.0);
+	zend_string *property_targetTranslation_name = zend_string_init("targetTranslation", sizeof("targetTranslation") - 1, 1);
+	zend_declare_typed_property(class_entry, property_targetTranslation_name, &property_targetTranslation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_targetTranslation_name);
 
 	zval property_enableLimit_default_value;
 	ZVAL_FALSE(&property_enableLimit_default_value);
@@ -1788,18 +2405,6 @@ static zend_class_entry *register_class_b2PrismaticJointDef(void)
 	zend_declare_typed_property(class_entry, property_motorSpeed_name, &property_motorSpeed_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_motorSpeed_name);
 
-	zval property_collideConnected_default_value;
-	ZVAL_FALSE(&property_collideConnected_default_value);
-	zend_string *property_collideConnected_name = zend_string_init("collideConnected", sizeof("collideConnected") - 1, 1);
-	zend_declare_typed_property(class_entry, property_collideConnected_name, &property_collideConnected_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_collideConnected_name);
-
-	zval property_userData_default_value;
-	ZVAL_LONG(&property_userData_default_value, 0);
-	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
-	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_userData_name);
-
 	zval property_internalValue_default_value;
 	ZVAL_LONG(&property_internalValue_default_value, 0);
 	zend_string *property_internalValue_name = zend_string_init("internalValue", sizeof("internalValue") - 1, 1);
@@ -1816,39 +2421,12 @@ static zend_class_entry *register_class_b2RevoluteJointDef(void)
 	INIT_CLASS_ENTRY(ce, "b2RevoluteJointDef", class_b2RevoluteJointDef_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
-	zval property_bodyIdA_default_value;
-	ZVAL_UNDEF(&property_bodyIdA_default_value);
-	zend_string *property_bodyIdA_name = zend_string_init("bodyIdA", sizeof("bodyIdA") - 1, 1);
-	zend_string *property_bodyIdA_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdA_name, &property_bodyIdA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdA_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdA_name);
-
-	zval property_bodyIdB_default_value;
-	ZVAL_UNDEF(&property_bodyIdB_default_value);
-	zend_string *property_bodyIdB_name = zend_string_init("bodyIdB", sizeof("bodyIdB") - 1, 1);
-	zend_string *property_bodyIdB_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdB_name, &property_bodyIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdB_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdB_name);
-
-	zval property_localAnchorA_default_value;
-	ZVAL_UNDEF(&property_localAnchorA_default_value);
-	zend_string *property_localAnchorA_name = zend_string_init("localAnchorA", sizeof("localAnchorA") - 1, 1);
-	zend_string *property_localAnchorA_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorA_name, &property_localAnchorA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorA_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorA_name);
-
-	zval property_localAnchorB_default_value;
-	ZVAL_UNDEF(&property_localAnchorB_default_value);
-	zend_string *property_localAnchorB_name = zend_string_init("localAnchorB", sizeof("localAnchorB") - 1, 1);
-	zend_string *property_localAnchorB_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorB_name, &property_localAnchorB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorB_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorB_name);
-
-	zval property_referenceAngle_default_value;
-	ZVAL_DOUBLE(&property_referenceAngle_default_value, 0.0);
-	zend_string *property_referenceAngle_name = zend_string_init("referenceAngle", sizeof("referenceAngle") - 1, 1);
-	zend_declare_typed_property(class_entry, property_referenceAngle_name, &property_referenceAngle_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_referenceAngle_name);
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
 
 	zval property_targetAngle_default_value;
 	ZVAL_DOUBLE(&property_targetAngle_default_value, 0.0);
@@ -1873,6 +2451,12 @@ static zend_class_entry *register_class_b2RevoluteJointDef(void)
 	zend_string *property_dampingRatio_name = zend_string_init("dampingRatio", sizeof("dampingRatio") - 1, 1);
 	zend_declare_typed_property(class_entry, property_dampingRatio_name, &property_dampingRatio_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_dampingRatio_name);
+
+	zval property_maxSpringTorque_default_value;
+	ZVAL_DOUBLE(&property_maxSpringTorque_default_value, 0.0);
+	zend_string *property_maxSpringTorque_name = zend_string_init("maxSpringTorque", sizeof("maxSpringTorque") - 1, 1);
+	zend_declare_typed_property(class_entry, property_maxSpringTorque_name, &property_maxSpringTorque_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_maxSpringTorque_name);
 
 	zval property_enableLimit_default_value;
 	ZVAL_FALSE(&property_enableLimit_default_value);
@@ -1910,24 +2494,6 @@ static zend_class_entry *register_class_b2RevoluteJointDef(void)
 	zend_declare_typed_property(class_entry, property_motorSpeed_name, &property_motorSpeed_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_motorSpeed_name);
 
-	zval property_drawSize_default_value;
-	ZVAL_DOUBLE(&property_drawSize_default_value, 0.0);
-	zend_string *property_drawSize_name = zend_string_init("drawSize", sizeof("drawSize") - 1, 1);
-	zend_declare_typed_property(class_entry, property_drawSize_name, &property_drawSize_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_drawSize_name);
-
-	zval property_collideConnected_default_value;
-	ZVAL_FALSE(&property_collideConnected_default_value);
-	zend_string *property_collideConnected_name = zend_string_init("collideConnected", sizeof("collideConnected") - 1, 1);
-	zend_declare_typed_property(class_entry, property_collideConnected_name, &property_collideConnected_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_collideConnected_name);
-
-	zval property_userData_default_value;
-	ZVAL_LONG(&property_userData_default_value, 0);
-	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
-	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_userData_name);
-
 	zval property_internalValue_default_value;
 	ZVAL_LONG(&property_internalValue_default_value, 0);
 	zend_string *property_internalValue_name = zend_string_init("internalValue", sizeof("internalValue") - 1, 1);
@@ -1944,39 +2510,12 @@ static zend_class_entry *register_class_b2WeldJointDef(void)
 	INIT_CLASS_ENTRY(ce, "b2WeldJointDef", class_b2WeldJointDef_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
-	zval property_bodyIdA_default_value;
-	ZVAL_UNDEF(&property_bodyIdA_default_value);
-	zend_string *property_bodyIdA_name = zend_string_init("bodyIdA", sizeof("bodyIdA") - 1, 1);
-	zend_string *property_bodyIdA_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdA_name, &property_bodyIdA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdA_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdA_name);
-
-	zval property_bodyIdB_default_value;
-	ZVAL_UNDEF(&property_bodyIdB_default_value);
-	zend_string *property_bodyIdB_name = zend_string_init("bodyIdB", sizeof("bodyIdB") - 1, 1);
-	zend_string *property_bodyIdB_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdB_name, &property_bodyIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdB_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdB_name);
-
-	zval property_localAnchorA_default_value;
-	ZVAL_UNDEF(&property_localAnchorA_default_value);
-	zend_string *property_localAnchorA_name = zend_string_init("localAnchorA", sizeof("localAnchorA") - 1, 1);
-	zend_string *property_localAnchorA_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorA_name, &property_localAnchorA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorA_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorA_name);
-
-	zval property_localAnchorB_default_value;
-	ZVAL_UNDEF(&property_localAnchorB_default_value);
-	zend_string *property_localAnchorB_name = zend_string_init("localAnchorB", sizeof("localAnchorB") - 1, 1);
-	zend_string *property_localAnchorB_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorB_name, &property_localAnchorB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorB_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorB_name);
-
-	zval property_referenceAngle_default_value;
-	ZVAL_DOUBLE(&property_referenceAngle_default_value, 0.0);
-	zend_string *property_referenceAngle_name = zend_string_init("referenceAngle", sizeof("referenceAngle") - 1, 1);
-	zend_declare_typed_property(class_entry, property_referenceAngle_name, &property_referenceAngle_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
-	zend_string_release(property_referenceAngle_name);
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
 
 	zval property_linearHertz_default_value;
 	ZVAL_DOUBLE(&property_linearHertz_default_value, 0.0);
@@ -2002,17 +2541,40 @@ static zend_class_entry *register_class_b2WeldJointDef(void)
 	zend_declare_typed_property(class_entry, property_angularDampingRatio_name, &property_angularDampingRatio_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_angularDampingRatio_name);
 
-	zval property_collideConnected_default_value;
-	ZVAL_FALSE(&property_collideConnected_default_value);
-	zend_string *property_collideConnected_name = zend_string_init("collideConnected", sizeof("collideConnected") - 1, 1);
-	zend_declare_typed_property(class_entry, property_collideConnected_name, &property_collideConnected_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_collideConnected_name);
+	zval property_internalValue_default_value;
+	ZVAL_LONG(&property_internalValue_default_value, 0);
+	zend_string *property_internalValue_name = zend_string_init("internalValue", sizeof("internalValue") - 1, 1);
+	zend_declare_typed_property(class_entry, property_internalValue_name, &property_internalValue_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_internalValue_name);
 
-	zval property_userData_default_value;
-	ZVAL_LONG(&property_userData_default_value, 0);
-	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
-	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_userData_name);
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2MotionLockJointDef(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2MotionLockJointDef", class_b2MotionLockJointDef_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
+
+	zval property_lockLinearX_default_value;
+	ZVAL_FALSE(&property_lockLinearX_default_value);
+	zend_string *property_lockLinearX_name = zend_string_init("lockLinearX", sizeof("lockLinearX") - 1, 1);
+	zend_declare_typed_property(class_entry, property_lockLinearX_name, &property_lockLinearX_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_lockLinearX_name);
+
+	zval property_lockLinearY_default_value;
+	ZVAL_FALSE(&property_lockLinearY_default_value);
+	zend_string *property_lockLinearY_name = zend_string_init("lockLinearY", sizeof("lockLinearY") - 1, 1);
+	zend_declare_typed_property(class_entry, property_lockLinearY_name, &property_lockLinearY_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_lockLinearY_name);
 
 	zval property_internalValue_default_value;
 	ZVAL_LONG(&property_internalValue_default_value, 0);
@@ -2030,40 +2592,12 @@ static zend_class_entry *register_class_b2WheelJointDef(void)
 	INIT_CLASS_ENTRY(ce, "b2WheelJointDef", class_b2WheelJointDef_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
-	zval property_bodyIdA_default_value;
-	ZVAL_UNDEF(&property_bodyIdA_default_value);
-	zend_string *property_bodyIdA_name = zend_string_init("bodyIdA", sizeof("bodyIdA") - 1, 1);
-	zend_string *property_bodyIdA_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdA_name, &property_bodyIdA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdA_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdA_name);
-
-	zval property_bodyIdB_default_value;
-	ZVAL_UNDEF(&property_bodyIdB_default_value);
-	zend_string *property_bodyIdB_name = zend_string_init("bodyIdB", sizeof("bodyIdB") - 1, 1);
-	zend_string *property_bodyIdB_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
-	zend_declare_typed_property(class_entry, property_bodyIdB_name, &property_bodyIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyIdB_class_b2BodyId, 0, 0));
-	zend_string_release(property_bodyIdB_name);
-
-	zval property_localAnchorA_default_value;
-	ZVAL_UNDEF(&property_localAnchorA_default_value);
-	zend_string *property_localAnchorA_name = zend_string_init("localAnchorA", sizeof("localAnchorA") - 1, 1);
-	zend_string *property_localAnchorA_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorA_name, &property_localAnchorA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorA_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorA_name);
-
-	zval property_localAnchorB_default_value;
-	ZVAL_UNDEF(&property_localAnchorB_default_value);
-	zend_string *property_localAnchorB_name = zend_string_init("localAnchorB", sizeof("localAnchorB") - 1, 1);
-	zend_string *property_localAnchorB_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAnchorB_name, &property_localAnchorB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAnchorB_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAnchorB_name);
-
-	zval property_localAxisA_default_value;
-	ZVAL_UNDEF(&property_localAxisA_default_value);
-	zend_string *property_localAxisA_name = zend_string_init("localAxisA", sizeof("localAxisA") - 1, 1);
-	zend_string *property_localAxisA_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_localAxisA_name, &property_localAxisA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_localAxisA_class_b2Vec2, 0, 0));
-	zend_string_release(property_localAxisA_name);
+	zval property_base_default_value;
+	ZVAL_UNDEF(&property_base_default_value);
+	zend_string *property_base_name = zend_string_init("base", sizeof("base") - 1, 1);
+	zend_string *property_base_class_b2JointDef = zend_string_init("b2JointDef", sizeof("b2JointDef")-1, 1);
+	zend_declare_typed_property(class_entry, property_base_name, &property_base_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_base_class_b2JointDef, 0, 0));
+	zend_string_release(property_base_name);
 
 	zval property_enableSpring_default_value;
 	ZVAL_FALSE(&property_enableSpring_default_value);
@@ -2118,18 +2652,6 @@ static zend_class_entry *register_class_b2WheelJointDef(void)
 	zend_string *property_motorSpeed_name = zend_string_init("motorSpeed", sizeof("motorSpeed") - 1, 1);
 	zend_declare_typed_property(class_entry, property_motorSpeed_name, &property_motorSpeed_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_motorSpeed_name);
-
-	zval property_collideConnected_default_value;
-	ZVAL_FALSE(&property_collideConnected_default_value);
-	zend_string *property_collideConnected_name = zend_string_init("collideConnected", sizeof("collideConnected") - 1, 1);
-	zend_declare_typed_property(class_entry, property_collideConnected_name, &property_collideConnected_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_collideConnected_name);
-
-	zval property_userData_default_value;
-	ZVAL_LONG(&property_userData_default_value, 0);
-	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
-	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_userData_name);
 
 	zval property_internalValue_default_value;
 	ZVAL_LONG(&property_internalValue_default_value, 0);
@@ -2284,12 +2806,12 @@ static zend_class_entry *register_class_b2ContactBeginTouchEvent(void)
 	zend_declare_typed_property(class_entry, property_shapeIdB_name, &property_shapeIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_shapeIdB_class_b2ShapeId, 0, 0));
 	zend_string_release(property_shapeIdB_name);
 
-	zval property_manifold_default_value;
-	ZVAL_UNDEF(&property_manifold_default_value);
-	zend_string *property_manifold_name = zend_string_init("manifold", sizeof("manifold") - 1, 1);
-	zend_string *property_manifold_class_b2Manifold = zend_string_init("b2Manifold", sizeof("b2Manifold")-1, 1);
-	zend_declare_typed_property(class_entry, property_manifold_name, &property_manifold_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_manifold_class_b2Manifold, 0, 0));
-	zend_string_release(property_manifold_name);
+	zval property_contactId_default_value;
+	ZVAL_UNDEF(&property_contactId_default_value);
+	zend_string *property_contactId_name = zend_string_init("contactId", sizeof("contactId") - 1, 1);
+	zend_string *property_contactId_class_b2ContactId = zend_string_init("b2ContactId", sizeof("b2ContactId")-1, 1);
+	zend_declare_typed_property(class_entry, property_contactId_name, &property_contactId_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_contactId_class_b2ContactId, 0, 0));
+	zend_string_release(property_contactId_name);
 
 	return class_entry;
 }
@@ -2315,6 +2837,13 @@ static zend_class_entry *register_class_b2ContactEndTouchEvent(void)
 	zend_declare_typed_property(class_entry, property_shapeIdB_name, &property_shapeIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_shapeIdB_class_b2ShapeId, 0, 0));
 	zend_string_release(property_shapeIdB_name);
 
+	zval property_contactId_default_value;
+	ZVAL_UNDEF(&property_contactId_default_value);
+	zend_string *property_contactId_name = zend_string_init("contactId", sizeof("contactId") - 1, 1);
+	zend_string *property_contactId_class_b2ContactId = zend_string_init("b2ContactId", sizeof("b2ContactId")-1, 1);
+	zend_declare_typed_property(class_entry, property_contactId_name, &property_contactId_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_contactId_class_b2ContactId, 0, 0));
+	zend_string_release(property_contactId_name);
+
 	return class_entry;
 }
 
@@ -2338,6 +2867,13 @@ static zend_class_entry *register_class_b2ContactHitEvent(void)
 	zend_string *property_shapeIdB_class_b2ShapeId = zend_string_init("b2ShapeId", sizeof("b2ShapeId")-1, 1);
 	zend_declare_typed_property(class_entry, property_shapeIdB_name, &property_shapeIdB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_shapeIdB_class_b2ShapeId, 0, 0));
 	zend_string_release(property_shapeIdB_name);
+
+	zval property_contactId_default_value;
+	ZVAL_UNDEF(&property_contactId_default_value);
+	zend_string *property_contactId_name = zend_string_init("contactId", sizeof("contactId") - 1, 1);
+	zend_string *property_contactId_class_b2ContactId = zend_string_init("b2ContactId", sizeof("b2ContactId")-1, 1);
+	zend_declare_typed_property(class_entry, property_contactId_name, &property_contactId_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_contactId_class_b2ContactId, 0, 0));
+	zend_string_release(property_contactId_name);
 
 	zval property_point_default_value;
 	ZVAL_UNDEF(&property_point_default_value);
@@ -2415,6 +2951,12 @@ static zend_class_entry *register_class_b2BodyMoveEvent(void)
 	INIT_CLASS_ENTRY(ce, "b2BodyMoveEvent", class_b2BodyMoveEvent_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
+	zval property_userData_default_value;
+	ZVAL_LONG(&property_userData_default_value, 0);
+	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
+	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_userData_name);
+
 	zval property_transform_default_value;
 	ZVAL_UNDEF(&property_transform_default_value);
 	zend_string *property_transform_name = zend_string_init("transform", sizeof("transform") - 1, 1);
@@ -2428,12 +2970,6 @@ static zend_class_entry *register_class_b2BodyMoveEvent(void)
 	zend_string *property_bodyId_class_b2BodyId = zend_string_init("b2BodyId", sizeof("b2BodyId")-1, 1);
 	zend_declare_typed_property(class_entry, property_bodyId_name, &property_bodyId_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bodyId_class_b2BodyId, 0, 0));
 	zend_string_release(property_bodyId_name);
-
-	zval property_userData_default_value;
-	ZVAL_LONG(&property_userData_default_value, 0);
-	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
-	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
-	zend_string_release(property_userData_name);
 
 	zval property_fellAsleep_default_value;
 	ZVAL_FALSE(&property_fellAsleep_default_value);
@@ -2466,12 +3002,64 @@ static zend_class_entry *register_class_b2BodyEvents(void)
 	return class_entry;
 }
 
+static zend_class_entry *register_class_b2JointEvent(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2JointEvent", class_b2JointEvent_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_jointId_default_value;
+	ZVAL_UNDEF(&property_jointId_default_value);
+	zend_string *property_jointId_name = zend_string_init("jointId", sizeof("jointId") - 1, 1);
+	zend_string *property_jointId_class_b2JointId = zend_string_init("b2JointId", sizeof("b2JointId")-1, 1);
+	zend_declare_typed_property(class_entry, property_jointId_name, &property_jointId_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_jointId_class_b2JointId, 0, 0));
+	zend_string_release(property_jointId_name);
+
+	zval property_userData_default_value;
+	ZVAL_LONG(&property_userData_default_value, 0);
+	zend_string *property_userData_name = zend_string_init("userData", sizeof("userData") - 1, 1);
+	zend_declare_typed_property(class_entry, property_userData_name, &property_userData_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_userData_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2JointEvents(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2JointEvents", class_b2JointEvents_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_jointEvents_default_value;
+	ZVAL_EMPTY_ARRAY(&property_jointEvents_default_value);
+	zend_string *property_jointEvents_name = zend_string_init("jointEvents", sizeof("jointEvents") - 1, 1);
+	zend_declare_typed_property(class_entry, property_jointEvents_name, &property_jointEvents_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_jointEvents_name);
+
+	zval property_count_default_value;
+	ZVAL_LONG(&property_count_default_value, 0);
+	zend_string *property_count_name = zend_string_init("count", sizeof("count") - 1, 1);
+	zend_declare_typed_property(class_entry, property_count_name, &property_count_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_count_name);
+
+	return class_entry;
+}
+
 static zend_class_entry *register_class_b2ContactData(void)
 {
 	zend_class_entry ce, *class_entry;
 
 	INIT_CLASS_ENTRY(ce, "b2ContactData", class_b2ContactData_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_contactId_default_value;
+	ZVAL_UNDEF(&property_contactId_default_value);
+	zend_string *property_contactId_name = zend_string_init("contactId", sizeof("contactId") - 1, 1);
+	zend_string *property_contactId_class_b2ContactId = zend_string_init("b2ContactId", sizeof("b2ContactId")-1, 1);
+	zend_declare_typed_property(class_entry, property_contactId_name, &property_contactId_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_contactId_class_b2ContactId, 0, 0));
+	zend_string_release(property_contactId_name);
 
 	zval property_shapeIdA_default_value;
 	ZVAL_UNDEF(&property_shapeIdA_default_value);
@@ -2539,12 +3127,12 @@ static zend_class_entry *register_class_b2DebugDraw(void)
 	zend_declare_typed_property(class_entry, property_DrawSolidCapsuleFcn_name, &property_DrawSolidCapsuleFcn_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_DrawSolidCapsuleFcn_class_Closure, 0, MAY_BE_NULL));
 	zend_string_release(property_DrawSolidCapsuleFcn_name);
 
-	zval property_DrawSegmentFcn_default_value;
-	ZVAL_NULL(&property_DrawSegmentFcn_default_value);
-	zend_string *property_DrawSegmentFcn_name = zend_string_init("DrawSegmentFcn", sizeof("DrawSegmentFcn") - 1, 1);
-	zend_string *property_DrawSegmentFcn_class_Closure = zend_string_init("Closure", sizeof("Closure")-1, 1);
-	zend_declare_typed_property(class_entry, property_DrawSegmentFcn_name, &property_DrawSegmentFcn_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_DrawSegmentFcn_class_Closure, 0, MAY_BE_NULL));
-	zend_string_release(property_DrawSegmentFcn_name);
+	zval property_DrawLineFcn_default_value;
+	ZVAL_NULL(&property_DrawLineFcn_default_value);
+	zend_string *property_DrawLineFcn_name = zend_string_init("DrawLineFcn", sizeof("DrawLineFcn") - 1, 1);
+	zend_string *property_DrawLineFcn_class_Closure = zend_string_init("Closure", sizeof("Closure")-1, 1);
+	zend_declare_typed_property(class_entry, property_DrawLineFcn_name, &property_DrawLineFcn_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_DrawLineFcn_class_Closure, 0, MAY_BE_NULL));
+	zend_string_release(property_DrawLineFcn_name);
 
 	zval property_DrawTransformFcn_default_value;
 	ZVAL_NULL(&property_DrawTransformFcn_default_value);
@@ -2567,6 +3155,13 @@ static zend_class_entry *register_class_b2DebugDraw(void)
 	zend_declare_typed_property(class_entry, property_DrawStringFcn_name, &property_DrawStringFcn_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_DrawStringFcn_class_Closure, 0, MAY_BE_NULL));
 	zend_string_release(property_DrawStringFcn_name);
 
+	zval property_DrawBoundsFcn_default_value;
+	ZVAL_NULL(&property_DrawBoundsFcn_default_value);
+	zend_string *property_DrawBoundsFcn_name = zend_string_init("DrawBoundsFcn", sizeof("DrawBoundsFcn") - 1, 1);
+	zend_string *property_DrawBoundsFcn_class_Closure = zend_string_init("Closure", sizeof("Closure")-1, 1);
+	zend_declare_typed_property(class_entry, property_DrawBoundsFcn_name, &property_DrawBoundsFcn_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_DrawBoundsFcn_class_Closure, 0, MAY_BE_NULL));
+	zend_string_release(property_DrawBoundsFcn_name);
+
 	zval property_drawingBounds_default_value;
 	ZVAL_UNDEF(&property_drawingBounds_default_value);
 	zend_string *property_drawingBounds_name = zend_string_init("drawingBounds", sizeof("drawingBounds") - 1, 1);
@@ -2574,17 +3169,41 @@ static zend_class_entry *register_class_b2DebugDraw(void)
 	zend_declare_typed_property(class_entry, property_drawingBounds_name, &property_drawingBounds_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_drawingBounds_class_b2AABB, 0, 0));
 	zend_string_release(property_drawingBounds_name);
 
-	zval property_useDrawingBounds_default_value;
-	ZVAL_FALSE(&property_useDrawingBounds_default_value);
-	zend_string *property_useDrawingBounds_name = zend_string_init("useDrawingBounds", sizeof("useDrawingBounds") - 1, 1);
-	zend_declare_typed_property(class_entry, property_useDrawingBounds_name, &property_useDrawingBounds_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_useDrawingBounds_name);
+	zval property_forceScale_default_value;
+	ZVAL_DOUBLE(&property_forceScale_default_value, 0.0);
+	zend_string *property_forceScale_name = zend_string_init("forceScale", sizeof("forceScale") - 1, 1);
+	zend_declare_typed_property(class_entry, property_forceScale_name, &property_forceScale_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_forceScale_name);
+
+	zval property_jointScale_default_value;
+	ZVAL_DOUBLE(&property_jointScale_default_value, 0.0);
+	zend_string *property_jointScale_name = zend_string_init("jointScale", sizeof("jointScale") - 1, 1);
+	zend_declare_typed_property(class_entry, property_jointScale_name, &property_jointScale_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_jointScale_name);
+
+	zval property_drawContacts_default_value;
+	ZVAL_FALSE(&property_drawContacts_default_value);
+	zend_string *property_drawContacts_name = zend_string_init("drawContacts", sizeof("drawContacts") - 1, 1);
+	zend_declare_typed_property(class_entry, property_drawContacts_name, &property_drawContacts_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_drawContacts_name);
+
+	zval property_drawAnchorA_default_value;
+	ZVAL_FALSE(&property_drawAnchorA_default_value);
+	zend_string *property_drawAnchorA_name = zend_string_init("drawAnchorA", sizeof("drawAnchorA") - 1, 1);
+	zend_declare_typed_property(class_entry, property_drawAnchorA_name, &property_drawAnchorA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_drawAnchorA_name);
 
 	zval property_drawShapes_default_value;
 	ZVAL_FALSE(&property_drawShapes_default_value);
 	zend_string *property_drawShapes_name = zend_string_init("drawShapes", sizeof("drawShapes") - 1, 1);
 	zend_declare_typed_property(class_entry, property_drawShapes_name, &property_drawShapes_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
 	zend_string_release(property_drawShapes_name);
+
+	zval property_drawChainNormals_default_value;
+	ZVAL_FALSE(&property_drawChainNormals_default_value);
+	zend_string *property_drawChainNormals_name = zend_string_init("drawChainNormals", sizeof("drawChainNormals") - 1, 1);
+	zend_declare_typed_property(class_entry, property_drawChainNormals_name, &property_drawChainNormals_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_drawChainNormals_name);
 
 	zval property_drawJoints_default_value;
 	ZVAL_FALSE(&property_drawJoints_default_value);
@@ -2616,29 +3235,11 @@ static zend_class_entry *register_class_b2DebugDraw(void)
 	zend_declare_typed_property(class_entry, property_drawBodyNames_name, &property_drawBodyNames_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
 	zend_string_release(property_drawBodyNames_name);
 
-	zval property_drawContacts_default_value;
-	ZVAL_FALSE(&property_drawContacts_default_value);
-	zend_string *property_drawContacts_name = zend_string_init("drawContacts", sizeof("drawContacts") - 1, 1);
-	zend_declare_typed_property(class_entry, property_drawContacts_name, &property_drawContacts_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_drawContacts_name);
-
 	zval property_drawGraphColors_default_value;
 	ZVAL_FALSE(&property_drawGraphColors_default_value);
 	zend_string *property_drawGraphColors_name = zend_string_init("drawGraphColors", sizeof("drawGraphColors") - 1, 1);
 	zend_declare_typed_property(class_entry, property_drawGraphColors_name, &property_drawGraphColors_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
 	zend_string_release(property_drawGraphColors_name);
-
-	zval property_drawContactNormals_default_value;
-	ZVAL_FALSE(&property_drawContactNormals_default_value);
-	zend_string *property_drawContactNormals_name = zend_string_init("drawContactNormals", sizeof("drawContactNormals") - 1, 1);
-	zend_declare_typed_property(class_entry, property_drawContactNormals_name, &property_drawContactNormals_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_drawContactNormals_name);
-
-	zval property_drawContactImpulses_default_value;
-	ZVAL_FALSE(&property_drawContactImpulses_default_value);
-	zend_string *property_drawContactImpulses_name = zend_string_init("drawContactImpulses", sizeof("drawContactImpulses") - 1, 1);
-	zend_declare_typed_property(class_entry, property_drawContactImpulses_name, &property_drawContactImpulses_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_drawContactImpulses_name);
 
 	zval property_drawContactFeatures_default_value;
 	ZVAL_FALSE(&property_drawContactFeatures_default_value);
@@ -2646,11 +3247,23 @@ static zend_class_entry *register_class_b2DebugDraw(void)
 	zend_declare_typed_property(class_entry, property_drawContactFeatures_name, &property_drawContactFeatures_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
 	zend_string_release(property_drawContactFeatures_name);
 
-	zval property_drawFrictionImpulses_default_value;
-	ZVAL_FALSE(&property_drawFrictionImpulses_default_value);
-	zend_string *property_drawFrictionImpulses_name = zend_string_init("drawFrictionImpulses", sizeof("drawFrictionImpulses") - 1, 1);
-	zend_declare_typed_property(class_entry, property_drawFrictionImpulses_name, &property_drawFrictionImpulses_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
-	zend_string_release(property_drawFrictionImpulses_name);
+	zval property_drawContactNormals_default_value;
+	ZVAL_FALSE(&property_drawContactNormals_default_value);
+	zend_string *property_drawContactNormals_name = zend_string_init("drawContactNormals", sizeof("drawContactNormals") - 1, 1);
+	zend_declare_typed_property(class_entry, property_drawContactNormals_name, &property_drawContactNormals_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_drawContactNormals_name);
+
+	zval property_drawContactForces_default_value;
+	ZVAL_FALSE(&property_drawContactForces_default_value);
+	zend_string *property_drawContactForces_name = zend_string_init("drawContactForces", sizeof("drawContactForces") - 1, 1);
+	zend_declare_typed_property(class_entry, property_drawContactForces_name, &property_drawContactForces_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_drawContactForces_name);
+
+	zval property_drawFrictionForces_default_value;
+	ZVAL_FALSE(&property_drawFrictionForces_default_value);
+	zend_string *property_drawFrictionForces_name = zend_string_init("drawFrictionForces", sizeof("drawFrictionForces") - 1, 1);
+	zend_declare_typed_property(class_entry, property_drawFrictionForces_name, &property_drawFrictionForces_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_BOOL));
+	zend_string_release(property_drawFrictionForces_name);
 
 	zval property_drawIslands_default_value;
 	ZVAL_FALSE(&property_drawIslands_default_value);
@@ -2663,6 +3276,160 @@ static zend_class_entry *register_class_b2DebugDraw(void)
 	zend_string *property_context_name = zend_string_init("context", sizeof("context") - 1, 1);
 	zend_declare_typed_property(class_entry, property_context_name, &property_context_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ANY));
 	zend_string_release(property_context_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2ReplayInfo(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2ReplayInfo", class_b2ReplayInfo_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_frameCount_default_value;
+	ZVAL_LONG(&property_frameCount_default_value, 0);
+	zend_string *property_frameCount_name = zend_string_init("frameCount", sizeof("frameCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_frameCount_name, &property_frameCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_frameCount_name);
+
+	zval property_workerCount_default_value;
+	ZVAL_LONG(&property_workerCount_default_value, 0);
+	zend_string *property_workerCount_name = zend_string_init("workerCount", sizeof("workerCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_workerCount_name, &property_workerCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_workerCount_name);
+
+	zval property_timeStep_default_value;
+	ZVAL_DOUBLE(&property_timeStep_default_value, 0.0);
+	zend_string *property_timeStep_name = zend_string_init("timeStep", sizeof("timeStep") - 1, 1);
+	zend_declare_typed_property(class_entry, property_timeStep_name, &property_timeStep_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_timeStep_name);
+
+	zval property_subStepCount_default_value;
+	ZVAL_LONG(&property_subStepCount_default_value, 0);
+	zend_string *property_subStepCount_name = zend_string_init("subStepCount", sizeof("subStepCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_subStepCount_name, &property_subStepCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_subStepCount_name);
+
+	zval property_lengthScale_default_value;
+	ZVAL_DOUBLE(&property_lengthScale_default_value, 0.0);
+	zend_string *property_lengthScale_name = zend_string_init("lengthScale", sizeof("lengthScale") - 1, 1);
+	zend_declare_typed_property(class_entry, property_lengthScale_name, &property_lengthScale_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_lengthScale_name);
+
+	zval property_bounds_default_value;
+	ZVAL_UNDEF(&property_bounds_default_value);
+	zend_string *property_bounds_name = zend_string_init("bounds", sizeof("bounds") - 1, 1);
+	zend_string *property_bounds_class_b2AABB = zend_string_init("b2AABB", sizeof("b2AABB")-1, 1);
+	zend_declare_typed_property(class_entry, property_bounds_name, &property_bounds_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_bounds_class_b2AABB, 0, 0));
+	zend_string_release(property_bounds_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2ReplayQueryInfo(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2ReplayQueryInfo", class_b2ReplayQueryInfo_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_type_default_value;
+	ZVAL_LONG(&property_type_default_value, 0);
+	zend_string *property_type_name = zend_string_init("type", sizeof("type") - 1, 1);
+	zend_declare_typed_property(class_entry, property_type_name, &property_type_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_type_name);
+
+	zval property_filter_default_value;
+	ZVAL_UNDEF(&property_filter_default_value);
+	zend_string *property_filter_name = zend_string_init("filter", sizeof("filter") - 1, 1);
+	zend_string *property_filter_class_b2QueryFilter = zend_string_init("b2QueryFilter", sizeof("b2QueryFilter")-1, 1);
+	zend_declare_typed_property(class_entry, property_filter_name, &property_filter_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_filter_class_b2QueryFilter, 0, 0));
+	zend_string_release(property_filter_name);
+
+	zval property_aabb_default_value;
+	ZVAL_UNDEF(&property_aabb_default_value);
+	zend_string *property_aabb_name = zend_string_init("aabb", sizeof("aabb") - 1, 1);
+	zend_string *property_aabb_class_b2AABB = zend_string_init("b2AABB", sizeof("b2AABB")-1, 1);
+	zend_declare_typed_property(class_entry, property_aabb_name, &property_aabb_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_aabb_class_b2AABB, 0, 0));
+	zend_string_release(property_aabb_name);
+
+	zval property_origin_default_value;
+	ZVAL_UNDEF(&property_origin_default_value);
+	zend_string *property_origin_name = zend_string_init("origin", sizeof("origin") - 1, 1);
+	zend_string *property_origin_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_origin_name, &property_origin_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_origin_class_b2Vec2, 0, 0));
+	zend_string_release(property_origin_name);
+
+	zval property_translation_default_value;
+	ZVAL_UNDEF(&property_translation_default_value);
+	zend_string *property_translation_name = zend_string_init("translation", sizeof("translation") - 1, 1);
+	zend_string *property_translation_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_translation_name, &property_translation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_translation_class_b2Vec2, 0, 0));
+	zend_string_release(property_translation_name);
+
+	zval property_hitCount_default_value;
+	ZVAL_LONG(&property_hitCount_default_value, 0);
+	zend_string *property_hitCount_name = zend_string_init("hitCount", sizeof("hitCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_hitCount_name, &property_hitCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_hitCount_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2ReplayQueryHit(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2ReplayQueryHit", class_b2ReplayQueryHit_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_shapeId_default_value;
+	ZVAL_UNDEF(&property_shapeId_default_value);
+	zend_string *property_shapeId_name = zend_string_init("shapeId", sizeof("shapeId") - 1, 1);
+	zend_string *property_shapeId_class_b2ShapeId = zend_string_init("b2ShapeId", sizeof("b2ShapeId")-1, 1);
+	zend_declare_typed_property(class_entry, property_shapeId_name, &property_shapeId_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_shapeId_class_b2ShapeId, 0, 0));
+	zend_string_release(property_shapeId_name);
+
+	zval property_point_default_value;
+	ZVAL_UNDEF(&property_point_default_value);
+	zend_string *property_point_name = zend_string_init("point", sizeof("point") - 1, 1);
+	zend_string *property_point_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_point_name, &property_point_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_point_class_b2Vec2, 0, 0));
+	zend_string_release(property_point_name);
+
+	zval property_normal_default_value;
+	ZVAL_UNDEF(&property_normal_default_value);
+	zend_string *property_normal_name = zend_string_init("normal", sizeof("normal") - 1, 1);
+	zend_string *property_normal_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_normal_name, &property_normal_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_normal_class_b2Vec2, 0, 0));
+	zend_string_release(property_normal_name);
+
+	zval property_fraction_default_value;
+	ZVAL_DOUBLE(&property_fraction_default_value, 0.0);
+	zend_string *property_fraction_name = zend_string_init("fraction", sizeof("fraction") - 1, 1);
+	zend_declare_typed_property(class_entry, property_fraction_name, &property_fraction_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_fraction_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2Replay(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2Replay", class_b2Replay_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2Recording(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2Recording", class_b2Recording_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
 	return class_entry;
 }

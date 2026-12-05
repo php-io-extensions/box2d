@@ -61,7 +61,7 @@ it('calls every body function and returns the shapes, joints, and contacts that 
     b2Body_SetAngularDamping($body, 0.5);
     b2Body_SetGravityScale($body, 0.5);
     b2Body_SetAwake($body, true);
-    b2Body_EnableSleep($body, false);
+    b2Body_EnableSleeping($body, false);
     b2Body_SetSleepThreshold($body, 0.25);
     b2Body_SetFixedRotation($body, true);
     b2Body_SetBullet($body, true);
@@ -75,7 +75,7 @@ it('calls every body function and returns the shapes, joints, and contacts that 
     $worldVector = b2Body_GetWorldVector($body, new b2Vec2(1.0, 0.0));
     $linear = b2Body_GetLinearVelocity($body);
     $mass = b2Body_GetMassData($body);
-    $center = b2Body_GetLocalCenterOfMass($body);
+    $center = b2Body_GetLocalCenter($body);
 
     expect(b2Body_GetName($body))->toBe('renamed')
         ->and(b2Body_GetUserData($body))->toBe(8)
@@ -92,7 +92,7 @@ it('calls every body function and returns the shapes, joints, and contacts that 
         ->and(b2Body_GetAngularDamping($body))->toBe(0.5)
         ->and(b2Body_GetGravityScale($body))->toBe(0.5)
         ->and(b2Body_IsAwake($body))->toBeTrue()
-        ->and(b2Body_IsSleepEnabled($body))->toBeFalse()
+        ->and(b2Body_IsSleepingEnabled($body))->toBeFalse()
         ->and(b2Body_GetSleepThreshold($body))->toBe(0.25)
         ->and(b2Body_IsEnabled($body))->toBeTrue()
         ->and(b2Body_IsFixedRotation($body))->toBeTrue()
@@ -103,14 +103,14 @@ it('calls every body function and returns the shapes, joints, and contacts that 
         ->and($center->x)->toBe(0.0)
         ->and(b2Body_GetShapeCount($body))->toBe(1);
 
-    box2d_expect_near(b2Body_GetRotationalInertia($body), 0.0, 1.0e-3);
+    box2d_expect_near(b2Body_GetRotationalInertia($body), 1.0 / 6.0, 1.0e-3);
     $pointVelocity = b2Body_GetLocalPointVelocity($body, new b2Vec2(0.0, 0.0));
     $worldVelocity = b2Body_GetWorldPointVelocity($body, new b2Vec2(3.0, 4.0));
     expect($pointVelocity)->toBeInstanceOf(b2Vec2::class)
         ->and($worldVelocity)->toBeInstanceOf(b2Vec2::class);
 
     b2Body_SetType($body, b2_kinematicBody);
-    b2Body_SetTargetTransform($body, new b2Transform(new b2Vec2(3.0, 4.0), b2Rot_identity()), 1.0 / 60.0);
+    b2Body_SetTargetTransform($body, new b2Transform(new b2Vec2(3.0, 4.0), b2Rot_identity()), 1.0 / 60.0, true);
     expect(b2Body_GetType($body))->toBe(b2_kinematicBody);
     b2Body_SetType($body, b2_dynamicBody);
     b2Body_SetFixedRotation($body, false);
@@ -123,7 +123,7 @@ it('calls every body function and returns the shapes, joints, and contacts that 
     b2Body_ApplyAngularImpulse($body, 0.1, true);
     b2Body_SetMassData($body, new b2MassData(2.0, new b2Vec2(0.0, 0.0), 1.0));
     expect(b2Body_GetMass($body))->toBe(2.0);
-    b2Body_ApplyMassFromShapes($body);
+    b2Body_UpdateMassFromShapes($body);
     expect(b2Body_GetMass($body))->toBe(1.0);
 
     $transform = b2Body_GetTransform($body);
@@ -143,8 +143,8 @@ it('calls every body function and returns the shapes, joints, and contacts that 
     $anchor = b2CreateBody($world, $other);
     b2CreatePolygonShape($anchor, b2DefaultShapeDef(), b2MakeBox(0.5, 0.5));
     $jointDefinition = b2DefaultDistanceJointDef();
-    $jointDefinition->bodyIdA = $anchor;
-    $jointDefinition->bodyIdB = $body;
+    $jointDefinition->base->bodyIdA = $anchor;
+    $jointDefinition->base->bodyIdB = $body;
     $jointDefinition->length = 1.0;
     $joint = b2CreateDistanceJoint($world, $jointDefinition);
     $joints = null;
@@ -167,11 +167,11 @@ it('calls every body function and returns the shapes, joints, and contacts that 
         ->and($contacts)->toHaveCount($contactCount)
         ->and($contacts[0])->toBeInstanceOf(b2ContactData::class);
 
-    $bounds = b2Body_ComputeAABB($body);
+    $bounds = b2Body_ComputeBounds($body);
     expect($bounds)->toBeInstanceOf(b2AABB::class)
         ->and($bounds->upperBound->x)->toBeGreaterThan($bounds->lowerBound->x);
 
-    $worldCenter = b2Body_GetWorldCenterOfMass($body);
+    $worldCenter = b2Body_GetWorldCenter($body);
     box2d_expect_near($worldCenter->x, b2Body_GetPosition($body)->x);
     box2d_expect_near($worldCenter->y, b2Body_GetPosition($body)->y);
 

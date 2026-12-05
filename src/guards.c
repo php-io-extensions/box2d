@@ -28,6 +28,8 @@ void box2d_world_release_callbacks(box2d_world_ctx *ctx)
 	box2d_zval_clear(&ctx->custom_filter_context);
 	box2d_zval_clear(&ctx->pre_solve);
 	box2d_zval_clear(&ctx->pre_solve_context);
+	box2d_zval_clear(&ctx->pre_continuous);
+	box2d_zval_clear(&ctx->pre_continuous_context);
 }
 
 box2d_world_ctx *box2d_world_push(b2WorldId world)
@@ -67,6 +69,8 @@ static const char *box2d_id_class(int kind)
 		return "b2ChainId";
 	case BOX2D_ID_JOINT:
 		return "b2JointId";
+	case BOX2D_ID_CONTACT:
+		return "b2ContactId";
 	default:
 		return "id";
 	}
@@ -85,6 +89,8 @@ static const char *box2d_id_noun(int kind)
 		return "chain";
 	case BOX2D_ID_JOINT:
 		return "joint";
+	case BOX2D_ID_CONTACT:
+		return "contact";
 	default:
 		return "id";
 	}
@@ -176,6 +182,16 @@ void box2d_guard_id(zval *id, int kind, int skip_live)
 		world_index = box2d_world_index_from_world0(parsed.world0);
 		break;
 	}
+	case BOX2D_ID_CONTACT: {
+		b2ContactId parsed;
+		if (box2d_b2ContactId_from_zval(id, &parsed, &frame) == FAILURE) {
+			box2d_frame_free(&frame);
+			return;
+		}
+		live = b2Contact_IsValid(parsed);
+		world_index = box2d_world_index_from_world0(parsed.world0);
+		break;
+	}
 	default:
 		zend_value_error("unknown id kind");
 		box2d_frame_free(&frame);
@@ -262,6 +278,8 @@ box2d_world_ctx *box2d_world_alloc(void)
 	ZVAL_UNDEF(&ctx->custom_filter_context);
 	ZVAL_UNDEF(&ctx->pre_solve);
 	ZVAL_UNDEF(&ctx->pre_solve_context);
+	ZVAL_UNDEF(&ctx->pre_continuous);
+	ZVAL_UNDEF(&ctx->pre_continuous_context);
 	return ctx;
 }
 
@@ -353,8 +371,15 @@ void box2d_guard_joint_bodies(zval *def)
 	}
 
 	zend_object *object = Z_OBJ_P(def);
-	zval *body_a = zend_read_property(object->ce, object, ZEND_STRL("bodyIdA"), 0, NULL);
-	zval *body_b = zend_read_property(object->ce, object, ZEND_STRL("bodyIdB"), 0, NULL);
+	zval *base = zend_read_property(object->ce, object, ZEND_STRL("base"), 0, NULL);
+	if (base == NULL || Z_TYPE_P(base) != IS_OBJECT) {
+		zend_value_error("%s is missing base joint definition", ZSTR_VAL(object->ce->name));
+		return;
+	}
+	ZVAL_DEREF(base);
+	zend_object *base_object = Z_OBJ_P(base);
+	zval *body_a = zend_read_property(base_object->ce, base_object, ZEND_STRL("bodyIdA"), 0, NULL);
+	zval *body_b = zend_read_property(base_object->ce, base_object, ZEND_STRL("bodyIdB"), 0, NULL);
 	if (body_a == NULL || body_b == NULL) {
 		zend_value_error("%s is missing a body id", ZSTR_VAL(object->ce->name));
 		return;
@@ -391,7 +416,7 @@ void box2d_guard_joint_bodies(zval *def)
 
 const char *box2d_body_name(zval *name)
 {
-	static _Thread_local char buffer[32];
+	static _Thread_local char buffer[B2_NAME_LENGTH + 1];
 
 	if (Z_TYPE_P(name) == IS_NULL) {
 		return NULL;
@@ -400,8 +425,8 @@ const char *box2d_body_name(zval *name)
 		zend_type_error("name must be a string or null");
 		return NULL;
 	}
-	if (Z_STRLEN_P(name) > 31) {
-		zend_value_error("body name is longer than 31 characters");
+	if (Z_STRLEN_P(name) > B2_NAME_LENGTH) {
+		zend_value_error("body name is longer than %d characters", B2_NAME_LENGTH);
 		return NULL;
 	}
 

@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 1040b02b24e490106c488a302eaa5d3e11e228a0 */
+ * Stub hash: b66d05d4f0c3e063a3e4d4c0700ec8aef3fab036 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2_emptySimplexCache, 0, 0, b2SimplexCache, 0)
 ZEND_END_ARG_INFO()
@@ -76,80 +76,80 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputePolygonMass, 0, 2, b2Mas
 	ZEND_ARG_TYPE_INFO(0, density, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeCircleAABB, 0, 2, b2AABB, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeCircleBounds, 0, 2, b2AABB, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Circle, 0)
 	ZEND_ARG_OBJ_INFO(0, transform, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeCapsuleAABB, 0, 2, b2AABB, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeCapsuleBounds, 0, 2, b2AABB, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Capsule, 0)
 	ZEND_ARG_OBJ_INFO(0, transform, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputePolygonAABB, 0, 2, b2AABB, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputePolygonBounds, 0, 2, b2AABB, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Polygon, 0)
 	ZEND_ARG_OBJ_INFO(0, transform, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeSegmentAABB, 0, 2, b2AABB, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeSegmentBounds, 0, 2, b2AABB, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Segment, 0)
 	ZEND_ARG_OBJ_INFO(0, transform, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2PointInCircle, 0, 2, _IS_BOOL, 0)
-	ZEND_ARG_OBJ_INFO(0, point, b2Vec2, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Circle, 0)
+	ZEND_ARG_OBJ_INFO(0, point, b2Vec2, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2PointInCapsule, 0, 2, _IS_BOOL, 0)
-	ZEND_ARG_OBJ_INFO(0, point, b2Vec2, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Capsule, 0)
+	ZEND_ARG_OBJ_INFO(0, point, b2Vec2, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2PointInPolygon, 0, 2, _IS_BOOL, 0)
-	ZEND_ARG_OBJ_INFO(0, point, b2Vec2, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Polygon, 0)
+	ZEND_ARG_OBJ_INFO(0, point, b2Vec2, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2RayCastCircle, 0, 2, b2CastOutput, 0)
-	ZEND_ARG_OBJ_INFO(0, input, b2RayCastInput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CastRayCircle, 0, 2, b2CastOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Circle, 0)
+	ZEND_ARG_OBJ_INFO(0, input, b2RayCastInput, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2RayCastCapsule, 0, 2, b2CastOutput, 0)
-	ZEND_ARG_OBJ_INFO(0, input, b2RayCastInput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CastRayCapsule, 0, 2, b2CastOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Capsule, 0)
+	ZEND_ARG_OBJ_INFO(0, input, b2RayCastInput, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2RayCastSegment, 0, 3, b2CastOutput, 0)
-	ZEND_ARG_OBJ_INFO(0, input, b2RayCastInput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CastRaySegment, 0, 3, b2CastOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Segment, 0)
+	ZEND_ARG_OBJ_INFO(0, input, b2RayCastInput, 0)
 	ZEND_ARG_TYPE_INFO(0, oneSided, _IS_BOOL, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2RayCastPolygon, 0, 2, b2CastOutput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CastRayPolygon, 0, 2, b2CastOutput, 0)
+	ZEND_ARG_OBJ_INFO(0, shape, b2Polygon, 0)
 	ZEND_ARG_OBJ_INFO(0, input, b2RayCastInput, 0)
-	ZEND_ARG_OBJ_INFO(0, shape, b2Polygon, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ShapeCastCircle, 0, 2, b2CastOutput, 0)
-	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastInput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CastShapeCircle, 0, 2, b2CastOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Circle, 0)
+	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastInput, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ShapeCastCapsule, 0, 2, b2CastOutput, 0)
-	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastInput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CastShapeCapsule, 0, 2, b2CastOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Capsule, 0)
+	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastInput, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ShapeCastSegment, 0, 2, b2CastOutput, 0)
-	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastInput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CastShapeSegment, 0, 2, b2CastOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Segment, 0)
+	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastInput, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ShapeCastPolygon, 0, 2, b2CastOutput, 0)
-	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastInput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CastShapePolygon, 0, 2, b2CastOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, shape, b2Polygon, 0)
+	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastInput, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeHull, 0, 2, b2Hull, 0)
@@ -161,21 +161,31 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2ValidateHull, 0, 1, _IS_BOOL, 
 	ZEND_ARG_OBJ_INFO(0, hull, b2Hull, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2SegmentDistance, 0, 4, b2SegmentDistanceResult, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeChains, 0, 3, b2ChainResult, 0)
+	ZEND_ARG_TYPE_INFO(0, polygons, IS_ARRAY, 0)
+	ZEND_ARG_TYPE_INFO(0, polygonCount, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, weldTolerance, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2FreeChains, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, result, b2ChainResult, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeSegmentDistance, 0, 4, b2SegmentDistanceResult, 0)
 	ZEND_ARG_OBJ_INFO(0, p1, b2Vec2, 0)
 	ZEND_ARG_OBJ_INFO(0, q1, b2Vec2, 0)
 	ZEND_ARG_OBJ_INFO(0, p2, b2Vec2, 0)
 	ZEND_ARG_OBJ_INFO(0, q2, b2Vec2, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ShapeDistance, 0, 4, b2DistanceOutput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeShapeDistance, 0, 4, b2DistanceOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, input, b2DistanceInput, 0)
 	ZEND_ARG_OBJ_INFO(0, cache, b2SimplexCache, 0)
 	ZEND_ARG_TYPE_INFO(1, simplexes, IS_ARRAY, 1)
 	ZEND_ARG_TYPE_INFO(0, simplexCapacity, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ShapeCast, 0, 1, b2CastOutput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CastShape, 0, 1, b2CastOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastPairInput, 0)
 ZEND_END_ARG_INFO()
 
@@ -198,111 +208,100 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2GetSweepTransform, 0, 2, b2Tran
 	ZEND_ARG_TYPE_INFO(0, time, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2TimeOfImpact, 0, 1, b2TOIOutput, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeTimeOfImpact, 0, 1, b2TOIOutput, 0)
 	ZEND_ARG_OBJ_INFO(0, input, b2TOIInput, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideCircles, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideCircles, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, circleA, b2Circle, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, circleB, b2Circle, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideCapsuleAndCircle, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideCapsuleAndCircle, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, capsuleA, b2Capsule, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, circleB, b2Circle, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideSegmentAndCircle, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideSegmentAndCircle, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, segmentA, b2Segment, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, circleB, b2Circle, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollidePolygonAndCircle, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollidePolygonAndCircle, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, polygonA, b2Polygon, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, circleB, b2Circle, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideCapsules, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideCapsules, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, capsuleA, b2Capsule, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, capsuleB, b2Capsule, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideSegmentAndCapsule, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideSegmentAndCapsule, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, segmentA, b2Segment, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, capsuleB, b2Capsule, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollidePolygonAndCapsule, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollidePolygonAndCapsule, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, polygonA, b2Polygon, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, capsuleB, b2Capsule, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollidePolygons, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollidePolygons, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, polygonA, b2Polygon, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, polygonB, b2Polygon, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideSegmentAndPolygon, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideSegmentAndPolygon, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, segmentA, b2Segment, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, polygonB, b2Polygon, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideChainSegmentAndCircle, 0, 4, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideChainSegmentAndCircle, 0, 3, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, segmentA, b2ChainSegment, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, circleB, b2Circle, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideChainSegmentAndCapsule, 0, 5, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideChainSegmentAndCapsule, 0, 4, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, segmentA, b2ChainSegment, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, capsuleB, b2Capsule, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, cache, b2SimplexCache, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideChainSegmentAndPolygon, 0, 5, b2Manifold, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CollideChainSegmentAndPolygon, 0, 4, b2LocalManifold, 0)
 	ZEND_ARG_OBJ_INFO(0, segmentA, b2ChainSegment, 0)
-	ZEND_ARG_OBJ_INFO(0, xfA, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, polygonB, b2Polygon, 0)
-	ZEND_ARG_OBJ_INFO(0, xfB, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, xf, b2Transform, 0)
 	ZEND_ARG_OBJ_INFO(0, cache, b2SimplexCache, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_Create, 0, 0, b2DynamicTree, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CreateDynamicTree, 0, 1, b2DynamicTree, 0)
+	ZEND_ARG_TYPE_INFO(0, proxyCapacity, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2DynamicTree_Destroy, 0, 1, IS_VOID, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2DestroyDynamicTree, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2DynamicTree_CreateProxy, 0, 4, IS_LONG, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2CreateTreeProxy, 0, 4, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
 	ZEND_ARG_OBJ_INFO(0, aabb, b2AABB, 0)
 	ZEND_ARG_TYPE_INFO(0, categoryBits, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, userData, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2DynamicTree_DestroyProxy, 0, 2, IS_VOID, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2DestroyTreeProxy, 0, 2, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
 	ZEND_ARG_TYPE_INFO(0, proxyId, IS_LONG, 0)
 ZEND_END_ARG_INFO()
@@ -312,8 +311,6 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2DynamicTree_MoveProxy, 0, 3, I
 	ZEND_ARG_TYPE_INFO(0, proxyId, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, aabb, b2AABB, 0)
 ZEND_END_ARG_INFO()
-
-#define arginfo_b2DynamicTree_EnlargeProxy arginfo_b2DynamicTree_MoveProxy
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2DynamicTree_SetCategoryBits, 0, 3, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
@@ -326,7 +323,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2DynamicTree_GetCategoryBits, 0
 	ZEND_ARG_TYPE_INFO(0, proxyId, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_Query, 0, 5, b2TreeStats, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_OverlapAABB, 0, 5, b2TreeStats, 0)
 	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
 	ZEND_ARG_OBJ_INFO(0, aabb, b2AABB, 0)
 	ZEND_ARG_TYPE_INFO(0, maskBits, IS_LONG, 0)
@@ -334,7 +331,14 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_Query, 0, 5, b2Tree
 	ZEND_ARG_TYPE_INFO(0, context, IS_MIXED, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_RayCast, 0, 5, b2TreeStats, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_OverlapAABBAll, 0, 4, b2TreeStats, 0)
+	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
+	ZEND_ARG_OBJ_INFO(0, aabb, b2AABB, 0)
+	ZEND_ARG_TYPE_INFO(0, callback, IS_CALLABLE, 0)
+	ZEND_ARG_TYPE_INFO(0, context, IS_MIXED, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_CastRay, 0, 5, b2TreeStats, 0)
 	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
 	ZEND_ARG_OBJ_INFO(0, input, b2RayCastInput, 0)
 	ZEND_ARG_TYPE_INFO(0, maskBits, IS_LONG, 0)
@@ -342,9 +346,9 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_RayCast, 0, 5, b2Tr
 	ZEND_ARG_TYPE_INFO(0, context, IS_MIXED, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_ShapeCast, 0, 5, b2TreeStats, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_CastBox, 0, 5, b2TreeStats, 0)
 	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
-	ZEND_ARG_OBJ_INFO(0, input, b2ShapeCastInput, 0)
+	ZEND_ARG_OBJ_INFO(0, input, b2BoxCastInput, 0)
 	ZEND_ARG_TYPE_INFO(0, maskBits, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, callback, IS_CALLABLE, 0)
 	ZEND_ARG_TYPE_INFO(0, context, IS_MIXED, 0)
@@ -364,27 +368,20 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_b2DynamicTree_GetProxyCount arginfo_b2DynamicTree_GetHeight
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2DynamicTree_Rebuild, 0, 2, IS_LONG, 0)
-	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
-	ZEND_ARG_TYPE_INFO(0, fullBuild, _IS_BOOL, 0)
-ZEND_END_ARG_INFO()
-
 #define arginfo_b2DynamicTree_GetByteCount arginfo_b2DynamicTree_GetHeight
 
 #define arginfo_b2DynamicTree_GetUserData arginfo_b2DynamicTree_GetCategoryBits
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_GetAABB, 0, 2, b2AABB, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2DynamicTree_GetProxyBounds, 0, 2, b2AABB, 0)
 	ZEND_ARG_OBJ_INFO(0, tree, b2DynamicTree, 0)
 	ZEND_ARG_TYPE_INFO(0, proxyId, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_b2DynamicTree_Validate arginfo_b2DynamicTree_Destroy
-
-#define arginfo_b2DynamicTree_ValidateNoEnlarged arginfo_b2DynamicTree_Destroy
+#define arginfo_b2DynamicTree_Validate arginfo_b2DestroyDynamicTree
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2SolvePlanes, 0, 3, b2PlaneSolverResult, 0)
 	ZEND_ARG_OBJ_INFO(0, targetDelta, b2Vec2, 0)
-	ZEND_ARG_TYPE_INFO(0, planes, IS_ARRAY, 0)
+	ZEND_ARG_TYPE_INFO(1, planes, IS_ARRAY, 1)
 	ZEND_ARG_TYPE_INFO(0, count, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
@@ -401,7 +398,7 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2RayCastInput___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ShapeProxy___construct, 0, 0, 0)
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, points, IS_ARRAY, 0, "[]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, points, IS_ARRAY, 0, "[new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2()]")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, count, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, radius, IS_DOUBLE, 0, "0.0")
 ZEND_END_ARG_INFO()
@@ -439,8 +436,8 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Capsule___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Polygon___construct, 0, 0, 0)
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, vertices, IS_ARRAY, 0, "[]")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, normals, IS_ARRAY, 0, "[]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, vertices, IS_ARRAY, 0, "[new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2()]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, normals, IS_ARRAY, 0, "[new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2()]")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, centroid, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, radius, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, count, IS_LONG, 0, "0")
@@ -459,8 +456,19 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ChainSegment___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Hull___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, points, IS_ARRAY, 0, "[new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2(), new b2Vec2()]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, count, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ChainData___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, points, IS_ARRAY, 0, "[]")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, count, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ChainResult___construct, 0, 0, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, chains, IS_ARRAY, 0, "[]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, chainCount, IS_LONG, 0, "0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, status, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2SegmentDistanceResult___construct, 0, 0, 0)
@@ -480,8 +488,7 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2DistanceInput___construct, 0, 0, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, proxyA, b2ShapeProxy, 0, "new b2ShapeProxy()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, proxyB, b2ShapeProxy, 0, "new b2ShapeProxy()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, transformA, b2Transform, 0, "new b2Transform()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, transformB, b2Transform, 0, "new b2Transform()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, transform, b2Transform, 0, "new b2Transform()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, useRadii, _IS_BOOL, 0, "false")
 ZEND_END_ARG_INFO()
 
@@ -513,8 +520,7 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ShapeCastPairInput___construct, 0, 0, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, proxyA, b2ShapeProxy, 0, "new b2ShapeProxy()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, proxyB, b2ShapeProxy, 0, "new b2ShapeProxy()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, transformA, b2Transform, 0, "new b2Transform()")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, transformB, b2Transform, 0, "new b2Transform()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, transform, b2Transform, 0, "new b2Transform()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, translationB, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxFraction, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, canEncroach, _IS_BOOL, 0, "false")
@@ -538,11 +544,12 @@ ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2TOIOutput___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, state, IS_LONG, 0, "0")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, point, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, normal, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, fraction, IS_DOUBLE, 0, "0.0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ManifoldPoint___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, point, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, anchorA, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, anchorB, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, separation, IS_DOUBLE, 0, "0.0")
@@ -550,6 +557,7 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2ManifoldPoint___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, tangentImpulse, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, totalNormalImpulse, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, normalVelocity, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, baseSeparation, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, id, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, persisted, _IS_BOOL, 0, "false")
 ZEND_END_ARG_INFO()
@@ -557,16 +565,31 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2Manifold___construct, 0, 0, 0)
 	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, normal, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, rollingImpulse, IS_DOUBLE, 0, "0.0")
-	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, points, IS_ARRAY, 0, "[]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, points, IS_ARRAY, 0, "[0, 0]")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, pointCount, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2DynamicTree___construct, 0, 0, 0)
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2LocalManifoldPoint___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, point, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, separation, IS_DOUBLE, 0, "0.0")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, id, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2LocalManifold___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, normal, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, points, IS_ARRAY, 0, "[0, 0]")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, pointCount, IS_LONG, 0, "0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2TreeStats___construct, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, nodeVisits, IS_LONG, 0, "0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, leafVisits, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2BoxCastInput___construct, 0, 0, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, box, b2AABB, 0, "new b2AABB()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, translation, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, maxFraction, IS_DOUBLE, 0, "0.0")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2PlaneResult___construct, 0, 0, 0)
@@ -583,8 +606,11 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2CollisionPlane___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2PlaneSolverResult___construct, 0, 0, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, translation, b2Vec2, 0, "new b2Vec2()")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, delta, b2Vec2, 0, "new b2Vec2()")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, iterationCount, IS_LONG, 0, "0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_b2DynamicTree___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_FUNCTION(b2_emptySimplexCache);
@@ -601,30 +627,32 @@ ZEND_FUNCTION(b2TransformPolygon);
 ZEND_FUNCTION(b2ComputeCircleMass);
 ZEND_FUNCTION(b2ComputeCapsuleMass);
 ZEND_FUNCTION(b2ComputePolygonMass);
-ZEND_FUNCTION(b2ComputeCircleAABB);
-ZEND_FUNCTION(b2ComputeCapsuleAABB);
-ZEND_FUNCTION(b2ComputePolygonAABB);
-ZEND_FUNCTION(b2ComputeSegmentAABB);
+ZEND_FUNCTION(b2ComputeCircleBounds);
+ZEND_FUNCTION(b2ComputeCapsuleBounds);
+ZEND_FUNCTION(b2ComputePolygonBounds);
+ZEND_FUNCTION(b2ComputeSegmentBounds);
 ZEND_FUNCTION(b2PointInCircle);
 ZEND_FUNCTION(b2PointInCapsule);
 ZEND_FUNCTION(b2PointInPolygon);
-ZEND_FUNCTION(b2RayCastCircle);
-ZEND_FUNCTION(b2RayCastCapsule);
-ZEND_FUNCTION(b2RayCastSegment);
-ZEND_FUNCTION(b2RayCastPolygon);
-ZEND_FUNCTION(b2ShapeCastCircle);
-ZEND_FUNCTION(b2ShapeCastCapsule);
-ZEND_FUNCTION(b2ShapeCastSegment);
-ZEND_FUNCTION(b2ShapeCastPolygon);
+ZEND_FUNCTION(b2CastRayCircle);
+ZEND_FUNCTION(b2CastRayCapsule);
+ZEND_FUNCTION(b2CastRaySegment);
+ZEND_FUNCTION(b2CastRayPolygon);
+ZEND_FUNCTION(b2CastShapeCircle);
+ZEND_FUNCTION(b2CastShapeCapsule);
+ZEND_FUNCTION(b2CastShapeSegment);
+ZEND_FUNCTION(b2CastShapePolygon);
 ZEND_FUNCTION(b2ComputeHull);
 ZEND_FUNCTION(b2ValidateHull);
-ZEND_FUNCTION(b2SegmentDistance);
-ZEND_FUNCTION(b2ShapeDistance);
-ZEND_FUNCTION(b2ShapeCast);
+ZEND_FUNCTION(b2ComputeChains);
+ZEND_FUNCTION(b2FreeChains);
+ZEND_FUNCTION(b2ComputeSegmentDistance);
+ZEND_FUNCTION(b2ComputeShapeDistance);
+ZEND_FUNCTION(b2CastShape);
 ZEND_FUNCTION(b2MakeProxy);
 ZEND_FUNCTION(b2MakeOffsetProxy);
 ZEND_FUNCTION(b2GetSweepTransform);
-ZEND_FUNCTION(b2TimeOfImpact);
+ZEND_FUNCTION(b2ComputeTimeOfImpact);
 ZEND_FUNCTION(b2CollideCircles);
 ZEND_FUNCTION(b2CollideCapsuleAndCircle);
 ZEND_FUNCTION(b2CollideSegmentAndCircle);
@@ -637,27 +665,25 @@ ZEND_FUNCTION(b2CollideSegmentAndPolygon);
 ZEND_FUNCTION(b2CollideChainSegmentAndCircle);
 ZEND_FUNCTION(b2CollideChainSegmentAndCapsule);
 ZEND_FUNCTION(b2CollideChainSegmentAndPolygon);
-ZEND_FUNCTION(b2DynamicTree_Create);
-ZEND_FUNCTION(b2DynamicTree_Destroy);
-ZEND_FUNCTION(b2DynamicTree_CreateProxy);
-ZEND_FUNCTION(b2DynamicTree_DestroyProxy);
+ZEND_FUNCTION(b2CreateDynamicTree);
+ZEND_FUNCTION(b2DestroyDynamicTree);
+ZEND_FUNCTION(b2CreateTreeProxy);
+ZEND_FUNCTION(b2DestroyTreeProxy);
 ZEND_FUNCTION(b2DynamicTree_MoveProxy);
-ZEND_FUNCTION(b2DynamicTree_EnlargeProxy);
 ZEND_FUNCTION(b2DynamicTree_SetCategoryBits);
 ZEND_FUNCTION(b2DynamicTree_GetCategoryBits);
-ZEND_FUNCTION(b2DynamicTree_Query);
-ZEND_FUNCTION(b2DynamicTree_RayCast);
-ZEND_FUNCTION(b2DynamicTree_ShapeCast);
+ZEND_FUNCTION(b2DynamicTree_OverlapAABB);
+ZEND_FUNCTION(b2DynamicTree_OverlapAABBAll);
+ZEND_FUNCTION(b2DynamicTree_CastRay);
+ZEND_FUNCTION(b2DynamicTree_CastBox);
 ZEND_FUNCTION(b2DynamicTree_GetHeight);
 ZEND_FUNCTION(b2DynamicTree_GetAreaRatio);
 ZEND_FUNCTION(b2DynamicTree_GetRootBounds);
 ZEND_FUNCTION(b2DynamicTree_GetProxyCount);
-ZEND_FUNCTION(b2DynamicTree_Rebuild);
 ZEND_FUNCTION(b2DynamicTree_GetByteCount);
 ZEND_FUNCTION(b2DynamicTree_GetUserData);
-ZEND_FUNCTION(b2DynamicTree_GetAABB);
+ZEND_FUNCTION(b2DynamicTree_GetProxyBounds);
 ZEND_FUNCTION(b2DynamicTree_Validate);
-ZEND_FUNCTION(b2DynamicTree_ValidateNoEnlarged);
 ZEND_FUNCTION(b2SolvePlanes);
 ZEND_FUNCTION(b2ClipVector);
 ZEND_METHOD(b2RayCastInput, __construct);
@@ -671,6 +697,8 @@ ZEND_METHOD(b2Polygon, __construct);
 ZEND_METHOD(b2Segment, __construct);
 ZEND_METHOD(b2ChainSegment, __construct);
 ZEND_METHOD(b2Hull, __construct);
+ZEND_METHOD(b2ChainData, __construct);
+ZEND_METHOD(b2ChainResult, __construct);
 ZEND_METHOD(b2SegmentDistanceResult, __construct);
 ZEND_METHOD(b2SimplexCache, __construct);
 ZEND_METHOD(b2DistanceInput, __construct);
@@ -683,11 +711,14 @@ ZEND_METHOD(b2TOIInput, __construct);
 ZEND_METHOD(b2TOIOutput, __construct);
 ZEND_METHOD(b2ManifoldPoint, __construct);
 ZEND_METHOD(b2Manifold, __construct);
-ZEND_METHOD(b2DynamicTree, __construct);
+ZEND_METHOD(b2LocalManifoldPoint, __construct);
+ZEND_METHOD(b2LocalManifold, __construct);
 ZEND_METHOD(b2TreeStats, __construct);
+ZEND_METHOD(b2BoxCastInput, __construct);
 ZEND_METHOD(b2PlaneResult, __construct);
 ZEND_METHOD(b2CollisionPlane, __construct);
 ZEND_METHOD(b2PlaneSolverResult, __construct);
+ZEND_METHOD(b2DynamicTree, __construct);
 
 static const zend_function_entry ext_functions[] = {
 	ZEND_FE(b2_emptySimplexCache, arginfo_b2_emptySimplexCache)
@@ -704,30 +735,32 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(b2ComputeCircleMass, arginfo_b2ComputeCircleMass)
 	ZEND_FE(b2ComputeCapsuleMass, arginfo_b2ComputeCapsuleMass)
 	ZEND_FE(b2ComputePolygonMass, arginfo_b2ComputePolygonMass)
-	ZEND_FE(b2ComputeCircleAABB, arginfo_b2ComputeCircleAABB)
-	ZEND_FE(b2ComputeCapsuleAABB, arginfo_b2ComputeCapsuleAABB)
-	ZEND_FE(b2ComputePolygonAABB, arginfo_b2ComputePolygonAABB)
-	ZEND_FE(b2ComputeSegmentAABB, arginfo_b2ComputeSegmentAABB)
+	ZEND_FE(b2ComputeCircleBounds, arginfo_b2ComputeCircleBounds)
+	ZEND_FE(b2ComputeCapsuleBounds, arginfo_b2ComputeCapsuleBounds)
+	ZEND_FE(b2ComputePolygonBounds, arginfo_b2ComputePolygonBounds)
+	ZEND_FE(b2ComputeSegmentBounds, arginfo_b2ComputeSegmentBounds)
 	ZEND_FE(b2PointInCircle, arginfo_b2PointInCircle)
 	ZEND_FE(b2PointInCapsule, arginfo_b2PointInCapsule)
 	ZEND_FE(b2PointInPolygon, arginfo_b2PointInPolygon)
-	ZEND_FE(b2RayCastCircle, arginfo_b2RayCastCircle)
-	ZEND_FE(b2RayCastCapsule, arginfo_b2RayCastCapsule)
-	ZEND_FE(b2RayCastSegment, arginfo_b2RayCastSegment)
-	ZEND_FE(b2RayCastPolygon, arginfo_b2RayCastPolygon)
-	ZEND_FE(b2ShapeCastCircle, arginfo_b2ShapeCastCircle)
-	ZEND_FE(b2ShapeCastCapsule, arginfo_b2ShapeCastCapsule)
-	ZEND_FE(b2ShapeCastSegment, arginfo_b2ShapeCastSegment)
-	ZEND_FE(b2ShapeCastPolygon, arginfo_b2ShapeCastPolygon)
+	ZEND_FE(b2CastRayCircle, arginfo_b2CastRayCircle)
+	ZEND_FE(b2CastRayCapsule, arginfo_b2CastRayCapsule)
+	ZEND_FE(b2CastRaySegment, arginfo_b2CastRaySegment)
+	ZEND_FE(b2CastRayPolygon, arginfo_b2CastRayPolygon)
+	ZEND_FE(b2CastShapeCircle, arginfo_b2CastShapeCircle)
+	ZEND_FE(b2CastShapeCapsule, arginfo_b2CastShapeCapsule)
+	ZEND_FE(b2CastShapeSegment, arginfo_b2CastShapeSegment)
+	ZEND_FE(b2CastShapePolygon, arginfo_b2CastShapePolygon)
 	ZEND_FE(b2ComputeHull, arginfo_b2ComputeHull)
 	ZEND_FE(b2ValidateHull, arginfo_b2ValidateHull)
-	ZEND_FE(b2SegmentDistance, arginfo_b2SegmentDistance)
-	ZEND_FE(b2ShapeDistance, arginfo_b2ShapeDistance)
-	ZEND_FE(b2ShapeCast, arginfo_b2ShapeCast)
+	ZEND_FE(b2ComputeChains, arginfo_b2ComputeChains)
+	ZEND_FE(b2FreeChains, arginfo_b2FreeChains)
+	ZEND_FE(b2ComputeSegmentDistance, arginfo_b2ComputeSegmentDistance)
+	ZEND_FE(b2ComputeShapeDistance, arginfo_b2ComputeShapeDistance)
+	ZEND_FE(b2CastShape, arginfo_b2CastShape)
 	ZEND_FE(b2MakeProxy, arginfo_b2MakeProxy)
 	ZEND_FE(b2MakeOffsetProxy, arginfo_b2MakeOffsetProxy)
 	ZEND_FE(b2GetSweepTransform, arginfo_b2GetSweepTransform)
-	ZEND_FE(b2TimeOfImpact, arginfo_b2TimeOfImpact)
+	ZEND_FE(b2ComputeTimeOfImpact, arginfo_b2ComputeTimeOfImpact)
 	ZEND_FE(b2CollideCircles, arginfo_b2CollideCircles)
 	ZEND_FE(b2CollideCapsuleAndCircle, arginfo_b2CollideCapsuleAndCircle)
 	ZEND_FE(b2CollideSegmentAndCircle, arginfo_b2CollideSegmentAndCircle)
@@ -740,27 +773,25 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(b2CollideChainSegmentAndCircle, arginfo_b2CollideChainSegmentAndCircle)
 	ZEND_FE(b2CollideChainSegmentAndCapsule, arginfo_b2CollideChainSegmentAndCapsule)
 	ZEND_FE(b2CollideChainSegmentAndPolygon, arginfo_b2CollideChainSegmentAndPolygon)
-	ZEND_FE(b2DynamicTree_Create, arginfo_b2DynamicTree_Create)
-	ZEND_FE(b2DynamicTree_Destroy, arginfo_b2DynamicTree_Destroy)
-	ZEND_FE(b2DynamicTree_CreateProxy, arginfo_b2DynamicTree_CreateProxy)
-	ZEND_FE(b2DynamicTree_DestroyProxy, arginfo_b2DynamicTree_DestroyProxy)
+	ZEND_FE(b2CreateDynamicTree, arginfo_b2CreateDynamicTree)
+	ZEND_FE(b2DestroyDynamicTree, arginfo_b2DestroyDynamicTree)
+	ZEND_FE(b2CreateTreeProxy, arginfo_b2CreateTreeProxy)
+	ZEND_FE(b2DestroyTreeProxy, arginfo_b2DestroyTreeProxy)
 	ZEND_FE(b2DynamicTree_MoveProxy, arginfo_b2DynamicTree_MoveProxy)
-	ZEND_FE(b2DynamicTree_EnlargeProxy, arginfo_b2DynamicTree_EnlargeProxy)
 	ZEND_FE(b2DynamicTree_SetCategoryBits, arginfo_b2DynamicTree_SetCategoryBits)
 	ZEND_FE(b2DynamicTree_GetCategoryBits, arginfo_b2DynamicTree_GetCategoryBits)
-	ZEND_FE(b2DynamicTree_Query, arginfo_b2DynamicTree_Query)
-	ZEND_FE(b2DynamicTree_RayCast, arginfo_b2DynamicTree_RayCast)
-	ZEND_FE(b2DynamicTree_ShapeCast, arginfo_b2DynamicTree_ShapeCast)
+	ZEND_FE(b2DynamicTree_OverlapAABB, arginfo_b2DynamicTree_OverlapAABB)
+	ZEND_FE(b2DynamicTree_OverlapAABBAll, arginfo_b2DynamicTree_OverlapAABBAll)
+	ZEND_FE(b2DynamicTree_CastRay, arginfo_b2DynamicTree_CastRay)
+	ZEND_FE(b2DynamicTree_CastBox, arginfo_b2DynamicTree_CastBox)
 	ZEND_FE(b2DynamicTree_GetHeight, arginfo_b2DynamicTree_GetHeight)
 	ZEND_FE(b2DynamicTree_GetAreaRatio, arginfo_b2DynamicTree_GetAreaRatio)
 	ZEND_FE(b2DynamicTree_GetRootBounds, arginfo_b2DynamicTree_GetRootBounds)
 	ZEND_FE(b2DynamicTree_GetProxyCount, arginfo_b2DynamicTree_GetProxyCount)
-	ZEND_FE(b2DynamicTree_Rebuild, arginfo_b2DynamicTree_Rebuild)
 	ZEND_FE(b2DynamicTree_GetByteCount, arginfo_b2DynamicTree_GetByteCount)
 	ZEND_FE(b2DynamicTree_GetUserData, arginfo_b2DynamicTree_GetUserData)
-	ZEND_FE(b2DynamicTree_GetAABB, arginfo_b2DynamicTree_GetAABB)
+	ZEND_FE(b2DynamicTree_GetProxyBounds, arginfo_b2DynamicTree_GetProxyBounds)
 	ZEND_FE(b2DynamicTree_Validate, arginfo_b2DynamicTree_Validate)
-	ZEND_FE(b2DynamicTree_ValidateNoEnlarged, arginfo_b2DynamicTree_ValidateNoEnlarged)
 	ZEND_FE(b2SolvePlanes, arginfo_b2SolvePlanes)
 	ZEND_FE(b2ClipVector, arginfo_b2ClipVector)
 	ZEND_FE_END
@@ -818,6 +849,16 @@ static const zend_function_entry class_b2ChainSegment_methods[] = {
 
 static const zend_function_entry class_b2Hull_methods[] = {
 	ZEND_ME(b2Hull, __construct, arginfo_class_b2Hull___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2ChainData_methods[] = {
+	ZEND_ME(b2ChainData, __construct, arginfo_class_b2ChainData___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2ChainResult_methods[] = {
+	ZEND_ME(b2ChainResult, __construct, arginfo_class_b2ChainResult___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -881,13 +922,23 @@ static const zend_function_entry class_b2Manifold_methods[] = {
 	ZEND_FE_END
 };
 
-static const zend_function_entry class_b2DynamicTree_methods[] = {
-	ZEND_ME(b2DynamicTree, __construct, arginfo_class_b2DynamicTree___construct, ZEND_ACC_PRIVATE)
+static const zend_function_entry class_b2LocalManifoldPoint_methods[] = {
+	ZEND_ME(b2LocalManifoldPoint, __construct, arginfo_class_b2LocalManifoldPoint___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2LocalManifold_methods[] = {
+	ZEND_ME(b2LocalManifold, __construct, arginfo_class_b2LocalManifold___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
 static const zend_function_entry class_b2TreeStats_methods[] = {
 	ZEND_ME(b2TreeStats, __construct, arginfo_class_b2TreeStats___construct, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_b2BoxCastInput_methods[] = {
+	ZEND_ME(b2BoxCastInput, __construct, arginfo_class_b2BoxCastInput___construct, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
 
@@ -906,8 +957,17 @@ static const zend_function_entry class_b2PlaneSolverResult_methods[] = {
 	ZEND_FE_END
 };
 
+static const zend_function_entry class_b2DynamicTree_methods[] = {
+	ZEND_ME(b2DynamicTree, __construct, arginfo_class_b2DynamicTree___construct, ZEND_ACC_PRIVATE)
+	ZEND_FE_END
+};
+
 static void register_collision_symbols(int module_number)
 {
+	REGISTER_LONG_CONSTANT("B2_MAX_POLYGON_VERTICES", B2_MAX_POLYGON_VERTICES, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_chainStatusSuccess", b2_chainStatusSuccess, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_chainStatusCornerTouch", b2_chainStatusCornerTouch, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("b2_chainStatusOverlap", b2_chainStatusOverlap, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_toiStateUnknown", b2_toiStateUnknown, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_toiStateFailed", b2_toiStateFailed, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("b2_toiStateOverlapped", b2_toiStateOverlapped, CONST_PERSISTENT);
@@ -1257,6 +1317,56 @@ static zend_class_entry *register_class_b2Hull(void)
 	return class_entry;
 }
 
+static zend_class_entry *register_class_b2ChainData(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2ChainData", class_b2ChainData_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_points_default_value;
+	ZVAL_EMPTY_ARRAY(&property_points_default_value);
+	zend_string *property_points_name = zend_string_init("points", sizeof("points") - 1, 1);
+	zend_declare_typed_property(class_entry, property_points_name, &property_points_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_points_name);
+
+	zval property_count_default_value;
+	ZVAL_LONG(&property_count_default_value, 0);
+	zend_string *property_count_name = zend_string_init("count", sizeof("count") - 1, 1);
+	zend_declare_typed_property(class_entry, property_count_name, &property_count_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_count_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2ChainResult(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2ChainResult", class_b2ChainResult_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_chains_default_value;
+	ZVAL_EMPTY_ARRAY(&property_chains_default_value);
+	zend_string *property_chains_name = zend_string_init("chains", sizeof("chains") - 1, 1);
+	zend_declare_typed_property(class_entry, property_chains_name, &property_chains_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_chains_name);
+
+	zval property_chainCount_default_value;
+	ZVAL_LONG(&property_chainCount_default_value, 0);
+	zend_string *property_chainCount_name = zend_string_init("chainCount", sizeof("chainCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_chainCount_name, &property_chainCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_chainCount_name);
+
+	zval property_status_default_value;
+	ZVAL_LONG(&property_status_default_value, 0);
+	zend_string *property_status_name = zend_string_init("status", sizeof("status") - 1, 1);
+	zend_declare_typed_property(class_entry, property_status_name, &property_status_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_status_name);
+
+	return class_entry;
+}
+
 static zend_class_entry *register_class_b2SegmentDistanceResult(void)
 {
 	zend_class_entry ce, *class_entry;
@@ -1348,19 +1458,12 @@ static zend_class_entry *register_class_b2DistanceInput(void)
 	zend_declare_typed_property(class_entry, property_proxyB_name, &property_proxyB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_proxyB_class_b2ShapeProxy, 0, 0));
 	zend_string_release(property_proxyB_name);
 
-	zval property_transformA_default_value;
-	ZVAL_UNDEF(&property_transformA_default_value);
-	zend_string *property_transformA_name = zend_string_init("transformA", sizeof("transformA") - 1, 1);
-	zend_string *property_transformA_class_b2Transform = zend_string_init("b2Transform", sizeof("b2Transform")-1, 1);
-	zend_declare_typed_property(class_entry, property_transformA_name, &property_transformA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_transformA_class_b2Transform, 0, 0));
-	zend_string_release(property_transformA_name);
-
-	zval property_transformB_default_value;
-	ZVAL_UNDEF(&property_transformB_default_value);
-	zend_string *property_transformB_name = zend_string_init("transformB", sizeof("transformB") - 1, 1);
-	zend_string *property_transformB_class_b2Transform = zend_string_init("b2Transform", sizeof("b2Transform")-1, 1);
-	zend_declare_typed_property(class_entry, property_transformB_name, &property_transformB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_transformB_class_b2Transform, 0, 0));
-	zend_string_release(property_transformB_name);
+	zval property_transform_default_value;
+	ZVAL_UNDEF(&property_transform_default_value);
+	zend_string *property_transform_name = zend_string_init("transform", sizeof("transform") - 1, 1);
+	zend_string *property_transform_class_b2Transform = zend_string_init("b2Transform", sizeof("b2Transform")-1, 1);
+	zend_declare_typed_property(class_entry, property_transform_name, &property_transform_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_transform_class_b2Transform, 0, 0));
+	zend_string_release(property_transform_name);
 
 	zval property_useRadii_default_value;
 	ZVAL_FALSE(&property_useRadii_default_value);
@@ -1527,19 +1630,12 @@ static zend_class_entry *register_class_b2ShapeCastPairInput(void)
 	zend_declare_typed_property(class_entry, property_proxyB_name, &property_proxyB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_proxyB_class_b2ShapeProxy, 0, 0));
 	zend_string_release(property_proxyB_name);
 
-	zval property_transformA_default_value;
-	ZVAL_UNDEF(&property_transformA_default_value);
-	zend_string *property_transformA_name = zend_string_init("transformA", sizeof("transformA") - 1, 1);
-	zend_string *property_transformA_class_b2Transform = zend_string_init("b2Transform", sizeof("b2Transform")-1, 1);
-	zend_declare_typed_property(class_entry, property_transformA_name, &property_transformA_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_transformA_class_b2Transform, 0, 0));
-	zend_string_release(property_transformA_name);
-
-	zval property_transformB_default_value;
-	ZVAL_UNDEF(&property_transformB_default_value);
-	zend_string *property_transformB_name = zend_string_init("transformB", sizeof("transformB") - 1, 1);
-	zend_string *property_transformB_class_b2Transform = zend_string_init("b2Transform", sizeof("b2Transform")-1, 1);
-	zend_declare_typed_property(class_entry, property_transformB_name, &property_transformB_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_transformB_class_b2Transform, 0, 0));
-	zend_string_release(property_transformB_name);
+	zval property_transform_default_value;
+	ZVAL_UNDEF(&property_transform_default_value);
+	zend_string *property_transform_name = zend_string_init("transform", sizeof("transform") - 1, 1);
+	zend_string *property_transform_class_b2Transform = zend_string_init("b2Transform", sizeof("b2Transform")-1, 1);
+	zend_declare_typed_property(class_entry, property_transform_name, &property_transform_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_transform_class_b2Transform, 0, 0));
+	zend_string_release(property_transform_name);
 
 	zval property_translationB_default_value;
 	ZVAL_UNDEF(&property_translationB_default_value);
@@ -1665,6 +1761,20 @@ static zend_class_entry *register_class_b2TOIOutput(void)
 	zend_declare_typed_property(class_entry, property_state_name, &property_state_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_state_name);
 
+	zval property_point_default_value;
+	ZVAL_UNDEF(&property_point_default_value);
+	zend_string *property_point_name = zend_string_init("point", sizeof("point") - 1, 1);
+	zend_string *property_point_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_point_name, &property_point_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_point_class_b2Vec2, 0, 0));
+	zend_string_release(property_point_name);
+
+	zval property_normal_default_value;
+	ZVAL_UNDEF(&property_normal_default_value);
+	zend_string *property_normal_name = zend_string_init("normal", sizeof("normal") - 1, 1);
+	zend_string *property_normal_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_normal_name, &property_normal_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_normal_class_b2Vec2, 0, 0));
+	zend_string_release(property_normal_name);
+
 	zval property_fraction_default_value;
 	ZVAL_DOUBLE(&property_fraction_default_value, 0.0);
 	zend_string *property_fraction_name = zend_string_init("fraction", sizeof("fraction") - 1, 1);
@@ -1680,13 +1790,6 @@ static zend_class_entry *register_class_b2ManifoldPoint(void)
 
 	INIT_CLASS_ENTRY(ce, "b2ManifoldPoint", class_b2ManifoldPoint_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
-
-	zval property_point_default_value;
-	ZVAL_UNDEF(&property_point_default_value);
-	zend_string *property_point_name = zend_string_init("point", sizeof("point") - 1, 1);
-	zend_string *property_point_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_point_name, &property_point_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_point_class_b2Vec2, 0, 0));
-	zend_string_release(property_point_name);
 
 	zval property_anchorA_default_value;
 	ZVAL_UNDEF(&property_anchorA_default_value);
@@ -1731,6 +1834,12 @@ static zend_class_entry *register_class_b2ManifoldPoint(void)
 	zend_string *property_normalVelocity_name = zend_string_init("normalVelocity", sizeof("normalVelocity") - 1, 1);
 	zend_declare_typed_property(class_entry, property_normalVelocity_name, &property_normalVelocity_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
 	zend_string_release(property_normalVelocity_name);
+
+	zval property_baseSeparation_default_value;
+	ZVAL_DOUBLE(&property_baseSeparation_default_value, 0.0);
+	zend_string *property_baseSeparation_name = zend_string_init("baseSeparation", sizeof("baseSeparation") - 1, 1);
+	zend_declare_typed_property(class_entry, property_baseSeparation_name, &property_baseSeparation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_baseSeparation_name);
 
 	zval property_id_default_value;
 	ZVAL_LONG(&property_id_default_value, 0);
@@ -1782,12 +1891,60 @@ static zend_class_entry *register_class_b2Manifold(void)
 	return class_entry;
 }
 
-static zend_class_entry *register_class_b2DynamicTree(void)
+static zend_class_entry *register_class_b2LocalManifoldPoint(void)
 {
 	zend_class_entry ce, *class_entry;
 
-	INIT_CLASS_ENTRY(ce, "b2DynamicTree", class_b2DynamicTree_methods);
+	INIT_CLASS_ENTRY(ce, "b2LocalManifoldPoint", class_b2LocalManifoldPoint_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_point_default_value;
+	ZVAL_UNDEF(&property_point_default_value);
+	zend_string *property_point_name = zend_string_init("point", sizeof("point") - 1, 1);
+	zend_string *property_point_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_point_name, &property_point_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_point_class_b2Vec2, 0, 0));
+	zend_string_release(property_point_name);
+
+	zval property_separation_default_value;
+	ZVAL_DOUBLE(&property_separation_default_value, 0.0);
+	zend_string *property_separation_name = zend_string_init("separation", sizeof("separation") - 1, 1);
+	zend_declare_typed_property(class_entry, property_separation_name, &property_separation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_separation_name);
+
+	zval property_id_default_value;
+	ZVAL_LONG(&property_id_default_value, 0);
+	zend_string *property_id_name = zend_string_init("id", sizeof("id") - 1, 1);
+	zend_declare_typed_property(class_entry, property_id_name, &property_id_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_id_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2LocalManifold(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2LocalManifold", class_b2LocalManifold_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_normal_default_value;
+	ZVAL_UNDEF(&property_normal_default_value);
+	zend_string *property_normal_name = zend_string_init("normal", sizeof("normal") - 1, 1);
+	zend_string *property_normal_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_normal_name, &property_normal_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_normal_class_b2Vec2, 0, 0));
+	zend_string_release(property_normal_name);
+
+	zval property_points_default_value;
+	ZVAL_EMPTY_ARRAY(&property_points_default_value);
+	zend_string *property_points_name = zend_string_init("points", sizeof("points") - 1, 1);
+	zend_declare_typed_property(class_entry, property_points_name, &property_points_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_points_name);
+
+	zval property_pointCount_default_value;
+	ZVAL_LONG(&property_pointCount_default_value, 0);
+	zend_string *property_pointCount_name = zend_string_init("pointCount", sizeof("pointCount") - 1, 1);
+	zend_declare_typed_property(class_entry, property_pointCount_name, &property_pointCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_pointCount_name);
 
 	return class_entry;
 }
@@ -1810,6 +1967,36 @@ static zend_class_entry *register_class_b2TreeStats(void)
 	zend_string *property_leafVisits_name = zend_string_init("leafVisits", sizeof("leafVisits") - 1, 1);
 	zend_declare_typed_property(class_entry, property_leafVisits_name, &property_leafVisits_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_leafVisits_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2BoxCastInput(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2BoxCastInput", class_b2BoxCastInput_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_box_default_value;
+	ZVAL_UNDEF(&property_box_default_value);
+	zend_string *property_box_name = zend_string_init("box", sizeof("box") - 1, 1);
+	zend_string *property_box_class_b2AABB = zend_string_init("b2AABB", sizeof("b2AABB")-1, 1);
+	zend_declare_typed_property(class_entry, property_box_name, &property_box_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_box_class_b2AABB, 0, 0));
+	zend_string_release(property_box_name);
+
+	zval property_translation_default_value;
+	ZVAL_UNDEF(&property_translation_default_value);
+	zend_string *property_translation_name = zend_string_init("translation", sizeof("translation") - 1, 1);
+	zend_string *property_translation_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_translation_name, &property_translation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_translation_class_b2Vec2, 0, 0));
+	zend_string_release(property_translation_name);
+
+	zval property_maxFraction_default_value;
+	ZVAL_DOUBLE(&property_maxFraction_default_value, 0.0);
+	zend_string *property_maxFraction_name = zend_string_init("maxFraction", sizeof("maxFraction") - 1, 1);
+	zend_declare_typed_property(class_entry, property_maxFraction_name, &property_maxFraction_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_DOUBLE));
+	zend_string_release(property_maxFraction_name);
 
 	return class_entry;
 }
@@ -1886,18 +2073,28 @@ static zend_class_entry *register_class_b2PlaneSolverResult(void)
 	INIT_CLASS_ENTRY(ce, "b2PlaneSolverResult", class_b2PlaneSolverResult_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
-	zval property_translation_default_value;
-	ZVAL_UNDEF(&property_translation_default_value);
-	zend_string *property_translation_name = zend_string_init("translation", sizeof("translation") - 1, 1);
-	zend_string *property_translation_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
-	zend_declare_typed_property(class_entry, property_translation_name, &property_translation_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_translation_class_b2Vec2, 0, 0));
-	zend_string_release(property_translation_name);
+	zval property_delta_default_value;
+	ZVAL_UNDEF(&property_delta_default_value);
+	zend_string *property_delta_name = zend_string_init("delta", sizeof("delta") - 1, 1);
+	zend_string *property_delta_class_b2Vec2 = zend_string_init("b2Vec2", sizeof("b2Vec2")-1, 1);
+	zend_declare_typed_property(class_entry, property_delta_name, &property_delta_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_delta_class_b2Vec2, 0, 0));
+	zend_string_release(property_delta_name);
 
 	zval property_iterationCount_default_value;
 	ZVAL_LONG(&property_iterationCount_default_value, 0);
 	zend_string *property_iterationCount_name = zend_string_init("iterationCount", sizeof("iterationCount") - 1, 1);
 	zend_declare_typed_property(class_entry, property_iterationCount_name, &property_iterationCount_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_iterationCount_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_b2DynamicTree(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "b2DynamicTree", class_b2DynamicTree_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 
 	return class_entry;
 }

@@ -13,7 +13,7 @@
  * per PHP thread under ZTS, so the list is the set of worlds that thread owns.
  * A pool is joined before b2DestroyWorld. pool_dead is set in a forked child.
  */
-#define BOX2D_POOL_LIMIT 64
+#define BOX2D_POOL_LIMIT 32
 
 struct box2d_task_range;
 struct box2d_callback_wait;
@@ -36,6 +36,8 @@ typedef struct box2d_world_ctx {
 	zval custom_filter_context;
 	zval pre_solve;
 	zval pre_solve_context;
+	zval pre_continuous;
+	zval pre_continuous_context;
 	int worker_count;
 	bool pool_started;
 	bool pool_stop;
@@ -60,7 +62,8 @@ enum {
 	BOX2D_CB_FRICTION = 1,
 	BOX2D_CB_RESTITUTION,
 	BOX2D_CB_FILTER,
-	BOX2D_CB_PRESOLVE
+	BOX2D_CB_PRESOLVE,
+	BOX2D_CB_PRECONTINUOUS
 };
 
 /*
@@ -73,11 +76,13 @@ typedef struct box2d_callback_request {
 	int kind;
 	float scalar_a;
 	float scalar_b;
-	int material_a;
-	int material_b;
+	uint64_t material_a;
+	uint64_t material_b;
 	b2ShapeId shape_a;
 	b2ShapeId shape_b;
 	b2Manifold *manifold;
+	b2Vec2 point;
+	b2Vec2 normal;
 	float *float_result;
 	bool *bool_result;
 	float fallback_float;
@@ -124,7 +129,8 @@ enum {
 	BOX2D_ID_BODY,
 	BOX2D_ID_SHAPE,
 	BOX2D_ID_CHAIN,
-	BOX2D_ID_JOINT
+	BOX2D_ID_JOINT,
+	BOX2D_ID_CONTACT
 };
 
 /*
@@ -182,7 +188,7 @@ void box2d_worlds_shutdown(void);
 /* worker_count is already clamped to 1..BOX2D_POOL_LIMIT. FAILURE joins any threads that started. */
 zend_result box2d_pool_start(box2d_world_ctx *ctx, int workers);
 void box2d_pool_stop(box2d_world_ctx *ctx);
-void *box2d_enqueue_task(b2TaskCallback *task, int item_count, int min_range, void *task_context, void *user_context);
+void *box2d_enqueue_task(b2TaskCallbackFcn *task, void *task_context, void *user_context);
 void box2d_finish_task(void *user_task, void *user_context);
 void box2d_queue_callback(box2d_world_ctx *world, const box2d_callback_request *req);
 void box2d_run_callback(box2d_world_ctx *world, const box2d_callback_request *req);
@@ -194,8 +200,8 @@ void box2d_world_release_callbacks(box2d_world_ctx *ctx);
 /* Direct on the stepping thread. Pool threads block until the stepping thread runs it. */
 void box2d_invoke_callback(box2d_world_ctx *world, const box2d_callback_request *req);
 
-float box2d_friction_trampoline(float friction_a, int material_a, float friction_b, int material_b);
-float box2d_restitution_trampoline(float restitution_a, int material_a, float restitution_b, int material_b);
+float box2d_friction_trampoline(float friction_a, uint64_t material_a, float friction_b, uint64_t material_b);
+float box2d_restitution_trampoline(float restitution_a, uint64_t material_a, float restitution_b, uint64_t material_b);
 
 /* Save the current step-world pointer and install this world for the call. */
 box2d_world_ctx *box2d_world_push(b2WorldId world);
@@ -216,10 +222,9 @@ void box2d_guard_joint_bodies(zval *def);
 void box2d_guard_count(zend_long count, zend_long length, const char *what);
 
 /*
- * NULL when name is null. Otherwise a thread-local buffer of 32 bytes.
- * The pointer is valid until the next call on this thread. b2Body_SetName
- * reads 31 bytes without stopping at a null, so the buffer is always that wide.
- * Longer than 31 characters throws ValueError and returns NULL.
+ * NULL when name is null. Otherwise a thread-local buffer of B2_NAME_LENGTH + 1.
+ * The pointer is valid until the next call on this thread.
+ * Longer than B2_NAME_LENGTH characters throws ValueError and returns NULL.
  */
 const char *box2d_body_name(zval *name);
 

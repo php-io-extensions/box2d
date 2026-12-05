@@ -9,26 +9,32 @@ declare(strict_types=1);
 function box2d_struct_classes(): array
 {
     return [
-        'b2WorldId', 'b2BodyId', 'b2ShapeId', 'b2ChainId', 'b2JointId', 'b2Version',
+        'b2Version',
         'b2RayCastInput', 'b2ShapeProxy', 'b2ShapeCastInput', 'b2CastOutput', 'b2MassData',
         'b2Circle', 'b2Capsule', 'b2Polygon', 'b2Segment', 'b2ChainSegment', 'b2Hull',
-        'b2SegmentDistanceResult', 'b2SimplexCache', 'b2DistanceInput', 'b2DistanceOutput',
-        'b2SimplexVertex', 'b2Simplex', 'b2ShapeCastPairInput', 'b2Sweep', 'b2TOIInput',
-        'b2TOIOutput', 'b2ManifoldPoint', 'b2Manifold', 'b2DynamicTree', 'b2TreeStats',
-        'b2PlaneResult', 'b2CollisionPlane', 'b2PlaneSolverResult', 'b2RayResult',
-        'b2WorldDef', 'b2BodyDef', 'b2Filter', 'b2QueryFilter', 'b2SurfaceMaterial',
-        'b2ShapeDef', 'b2ChainDef', 'b2Profile', 'b2Counters', 'b2DistanceJointDef',
-        'b2MotorJointDef', 'b2MouseJointDef', 'b2FilterJointDef', 'b2PrismaticJointDef',
-        'b2RevoluteJointDef', 'b2WeldJointDef', 'b2WheelJointDef', 'b2ExplosionDef',
-        'b2SensorBeginTouchEvent', 'b2SensorEndTouchEvent', 'b2SensorEvents',
-        'b2ContactBeginTouchEvent', 'b2ContactEndTouchEvent', 'b2ContactHitEvent',
-        'b2ContactEvents', 'b2BodyMoveEvent', 'b2BodyEvents', 'b2ContactData', 'b2DebugDraw',
+        'b2ChainData', 'b2ChainResult', 'b2SegmentDistanceResult', 'b2SimplexCache',
+        'b2DistanceInput', 'b2DistanceOutput', 'b2SimplexVertex', 'b2Simplex',
+        'b2ShapeCastPairInput', 'b2Sweep', 'b2TOIInput', 'b2TOIOutput',
+        'b2ManifoldPoint', 'b2Manifold', 'b2LocalManifoldPoint', 'b2LocalManifold',
+        'b2TreeStats', 'b2BoxCastInput', 'b2PlaneResult', 'b2CollisionPlane',
+        'b2PlaneSolverResult', 'b2DynamicTree',
+        'b2WorldId', 'b2BodyId', 'b2ShapeId', 'b2ChainId', 'b2JointId', 'b2ContactId',
         'b2Vec2', 'b2CosSin', 'b2Rot', 'b2Transform', 'b2Mat22', 'b2AABB', 'b2Plane',
+        'b2Task', 'b2TaskBatch', 'b2RayResult', 'b2Capacity', 'b2WorldDef', 'b2BodyDef',
+        'b2Filter', 'b2QueryFilter', 'b2SurfaceMaterial', 'b2ShapeDef', 'b2ChainDef',
+        'b2Profile', 'b2Counters', 'b2JointDef', 'b2DistanceJointDef', 'b2FilterJointDef',
+        'b2MotorJointDef', 'b2MoverJointDef', 'b2PogoJointDef', 'b2PrismaticJointDef',
+        'b2RevoluteJointDef', 'b2WeldJointDef', 'b2MotionLockJointDef', 'b2WheelJointDef',
+        'b2ExplosionDef', 'b2SensorBeginTouchEvent', 'b2SensorEndTouchEvent', 'b2SensorEvents',
+        'b2ContactBeginTouchEvent', 'b2ContactEndTouchEvent', 'b2ContactHitEvent',
+        'b2ContactEvents', 'b2BodyMoveEvent', 'b2BodyEvents', 'b2JointEvent', 'b2JointEvents',
+        'b2ContactData', 'b2DebugDraw', 'b2ReplayInfo', 'b2ReplayQueryInfo', 'b2ReplayQueryHit',
+        'b2Replay', 'b2Recording',
     ];
 }
 
-it('registers every struct class and the dynamic tree handle', function (): void {
-    expect(box2d_struct_classes())->toHaveCount(71);
+it('registers every struct class and the opaque handles', function (): void {
+    expect(box2d_struct_classes())->toHaveCount(90);
 
     foreach (box2d_struct_classes() as $class) {
         expect(class_exists($class))->toBeTrue()
@@ -36,11 +42,14 @@ it('registers every struct class and the dynamic tree handle', function (): void
     }
 });
 
-it('gives b2DynamicTree no properties and no public constructor', function (): void {
-    $class = new ReflectionClass(b2DynamicTree::class);
+it('gives opaque handles no properties and no public constructor', function (): void {
+    foreach ([b2DynamicTree::class, b2Recording::class, b2Replay::class] as $name) {
+        $class = new ReflectionClass($name);
 
-    expect($class->getProperties())->toBe([])
-        ->and(fn () => new b2DynamicTree())->toThrow(Error::class);
+        expect($class->getProperties())->toBe([])
+            ->and($class->getConstructor()->isPrivate())->toBeTrue()
+            ->and(fn () => new $name())->toThrow(Error::class);
+    }
 });
 
 it('keeps b2WorldDef field order and drops the task callbacks', function (): void {
@@ -52,10 +61,12 @@ it('keeps b2WorldDef field order and drops the task callbacks', function (): voi
     expect($names)->toBe([
         'gravity',
         'restitutionThreshold',
+        'restitutionIterations',
+        'enableRestitutionPropagation',
         'hitEventThreshold',
         'contactHertz',
         'contactDampingRatio',
-        'maxContactPushSpeed',
+        'contactSpeed',
         'maximumLinearSpeed',
         'frictionCallback',
         'restitutionCallback',
@@ -63,6 +74,7 @@ it('keeps b2WorldDef field order and drops the task callbacks', function (): voi
         'enableContinuous',
         'workerCount',
         'userData',
+        'capacity',
         'internalValue',
     ])
         ->and($names)->not->toContain('enqueueTask', 'finishTask', 'userTaskContext');
@@ -166,7 +178,7 @@ it('rejects a manifold pointCount above 2', function (): void {
 it('writes colorCounts at full length', function (): void {
     $counters = new b2Counters();
 
-    expect($counters->colorCounts)->toBe([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect($counters->colorCounts)->toBe(array_fill(0, 24, 0));
 });
 
 it('keeps def internalValue public', function (): void {
@@ -204,16 +216,16 @@ it('rejects a body definition whose cookie is not the Box2D secret', function ()
     b2DestroyWorld($world);
 });
 
-it('rejects a body name longer than 31 characters and keeps the previous name', function (): void {
+it('rejects a body name longer than 10 characters and keeps the previous name', function (): void {
     $world = b2CreateWorld(b2DefaultWorldDef());
     $body = b2CreateBody($world, b2DefaultBodyDef());
     b2Body_SetName($body, 'short');
 
-    expect(fn () => b2Body_SetName($body, str_repeat('a', 32)))
-        ->toThrow(ValueError::class, '31');
+    expect(fn () => b2Body_SetName($body, str_repeat('a', 11)))
+        ->toThrow(ValueError::class, '10');
     expect(b2Body_GetName($body))->toBe('short');
-    expect(fn () => b2Body_SetName($body, str_repeat('b', 31)))->not->toThrow(ValueError::class);
-    expect(b2Body_GetName($body))->toBe(str_repeat('b', 31));
+    expect(fn () => b2Body_SetName($body, str_repeat('b', 10)))->not->toThrow(ValueError::class);
+    expect(b2Body_GetName($body))->toBe(str_repeat('b', 10));
 
     b2DestroyWorld($world);
 });
@@ -223,7 +235,7 @@ it('rejects a chain count that is longer than the point list', function (): void
     $body = b2CreateBody($world, b2DefaultBodyDef());
     $definition = b2DefaultChainDef();
     $definition->points = [new b2Vec2(0.0, 0.0), new b2Vec2(1.0, 0.0), new b2Vec2(1.0, 1.0), new b2Vec2(0.0, 1.0)];
-    $definition->count = 5;
+    $definition->pointCount = 5;
 
     expect(fn () => b2CreateChain($body, $definition))
         ->toThrow(ValueError::class, 'shorter than count');

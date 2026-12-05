@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 74984e1e6cf4c7e7263e0330316b951e52bc3c4d */
+ * Stub hash: 857d86572af148f24d6e72fb7aef73f234358f95 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2Vec2_zero, 0, 0, b2Vec2, 0)
 ZEND_END_ARG_INFO()
@@ -13,6 +13,10 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2Mat22_zero, 0, 0, b2Mat22, 0)
 ZEND_END_ARG_INFO()
 
+#define arginfo_b2Pos_zero arginfo_b2Vec2_zero
+
+#define arginfo_b2WorldTransform_identity arginfo_b2Transform_identity
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsValidFloat, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, a, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
@@ -21,8 +25,12 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsValidVec2, 0, 1, _IS_BOOL, 0
 	ZEND_ARG_OBJ_INFO(0, v, b2Vec2, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsValidRotation, 0, 1, _IS_BOOL, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsValidRot, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_OBJ_INFO(0, q, b2Rot, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsValidTransform, 0, 1, _IS_BOOL, 0)
+	ZEND_ARG_OBJ_INFO(0, t, b2Transform, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsValidAABB, 0, 1, _IS_BOOL, 0)
@@ -32,6 +40,12 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsValidPlane, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_OBJ_INFO(0, a, b2Plane, 0)
 ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsValidPos, 0, 1, _IS_BOOL, 0)
+	ZEND_ARG_OBJ_INFO(0, p, b2Vec2, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_b2IsValidWorldTransform arginfo_b2IsValidTransform
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2MinInt, 0, 2, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, a, IS_LONG, 0)
@@ -48,6 +62,11 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2ClampInt, 0, 3, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, a, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, lower, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, upper, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2CeilingInt, 0, 2, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, numerator, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, denominator, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2MinFloat, 0, 2, IS_DOUBLE, 0)
@@ -146,15 +165,15 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_b2Distance arginfo_b2Dot
 
-#define arginfo_b2Normalize arginfo_b2LeftPerp
-
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2IsNormalized, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_OBJ_INFO(0, a, b2Vec2, 0)
 ZEND_END_ARG_INFO()
 
+#define arginfo_b2Normalize arginfo_b2Neg
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2GetLengthAndNormalize, 0, 2, b2Vec2, 0)
 	ZEND_ARG_TYPE_INFO(1, length, IS_DOUBLE, 0)
-	ZEND_ARG_OBJ_INFO(0, v, b2Vec2, 0)
+	ZEND_ARG_OBJ_INFO(0, a, b2Vec2, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2NormalizeRot, 0, 1, b2Rot, 0)
@@ -174,12 +193,20 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2MakeRot, 0, 1, b2Rot, 0)
 	ZEND_ARG_TYPE_INFO(0, radians, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2MakeRotFromUnitVector, 0, 1, b2Rot, 0)
+	ZEND_ARG_OBJ_INFO(0, unitVector, b2Vec2, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ComputeRotationBetweenUnitVectors, 0, 2, b2Rot, 0)
 	ZEND_ARG_OBJ_INFO(0, v1, b2Vec2, 0)
 	ZEND_ARG_OBJ_INFO(0, v2, b2Vec2, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_b2IsNormalizedRot arginfo_b2IsValidRotation
+#define arginfo_b2IsNormalizedRot arginfo_b2IsValidRot
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2InvertRot, 0, 1, b2Rot, 0)
+	ZEND_ARG_OBJ_INFO(0, a, b2Rot, 0)
+ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2NLerp, 0, 3, b2Rot, 0)
 	ZEND_ARG_OBJ_INFO(0, q1, b2Rot, 0)
@@ -208,11 +235,14 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2MulRot, 0, 2, b2Rot, 0)
 	ZEND_ARG_OBJ_INFO(0, r, b2Rot, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_b2InvMulRot arginfo_b2MulRot
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2InvMulRot, 0, 2, b2Rot, 0)
+	ZEND_ARG_OBJ_INFO(0, a, b2Rot, 0)
+	ZEND_ARG_OBJ_INFO(0, b, b2Rot, 0)
+ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2RelativeAngle, 0, 2, IS_DOUBLE, 0)
-	ZEND_ARG_OBJ_INFO(0, b, b2Rot, 0)
 	ZEND_ARG_OBJ_INFO(0, a, b2Rot, 0)
+	ZEND_ARG_OBJ_INFO(0, b, b2Rot, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2UnwindAngle, 0, 1, IS_DOUBLE, 0)
@@ -239,6 +269,44 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2MulTransforms, 0, 2, b2Transfor
 ZEND_END_ARG_INFO()
 
 #define arginfo_b2InvMulTransforms arginfo_b2MulTransforms
+
+#define arginfo_b2ToPos arginfo_b2LeftPerp
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ToVec2, 0, 1, b2Vec2, 0)
+	ZEND_ARG_OBJ_INFO(0, p, b2Vec2, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2RoundDownFloat, 0, 1, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, x, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_b2RoundUpFloat arginfo_b2RoundDownFloat
+
+#define arginfo_b2SubPos arginfo_b2Add
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2OffsetPos, 0, 2, b2Vec2, 0)
+	ZEND_ARG_OBJ_INFO(0, p, b2Vec2, 0)
+	ZEND_ARG_OBJ_INFO(0, d, b2Vec2, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_b2LerpPos arginfo_b2Lerp
+
+#define arginfo_b2TransformWorldPoint arginfo_b2TransformPoint
+
+#define arginfo_b2InvTransformWorldPoint arginfo_b2TransformPoint
+
+#define arginfo_b2InvMulWorldTransforms arginfo_b2MulTransforms
+
+#define arginfo_b2MulWorldTransforms arginfo_b2MulTransforms
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2ToRelativeTransform, 0, 2, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, t, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, base, b2Vec2, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2MakeWorldTransform, 0, 1, b2Transform, 0)
+	ZEND_ARG_OBJ_INFO(0, t, b2Transform, 0)
+ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2MulMV, 0, 2, b2Vec2, 0)
 	ZEND_ARG_OBJ_INFO(0, A, b2Mat22, 0)
@@ -337,15 +405,21 @@ ZEND_FUNCTION(b2Vec2_zero);
 ZEND_FUNCTION(b2Rot_identity);
 ZEND_FUNCTION(b2Transform_identity);
 ZEND_FUNCTION(b2Mat22_zero);
+ZEND_FUNCTION(b2Pos_zero);
+ZEND_FUNCTION(b2WorldTransform_identity);
 ZEND_FUNCTION(b2IsValidFloat);
 ZEND_FUNCTION(b2IsValidVec2);
-ZEND_FUNCTION(b2IsValidRotation);
+ZEND_FUNCTION(b2IsValidRot);
+ZEND_FUNCTION(b2IsValidTransform);
 ZEND_FUNCTION(b2IsValidAABB);
 ZEND_FUNCTION(b2IsValidPlane);
+ZEND_FUNCTION(b2IsValidPos);
+ZEND_FUNCTION(b2IsValidWorldTransform);
 ZEND_FUNCTION(b2MinInt);
 ZEND_FUNCTION(b2MaxInt);
 ZEND_FUNCTION(b2AbsInt);
 ZEND_FUNCTION(b2ClampInt);
+ZEND_FUNCTION(b2CeilingInt);
 ZEND_FUNCTION(b2MinFloat);
 ZEND_FUNCTION(b2MaxFloat);
 ZEND_FUNCTION(b2AbsFloat);
@@ -372,16 +446,18 @@ ZEND_FUNCTION(b2Max);
 ZEND_FUNCTION(b2Clamp);
 ZEND_FUNCTION(b2Length);
 ZEND_FUNCTION(b2Distance);
-ZEND_FUNCTION(b2Normalize);
 ZEND_FUNCTION(b2IsNormalized);
+ZEND_FUNCTION(b2Normalize);
 ZEND_FUNCTION(b2GetLengthAndNormalize);
 ZEND_FUNCTION(b2NormalizeRot);
 ZEND_FUNCTION(b2IntegrateRotation);
 ZEND_FUNCTION(b2LengthSquared);
 ZEND_FUNCTION(b2DistanceSquared);
 ZEND_FUNCTION(b2MakeRot);
+ZEND_FUNCTION(b2MakeRotFromUnitVector);
 ZEND_FUNCTION(b2ComputeRotationBetweenUnitVectors);
 ZEND_FUNCTION(b2IsNormalizedRot);
+ZEND_FUNCTION(b2InvertRot);
 ZEND_FUNCTION(b2NLerp);
 ZEND_FUNCTION(b2ComputeAngularVelocity);
 ZEND_FUNCTION(b2Rot_GetAngle);
@@ -397,6 +473,19 @@ ZEND_FUNCTION(b2TransformPoint);
 ZEND_FUNCTION(b2InvTransformPoint);
 ZEND_FUNCTION(b2MulTransforms);
 ZEND_FUNCTION(b2InvMulTransforms);
+ZEND_FUNCTION(b2ToPos);
+ZEND_FUNCTION(b2ToVec2);
+ZEND_FUNCTION(b2RoundDownFloat);
+ZEND_FUNCTION(b2RoundUpFloat);
+ZEND_FUNCTION(b2SubPos);
+ZEND_FUNCTION(b2OffsetPos);
+ZEND_FUNCTION(b2LerpPos);
+ZEND_FUNCTION(b2TransformWorldPoint);
+ZEND_FUNCTION(b2InvTransformWorldPoint);
+ZEND_FUNCTION(b2InvMulWorldTransforms);
+ZEND_FUNCTION(b2MulWorldTransforms);
+ZEND_FUNCTION(b2ToRelativeTransform);
+ZEND_FUNCTION(b2MakeWorldTransform);
 ZEND_FUNCTION(b2MulMV);
 ZEND_FUNCTION(b2GetInverse22);
 ZEND_FUNCTION(b2Solve22);
@@ -423,15 +512,21 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(b2Rot_identity, arginfo_b2Rot_identity)
 	ZEND_FE(b2Transform_identity, arginfo_b2Transform_identity)
 	ZEND_FE(b2Mat22_zero, arginfo_b2Mat22_zero)
+	ZEND_FE(b2Pos_zero, arginfo_b2Pos_zero)
+	ZEND_FE(b2WorldTransform_identity, arginfo_b2WorldTransform_identity)
 	ZEND_FE(b2IsValidFloat, arginfo_b2IsValidFloat)
 	ZEND_FE(b2IsValidVec2, arginfo_b2IsValidVec2)
-	ZEND_FE(b2IsValidRotation, arginfo_b2IsValidRotation)
+	ZEND_FE(b2IsValidRot, arginfo_b2IsValidRot)
+	ZEND_FE(b2IsValidTransform, arginfo_b2IsValidTransform)
 	ZEND_FE(b2IsValidAABB, arginfo_b2IsValidAABB)
 	ZEND_FE(b2IsValidPlane, arginfo_b2IsValidPlane)
+	ZEND_FE(b2IsValidPos, arginfo_b2IsValidPos)
+	ZEND_FE(b2IsValidWorldTransform, arginfo_b2IsValidWorldTransform)
 	ZEND_FE(b2MinInt, arginfo_b2MinInt)
 	ZEND_FE(b2MaxInt, arginfo_b2MaxInt)
 	ZEND_FE(b2AbsInt, arginfo_b2AbsInt)
 	ZEND_FE(b2ClampInt, arginfo_b2ClampInt)
+	ZEND_FE(b2CeilingInt, arginfo_b2CeilingInt)
 	ZEND_FE(b2MinFloat, arginfo_b2MinFloat)
 	ZEND_FE(b2MaxFloat, arginfo_b2MaxFloat)
 	ZEND_FE(b2AbsFloat, arginfo_b2AbsFloat)
@@ -458,16 +553,18 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(b2Clamp, arginfo_b2Clamp)
 	ZEND_FE(b2Length, arginfo_b2Length)
 	ZEND_FE(b2Distance, arginfo_b2Distance)
-	ZEND_FE(b2Normalize, arginfo_b2Normalize)
 	ZEND_FE(b2IsNormalized, arginfo_b2IsNormalized)
+	ZEND_FE(b2Normalize, arginfo_b2Normalize)
 	ZEND_FE(b2GetLengthAndNormalize, arginfo_b2GetLengthAndNormalize)
 	ZEND_FE(b2NormalizeRot, arginfo_b2NormalizeRot)
 	ZEND_FE(b2IntegrateRotation, arginfo_b2IntegrateRotation)
 	ZEND_FE(b2LengthSquared, arginfo_b2LengthSquared)
 	ZEND_FE(b2DistanceSquared, arginfo_b2DistanceSquared)
 	ZEND_FE(b2MakeRot, arginfo_b2MakeRot)
+	ZEND_FE(b2MakeRotFromUnitVector, arginfo_b2MakeRotFromUnitVector)
 	ZEND_FE(b2ComputeRotationBetweenUnitVectors, arginfo_b2ComputeRotationBetweenUnitVectors)
 	ZEND_FE(b2IsNormalizedRot, arginfo_b2IsNormalizedRot)
+	ZEND_FE(b2InvertRot, arginfo_b2InvertRot)
 	ZEND_FE(b2NLerp, arginfo_b2NLerp)
 	ZEND_FE(b2ComputeAngularVelocity, arginfo_b2ComputeAngularVelocity)
 	ZEND_FE(b2Rot_GetAngle, arginfo_b2Rot_GetAngle)
@@ -483,6 +580,19 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(b2InvTransformPoint, arginfo_b2InvTransformPoint)
 	ZEND_FE(b2MulTransforms, arginfo_b2MulTransforms)
 	ZEND_FE(b2InvMulTransforms, arginfo_b2InvMulTransforms)
+	ZEND_FE(b2ToPos, arginfo_b2ToPos)
+	ZEND_FE(b2ToVec2, arginfo_b2ToVec2)
+	ZEND_FE(b2RoundDownFloat, arginfo_b2RoundDownFloat)
+	ZEND_FE(b2RoundUpFloat, arginfo_b2RoundUpFloat)
+	ZEND_FE(b2SubPos, arginfo_b2SubPos)
+	ZEND_FE(b2OffsetPos, arginfo_b2OffsetPos)
+	ZEND_FE(b2LerpPos, arginfo_b2LerpPos)
+	ZEND_FE(b2TransformWorldPoint, arginfo_b2TransformWorldPoint)
+	ZEND_FE(b2InvTransformWorldPoint, arginfo_b2InvTransformWorldPoint)
+	ZEND_FE(b2InvMulWorldTransforms, arginfo_b2InvMulWorldTransforms)
+	ZEND_FE(b2MulWorldTransforms, arginfo_b2MulWorldTransforms)
+	ZEND_FE(b2ToRelativeTransform, arginfo_b2ToRelativeTransform)
+	ZEND_FE(b2MakeWorldTransform, arginfo_b2MakeWorldTransform)
 	ZEND_FE(b2MulMV, arginfo_b2MulMV)
 	ZEND_FE(b2GetInverse22, arginfo_b2GetInverse22)
 	ZEND_FE(b2Solve22, arginfo_b2Solve22)
