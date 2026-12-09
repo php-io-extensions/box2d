@@ -146,6 +146,9 @@ it('calls every shape function and returns the ids that were created', function 
     $visitorShape = b2CreateCircleShape($visitor, $visitorShapeDefinition, new b2Circle(new b2Vec2(0.0, 0.0), 0.25));
     b2World_Step($world, 1.0 / 60.0, 4);
 
+    b2Shape_ApplyWind($circle, new b2Vec2(1.0, 0.0), 0.1, 0.0, true);
+    b2Shape_ApplyBuoyancy($polygon, new b2Vec2(0.0, 1.0), new b2Vec2(0.0, 0.0), 2.0, b2Vec2_zero(), 2.0, 1.0, true);
+
     $overlaps = null;
     $overlapCount = b2Shape_GetSensorData($sensor, $overlaps, b2Shape_GetSensorCapacity($sensor));
     expect($overlapCount)->toBe(1)
@@ -163,6 +166,78 @@ it('calls every shape function and returns the ids that were created', function 
     expect(b2Shape_IsValid($segment))->toBeFalse()
         ->and(b2Shape_IsValid($circle))->toBeTrue()
         ->and(b2Shape_IsValid($solid))->toBeTrue();
+
+    b2DestroyWorld($world);
+});
+
+it('applies buoyancy to a density-1 box that settles at the waterline', function (): void {
+    $world = b2CreateWorld(b2DefaultWorldDef());
+    $bodyDefinition = b2DefaultBodyDef();
+    $bodyDefinition->type = b2_dynamicBody;
+    $bodyDefinition->position = new b2Vec2(0.0, 2.0);
+    $body = b2CreateBody($world, $bodyDefinition);
+    $shapeDefinition = b2DefaultShapeDef();
+    $shapeDefinition->density = 1.0;
+    $shape = b2CreatePolygonShape($body, $shapeDefinition, b2MakeBox(1.0, 0.5));
+
+    $up = new b2Vec2(0.0, 1.0);
+    $waterPosition = new b2Vec2(0.0, 0.0);
+    for ($i = 0; $i < 600; $i++) {
+        b2Shape_ApplyBuoyancy($shape, $up, $waterPosition, 2.0, b2Vec2_zero(), 2.0, 1.0, true);
+        b2World_Step($world, 1.0 / 60.0, 4);
+    }
+
+    $position = b2Body_GetPosition($body);
+    $velocity = b2Body_GetLinearVelocity($body);
+    box2d_expect_near($position->y, 0.0, 0.002);
+    expect(b2Length($velocity))->toBeLessThan(0.01);
+
+    b2DestroyWorld($world);
+});
+
+it('rejects a non-unit water normal with the buoyancy input assert', function (): void {
+    $world = b2CreateWorld(b2DefaultWorldDef());
+    $bodyDefinition = b2DefaultBodyDef();
+    $bodyDefinition->type = b2_dynamicBody;
+    $body = b2CreateBody($world, $bodyDefinition);
+    $shape = b2CreatePolygonShape($body, b2DefaultShapeDef(), b2MakeBox(0.5, 0.5));
+
+    expect(fn () => b2Shape_ApplyBuoyancy(
+        $shape,
+        new b2Vec2(0.0, 2.0),
+        new b2Vec2(0.0, 0.0),
+        1.0,
+        b2Vec2_zero(),
+        1.0,
+        1.0,
+        true,
+    ))->toThrow(function (b2AssertionError $error): void {
+        expect($error->getMessage())->toContain('b2IsNormalized( waterNormal )')
+            ->and($error->getMessage())->toContain('shape.c');
+    });
+
+    b2DestroyWorld($world);
+});
+
+it('rejects a destroyed shape id before ApplyBuoyancy runs', function (): void {
+    $world = b2CreateWorld(b2DefaultWorldDef());
+    $bodyDefinition = b2DefaultBodyDef();
+    $bodyDefinition->type = b2_dynamicBody;
+    $body = b2CreateBody($world, $bodyDefinition);
+    $shape = b2CreatePolygonShape($body, b2DefaultShapeDef(), b2MakeBox(0.5, 0.5));
+    b2DestroyShape($shape, true);
+
+    expect(fn () => b2Shape_ApplyBuoyancy(
+        $shape,
+        new b2Vec2(0.0, 1.0),
+        new b2Vec2(0.0, 0.0),
+        1.0,
+        b2Vec2_zero(),
+        1.0,
+        1.0,
+        true,
+    ))->toThrow(ValueError::class, 'b2ShapeId is not a live shape');
+    expect(b2Shape_IsValid($shape))->toBeFalse();
 
     b2DestroyWorld($world);
 });

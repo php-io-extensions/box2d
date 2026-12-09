@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-09
+
+* **0.11.x-nightly**: vendored Box2D advanced from `4f5245d` to main `1b7aa84014e40caeb90cd80523d08f1473a2ebbc` (Buoyancy #1141; still Box2D 3.3.0). Public API adds `b2Shape_ApplyBuoyancy`; `b2Shape_ApplyWind` now no-ops when `inv_dt == 0`. Bindings 621 functions. PHP version stays 0.11.0. [bindings](api/bindings.md).
+
 ## 2026-12-05
 
 * **0.11.x-nightly**: vendored Box2D replaced with upstream main `4f5245d96d23c235d2a185cbeee1b0d3f4182322` (Scatter #1140; Box2D 3.3.0, past v3.2.0). Bindings, stubs, tests and README follow the new public C API 1:1 (620 functions, 90 stub classes + `b2AssertionError`, 213 constants). Worker pool clamps at `B2_MAX_WORKERS` 32; task callback is one task per enqueue. Mouse joint removed; joint defs nest `b2JointDef`; motion-lock / mover / pogo joints, recording, replay, snapshot, contact ids added. PHP version stays 0.11.0. [bindings](api/bindings.md), [workers](architecture/workers.md).

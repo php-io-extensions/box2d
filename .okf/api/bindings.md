@@ -14,7 +14,7 @@ sources:
 
 # Counts
 
-Nightly, Box2D main `4f5245d96d23c235d2a185cbeee1b0d3f4182322` (3.3.0): base.h 9, id.h 21, math_functions.h 98, collision.h 73, types.h 21, box2d.h 398 = 620 functions. 213 constants (macros + enums, including HexColor). 90 stub classes (87 structs + opaque `b2DynamicTree`, `b2Recording`, `b2Replay`) + `b2AssertionError`. One stub per header.[^stubs]
+Nightly, Box2D main `1b7aa84014e40caeb90cd80523d08f1473a2ebbc` (3.3.0): base.h 9, id.h 21, math_functions.h 98, collision.h 73, types.h 21, box2d.h 399 = 621 functions. 213 constants (macros + enums, including HexColor). 90 stub classes (87 structs + opaque `b2DynamicTree`, `b2Recording`, `b2Replay`) + `b2AssertionError`. One stub per header.[^stubs]
 
 Release-branch counts at v3.1.1 were 505 / 72 / 27.
 

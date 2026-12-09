@@ -1710,3 +1710,55 @@ ZEND_FUNCTION(b2Shape_ApplyWind)
 	if (EG(exception)) { RETURN_THROWS(); }
 }
 
+
+ZEND_FUNCTION(b2Shape_ApplyBuoyancy)
+{
+	zval *shapeId_zv;
+	zval *waterNormal_zv;
+	zval *waterPosition_zv;
+	double density_d;
+	zval *waterVelocity_zv;
+	double linearDrag_d;
+	double angularDrag_d;
+	bool wake_b;
+
+	ZEND_PARSE_PARAMETERS_START(8, 8)
+		Z_PARAM_OBJECT_OF_CLASS(shapeId_zv, box2d_ce_b2ShapeId)
+		Z_PARAM_OBJECT_OF_CLASS(waterNormal_zv, box2d_ce_b2Vec2)
+		Z_PARAM_OBJECT_OF_CLASS(waterPosition_zv, box2d_ce_b2Vec2)
+		Z_PARAM_DOUBLE(density_d)
+		Z_PARAM_OBJECT_OF_CLASS(waterVelocity_zv, box2d_ce_b2Vec2)
+		Z_PARAM_DOUBLE(linearDrag_d)
+		Z_PARAM_DOUBLE(angularDrag_d)
+		Z_PARAM_BOOL(wake_b)
+	ZEND_PARSE_PARAMETERS_END();
+
+	box2d_guard_id(shapeId_zv, BOX2D_ID_SHAPE, 0);
+	if (EG(exception)) { RETURN_THROWS(); }
+	b2ShapeId shapeId_c;
+	if (box2d_bind_read(shapeId_zv, &shapeId_c, box2d_from_slot_b2ShapeId) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2WorldId box2d_scope = box2d_tracked_world(box2d_world_index_from_world0(shapeId_c.world0));
+	box2d_guard_step(box2d_scope, BOX2D_OP_NONE);
+	if (EG(exception)) { RETURN_THROWS(); }
+	b2Vec2 waterNormal_c;
+	if (box2d_bind_read(waterNormal_zv, &waterNormal_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Vec2 waterPosition_c;
+	if (box2d_bind_read(waterPosition_zv, &waterPosition_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	b2Vec2 waterVelocity_c;
+	if (box2d_bind_read(waterVelocity_zv, &waterVelocity_c, box2d_from_slot_b2Vec2) == FAILURE) {
+		RETURN_THROWS();
+	}
+	box2d_world_ctx *box2d_prev = box2d_world_push(box2d_scope);
+	b2Shape_ApplyBuoyancy(shapeId_c, waterNormal_c, waterPosition_c, (float) density_d, waterVelocity_c, (float) linearDrag_d, (float) angularDrag_d, wake_b);
+	box2d_world_pop(box2d_prev);
+	if (EG(exception)) { RETURN_THROWS(); }
+	box2d_assert_check();
+	if (EG(exception)) { RETURN_THROWS(); }
+}
+

@@ -6,11 +6,11 @@ okf_version: "0.2"
 
 1:1 PHP bindings of Box2D (vendored, unchanged). Version 0.11.0. Linux, macOS. PHP 8.4/8.5 NTS + ZTS.
 
-Release branches pin a published Box2D tag. `0.11.x-nightly` follows upstream main (commit `4f5245d96d23c235d2a185cbeee1b0d3f4182322`, Box2D 3.3.0).
+Release branches pin a published Box2D tag. `0.11.x-nightly` follows upstream main (commit `1b7aa84014e40caeb90cd80523d08f1473a2ebbc`, Box2D 3.3.0).
 
 # API
 
-* [Bindings](api/bindings.md) — 620 functions, 90 stub classes + `b2AssertionError`, 213 constants by header; translations.
+* [Bindings](api/bindings.md) — 621 functions, 90 stub classes + `b2AssertionError`, 213 constants by header; translations.
 
 # Architecture
 

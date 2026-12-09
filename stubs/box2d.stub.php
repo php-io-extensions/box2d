@@ -596,6 +596,9 @@ function b2Shape_GetClosestPoint(b2ShapeId $shapeId, b2Vec2 $target): b2Vec2 {}
 function b2Shape_ApplyWind(b2ShapeId $shapeId, b2Vec2 $wind, float $drag, float $lift, bool $wake): void {}
 
 
+function b2Shape_ApplyBuoyancy(b2ShapeId $shapeId, b2Vec2 $waterNormal, b2Vec2 $waterPosition, float $density, b2Vec2 $waterVelocity, float $linearDrag, float $angularDrag, bool $wake): void {}
+
+
 function b2CreateChain(b2BodyId $bodyId, b2ChainDef $def): b2ChainId {}
 
 

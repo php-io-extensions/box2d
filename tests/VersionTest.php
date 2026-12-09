@@ -18,5 +18,5 @@ it('prints the extension version, the Box2D version, and the upstream commit', f
 
     expect($info)->toContain('0.11.0')
         ->and($info)->toContain('3.3.0')
-        ->and($info)->toContain('4f5245d96d23c235d2a185cbeee1b0d3f4182322');
+        ->and($info)->toContain('1b7aa84014e40caeb90cd80523d08f1473a2ebbc');
 });

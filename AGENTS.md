@@ -1,7 +1,7 @@
 # Agent guidance — php-io-extensions/box2d
 
 1. **Read [`.okf/index.md`](.okf/index.md) first** before changing the API, the C, or packaging. Open only the concepts the change touches.
-2. **Bindings are 1:1.** Function, struct, enum and constant names are the C names. No defaults, no composites. The stubs list every translation; there are no others. Release branches pin a published Box2D tag. This `0.11.x-nightly` branch follows upstream **main** (currently commit `4f5245d96d23c235d2a185cbeee1b0d3f4182322`, Box2D 3.3.0).
+2. **Bindings are 1:1.** Function, struct, enum and constant names are the C names. No defaults, no composites. The stubs list every translation; there are no others. Release branches pin a published Box2D tag. This `0.11.x-nightly` branch follows upstream **main** (currently commit `1b7aa84014e40caeb90cd80523d08f1473a2ebbc`, Box2D 3.3.0).
 3. **Upstream is copied unchanged** into `lib/box2d/`. Never edit it. On a release branch, a new Box2D only from a new upstream tag: replace `lib/box2d/`, diff `include/`, update stubs, binding C and tests, bump the version. On `0.11.x-nightly`, replace `lib/box2d/` from a chosen `erincatto/box2d` main commit instead.
 4. **Structs** are `final` classes with one typed property per C field in field order; ids are struct classes too. Static const values (`b2_nullBodyId`, `b2Vec2_zero` …) are functions returning fresh instances.
 5. **Guards run before Box2D**: live ids, def cookie, narrow ints, counts, owner thread (ZTS), stepping world. Box2D assertions become `b2AssertionError` after the call.

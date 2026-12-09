@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 908f27210d06fa9daddb128d18916ffe8693e213 */
+ * Stub hash: 039ec9cef9dad4b3d324f236ffe59595a6ee81b2 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CreateWorld, 0, 1, b2WorldId, 0)
 	ZEND_ARG_OBJ_INFO(0, def, b2WorldDef, 0)
@@ -815,6 +815,17 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2Shape_ApplyWind, 0, 5, IS_VOID
 	ZEND_ARG_TYPE_INFO(0, wake, _IS_BOOL, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_b2Shape_ApplyBuoyancy, 0, 8, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, shapeId, b2ShapeId, 0)
+	ZEND_ARG_OBJ_INFO(0, waterNormal, b2Vec2, 0)
+	ZEND_ARG_OBJ_INFO(0, waterPosition, b2Vec2, 0)
+	ZEND_ARG_TYPE_INFO(0, density, IS_DOUBLE, 0)
+	ZEND_ARG_OBJ_INFO(0, waterVelocity, b2Vec2, 0)
+	ZEND_ARG_TYPE_INFO(0, linearDrag, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, angularDrag, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_INFO(0, wake, _IS_BOOL, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_b2CreateChain, 0, 2, b2ChainId, 0)
 	ZEND_ARG_OBJ_INFO(0, bodyId, b2BodyId, 0)
 	ZEND_ARG_OBJ_INFO(0, def, b2ChainDef, 0)
@@ -1625,6 +1636,7 @@ ZEND_FUNCTION(b2Shape_GetBounds);
 ZEND_FUNCTION(b2Shape_ComputeMassData);
 ZEND_FUNCTION(b2Shape_GetClosestPoint);
 ZEND_FUNCTION(b2Shape_ApplyWind);
+ZEND_FUNCTION(b2Shape_ApplyBuoyancy);
 ZEND_FUNCTION(b2CreateChain);
 ZEND_FUNCTION(b2DestroyChain);
 ZEND_FUNCTION(b2Chain_GetWorld);
@@ -2025,6 +2037,7 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(b2Shape_ComputeMassData, arginfo_b2Shape_ComputeMassData)
 	ZEND_FE(b2Shape_GetClosestPoint, arginfo_b2Shape_GetClosestPoint)
 	ZEND_FE(b2Shape_ApplyWind, arginfo_b2Shape_ApplyWind)
+	ZEND_FE(b2Shape_ApplyBuoyancy, arginfo_b2Shape_ApplyBuoyancy)
 	ZEND_FE(b2CreateChain, arginfo_b2CreateChain)
 	ZEND_FE(b2DestroyChain, arginfo_b2DestroyChain)
 	ZEND_FE(b2Chain_GetWorld, arginfo_b2Chain_GetWorld)
