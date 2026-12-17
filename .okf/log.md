@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-16
+
+* **32-bit PHP** (commit `0d3d96d` on main, made from 0.11.0 and carried into this tree). Where a PHP int is 32 bits, `(zend_long) UINT32_MAX` is -1, so every uint32 was refused: `b2Hash`, `b2LoadWorldId`, and every def with a uint32 field (`b2SurfaceMaterial::$customColor`), which stopped `b2CreateCircleShape` at its default def. There a PHP int now passes as a uint32 by its bits. A uint64 field (`b2Filter::$categoryBits`, `$maskBits`) carries the int's sign into its upper half there, so the default mask, every bit set, stays every bit set. `config.m4`: a 32-bit ARM compiler has NEON only with `-mfpu=neon` in `CFLAGS`; without it `BOX2D_DISABLE_SIMD` selects the plain C path. `install-debian-trixie.sh` reads the conf.d folder from `PHP_CONFIG_FILE_SCAN_DIR`, since PHP 8.5 prints it in quotes. The 0.11.0 build of it, with `CFLAGS="-O2 -mfpu=neon"` on a Cortex-A7 (Ubuntu 26.04 armhf, PHP 8.5.4), took 8 min 40 s: 36 bodies, a kinematic body, impulses and a gravity change step in 0.83 ms and stay inside four segment walls. The Pest suite was not run on 32-bit, 64-bit builds were not rebuilt for this change, and this tree with the change has not been built.
+
 ## 2026-12-09
 
 * **0.11.x-nightly**: vendored Box2D advanced from `4f5245d` to main `1b7aa84014e40caeb90cd80523d08f1473a2ebbc` (Buoyancy #1141; still Box2D 3.3.0). Public API adds `b2Shape_ApplyBuoyancy`; `b2Shape_ApplyWind` now no-ops when `inv_dt == 0`. Bindings 621 functions. PHP version stays 0.11.0. [bindings](api/bindings.md).

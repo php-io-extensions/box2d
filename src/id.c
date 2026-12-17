@@ -137,6 +137,17 @@ ZEND_FUNCTION(b2StoreWorldId)
 	RETURN_LONG(stored);
 }
 
+/* Whether a PHP int is outside a uint32_t. Where a PHP int is 32 bits it holds every one by its bits. */
+static bool box2d_past_u32(zend_long value)
+{
+#if SIZEOF_ZEND_LONG > 4
+	return value < 0 || value > (zend_long) UINT32_MAX;
+#else
+	(void) value;
+	return false;
+#endif
+}
+
 ZEND_FUNCTION(b2LoadWorldId)
 {
 	zend_long bits;
@@ -145,7 +156,7 @@ ZEND_FUNCTION(b2LoadWorldId)
 		Z_PARAM_LONG(bits)
 	ZEND_PARSE_PARAMETERS_END();
 
-	if (bits < 0 || bits > (zend_long) UINT32_MAX) {
+	if (box2d_past_u32(bits)) {
 		zend_value_error("b2LoadWorldId value %lld is outside 0..%u", (long long) bits, UINT32_MAX);
 		RETURN_THROWS();
 	}

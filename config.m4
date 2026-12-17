@@ -81,10 +81,23 @@ if test "$PHP_BOX2D" != "no"; then
     lib/box2d/src/weld_joint.c \
     lib/box2d/src/wheel_joint.c"
 
+  dnl Box2D takes its NEON path on every ARM. A 32-bit ARM compiler has NEON only when told to
+  dnl (-mfpu=neon in CFLAGS); without it Box2D's own switch selects its plain C path.
+  box2d_simd=""
+  case $host_cpu in
+    arm*)
+      AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#ifndef __ARM_NEON
+#error no NEON
+#endif
+      ]], [[]])], [], [box2d_simd="-DBOX2D_DISABLE_SIMD"])
+      ;;
+  esac
+
   PHP_NEW_EXTENSION([box2d],
     [$box2d_sources],
     [$ext_shared],,
-    [-std=gnu17 -ffp-contract=off -fvisibility=hidden -DB2_ENABLE_ASSERT -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -I$ext_srcdir/lib/box2d/include -I$ext_srcdir/lib/box2d/src])
+    [$box2d_simd -std=gnu17 -ffp-contract=off -fvisibility=hidden -DB2_ENABLE_ASSERT -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -I$ext_srcdir/lib/box2d/include -I$ext_srcdir/lib/box2d/src])
   PHP_ADD_BUILD_DIR([$ext_builddir/src])
   PHP_ADD_BUILD_DIR([$ext_builddir/lib/box2d/src])
 

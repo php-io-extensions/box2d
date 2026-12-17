@@ -11,9 +11,20 @@
 
 #include <stdint.h>
 
+/* Whether a PHP int is outside a uint32_t. Where a PHP int is 32 bits it holds every one by its bits. */
+static bool box2d_past_u32(zend_long value)
+{
+#if SIZEOF_ZEND_LONG > 4
+	return value < 0 || value > (zend_long) UINT32_MAX;
+#else
+	(void) value;
+	return false;
+#endif
+}
+
 static zend_result box2d_u32_arg(zend_long value, uint32_t *out, const char *where)
 {
-	if (value < 0 || value > (zend_long) UINT32_MAX) {
+	if (box2d_past_u32(value)) {
 		zend_value_error("%s %lld is outside 0..%u", where, (long long) value, UINT32_MAX);
 		return FAILURE;
 	}

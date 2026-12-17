@@ -150,9 +150,14 @@ zend_result box2d_prop_u32(zend_object *object, const char *name, size_t name_le
 	if (box2d_prop_long(object, name, name_len, &value) == FAILURE) {
 		return FAILURE;
 	}
+#if SIZEOF_ZEND_LONG > 4
 	if (box2d_narrow(object, name, name_len, value, 0, (zend_long)UINT32_MAX, "uint32", &narrowed) == FAILURE) {
 		return FAILURE;
 	}
+#else
+	/* Where a PHP int is 32 bits it holds every uint32 by its bits. */
+	narrowed = value;
+#endif
 	*out = (uint32_t)narrowed;
 	return SUCCESS;
 }
@@ -163,7 +168,12 @@ zend_result box2d_prop_u64(zend_object *object, const char *name, size_t name_le
 	if (box2d_prop_long(object, name, name_len, &value) == FAILURE) {
 		return FAILURE;
 	}
-	*out = (uint64_t)(uintptr_t)value;
+#if SIZEOF_ZEND_LONG > 4
+	*out = (uint64_t)value;
+#else
+	/* Where a PHP int is 32 bits its sign carries into the upper half, so a mask with every bit set keeps every bit. */
+	*out = (uint64_t)(int64_t)value;
+#endif
 	return SUCCESS;
 }
 
